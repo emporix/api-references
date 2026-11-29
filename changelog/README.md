@@ -25,6 +25,86 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="2026-11-26" tags="new-feature" %}
+
+## Indexing Service - variant group ID for dynamic variants in BatteryIncluded
+
+##### Overview
+
+BatteryIncluded product documents of `DYNAMIC_VARIANT` products now contain `_product.variantGroupId`, the ID of the family root. A root product gets its own ID, and each variant gets the last ID of its `parentVariantPath`, which is the root. A storefront can group search hits by `_product.variantGroupId` to show one hit per dynamic variant family, with the root in the same group as its variants. A variant without a `parentVariantPath` gets no `variantGroupId` until its variant tree is recalculated in the Product Service. Other product types are not changed, and `_product.parentVariantId` still holds the immediate parent.
+
+Existing documents get the field with their next product update. To add it to all products at once, run a product reindex.
+
+For the rules and an example, see [Dynamic variant families](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/indexed-document#dynamic-variant-families).
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
+{% update date="2026-11-24" tags="new-feature" %}
+
+## Import Service - XML files in the File source
+
+##### Overview
+
+A file-based stream can now import XML files as well as CSV files. The format comes from the stream's File connection. An XML stream cuts each file into records by the element in `sourceDataset.recordsPath`, either a dotted path below the root element (for example `CD` or `channel.item`) or an absolute path that starts with `/` (for example `/Invoice` for one record per document). When a stream is created in the Import Tool, the records path detected from the connection's sample file is stored on the stream. `sourceDataset.repeatingElements` lists elements that are always read as a list, named with `[]`, even in a record that contains only one of them.
+
+Each record's fields follow the XML convention of the HTTP source: attributes and child elements become fields, an element's text next to attributes is named `_text`, and repeated elements are named `name[]`. A records path that matches nothing in a file where another element repeats, or a file that is not well-formed, fails the stream with the error code `CONFIGURATION`. A record without a key value fails with `NO_KEY`, and a record with more elements and attributes than `maxColumns` allows fails alone with `REJECTED_BY_SOURCE`.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Uploading a file for a stream to import](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/files#post-importtool-tenant-streams-streamid-files) | Accepts an XML file, also compressed as `.gz` or `.zip`, for a stream whose connection reads XML. |
+| [Retrieving all streams of a configuration](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-configs-configid-streams) | Returns `recordsPath` and `repeatingElements` in the `sourceDataset` of an XML file stream. |
+| [Retrieving a stream](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-streams-id) | Returns `recordsPath` and `repeatingElements` in the `sourceDataset` of an XML file stream. |
+| [Retrieving run errors](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#get-importtool-tenant-runs-runid-errors) | Returns `CONFIGURATION` for an XML file that is not well-formed or a records path that matches nothing, and `REJECTED_BY_SOURCE` for an XML record with too many elements and attributes. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
+{% update date="2026-11-24" tags="major-change" %}
+
+## Audit Logs (Changelog) Service - cursor pagination and 7-day default window
+
+##### Overview
+
+The Audit Logs (Changelog) Service now supports cursor pagination for retrieving logs. Use cursor mode to page through many entries without counting them, for example in a nightly sync or for the audit logs of a large tenant. Offset pagination with `page` and `size` stays the default mode and returns the same body as before. The default time window is now 7 days in both modes.
+
+The following rules apply in cursor mode:
+
+* The `pagination=cursor` query parameter turns on cursor mode.
+* The response body contains only `items`, with no totals.
+* Entries are ordered newest first.
+* When an older or a newer page exists, the response contains its opaque cursor in the `x-next-cursor` or the `x-prev-cursor` header. To retrieve that page, send the cursor unchanged in the `next` or the `prev` query parameter, respectively.
+* Every request with a cursor must have the same `q` and `size` as the first request. Otherwise, the request fails with `400`.
+* A cursor pages inside the time window fixed by the first page. If `q` has no `occurredAt` upper bound, entries that occurred after the first request do not appear on later pages. To include them, request a new first page.
+
+{% hint style="warning" %}
+When `q` has no `occurredAt` lower bound outside an `OR` condition, the API now applies a default window of the last 7 days instead of 30 days. This change affects offset mode and cursor mode, so such requests return only the entries of the last 7 days. An `occurredAt` lower bound that appears only inside an `OR` condition does not stop the default window. To keep a longer window, add an explicit `occurredAt` range to `q` outside an `OR` condition.
+{% endhint %}
+
+{% hint style="info" %}
+For the steps and examples, see [How to page with cursors](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/utilities/audit-logs-changelog/audit-logs-changelog#how-to-page-with-cursors).
+{% endhint %}
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Retrieving logs](https://developer.emporix.io/api-documentation/api-guides/utilities/audit-logs-changelog/api-reference/changelogs#get-changelog-tenant-changelogs) | Accepts the new `pagination`, `next`, and `prev` query parameters. In cursor mode, returns only `items` in the body and the cursors in the `x-next-cursor` and `x-prev-cursor` response headers. Applies a default window of the last 7 days instead of 30 days when `q` has no `occurredAt` lower bound outside an `OR` condition. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-11-23" tags="new-feature" %}
 
 ## Media Service - bulk asset changes
