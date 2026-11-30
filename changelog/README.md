@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-11-30" tags="improvement" %}
 
 ## Cloud Functions - form posts, redirects, and page policy
 
