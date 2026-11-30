@@ -53,6 +53,37 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-11-30" tags="improvement" %}
+
+## Cloud Functions - form posts, redirects, and page policy
+
+##### Overview
+
+The endpoints that invoke hosted cloud functions now pass form posts, redirects, and the function's own page policy between the caller and the function. The request and response formats of these endpoints have not changed.
+
+A call forwards any request body to the function byte for byte, with its original `Content-Type`. This includes `application/x-www-form-urlencoded` and `multipart/form-data` with its boundary, so a browser or an external system that you cannot change can post an HTML form to a function.
+
+A redirect from the function (`301`, `302`, `303`, `307`, or `308`) reaches the caller with its `Location` header, cookies, and body.
+
+By default, every response still carries `X-Frame-Options: SAMEORIGIN` and a `Content-Security-Policy` that limits framing and form targets. A function can replace these defaults. When it sends its own `Content-Security-Policy`, `X-Frame-Options`, or both, the caller receives only the headers that the function sent, and both defaults are removed. This applies to the function's redirects and error responses too. The function's `Content-Security-Policy` replaces the whole default policy, so it must include every directive that the page needs. If the policy allows it, a page that the function returns can be shown in a frame on another site or post a form to an `http` address.
+
+The platform also returns its own errors when a request does not reach the function: `404` when the function does not exist or was never deployed, `413` when the request body is larger than 10 MB, `502` when the function cannot be reached, and `504` when it does not respond within 300 seconds.
+
+For the request and response rules and examples, see [Invoking cloud functions](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/extensibility-cases/extension-hosting#invoking-cloud-functions). For the page policy, see [Framing and form targets](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/extensibility-cases/extension-hosting#framing-and-form-targets). For the platform's own errors, see [Errors](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/extensibility-cases/extension-hosting#errors).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Invoking a private cloud function](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/extensibility-cases/extension-hosting#private-path) | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` `/cloud-functions/{tenant}/functions/{functionId}` and `/cloud-functions/{tenant}/functions/{functionId}/{path}`. Invokes a private cloud function with an Emporix token. Forwards any request body unchanged, returns the function's redirects without following them, and returns the function's own `Content-Security-Policy` and `X-Frame-Options` instead of the defaults. |
+| [Invoking a public cloud function](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/extensibility-cases/extension-hosting#public-path) | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` `/public-cloud-functions/{tenant}/functions/{functionId}` and `/public-cloud-functions/{tenant}/functions/{functionId}/{path}`. Invokes a publicly available cloud function without an Emporix token. Same changes as the private path. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-11-26" tags="new-feature" %}
 
 ## Indexing Service - variant group ID for dynamic variants in BatteryIncluded
