@@ -735,7 +735,7 @@ components:
               description: >-
                 Optional list of mixin names to leave out of the indexed document, for example
                 `internalData`. A listed mixin is left out together with its localized values and
-                its `{mixin}__{site}` overrides. Applies only to the `BATTERY_INCLUDED` provider.
+                its `{mixin}__{site}` overlays. Applies only to the `BATTERY_INCLUDED` provider.
                 Can't be used together with a non-empty `includedMixinPaths`.
             includedMixinPaths:
               type: array
@@ -790,23 +790,23 @@ components:
               description: |-
                 Optional strategy that defines where site-aware mixins are stored in the indexed
                 document. Applies only to the `BATTERY_INCLUDED` provider. A mixin is site-aware
-                when the product has an override for it, named `{mixin}__{site}`, or when the
+                when the product has an overlay for it, named `{mixin}__{site}`, or when the
                 mixin's schema file in `metadata.mixins` has `siteAware: true` at its root.
 
-                For each site, the site's override, if there is one, is merged into the base
+                For each site, the site's overlay, if there is one, is merged into the base
                 mixin. The result is stored in `_product_siteAware.<site>.mixins`, and its
                 localized fields in
                 `_product_siteAware.<site>.localeAware.<language>.mixins`. The strategies differ
                 in which sites get the result and where the base mixin stays:
 
                 * `FAN_OUT` (default) – every site in the document gets the result, also a site
-                  without an override. A site is in the document when it has prices,
-                  availability, segment IDs, or an override. The base mixin is not stored in
+                  without an overlay. A site is in the document when it has prices,
+                  availability, segment IDs, or an overlay. The base mixin is not stored in
                   `_product` or `_product_i18n`.
-                * `INHERITANCE` – only sites with an override get the result. The base mixin
+                * `INHERITANCE` – only sites with an overlay get the result. The base mixin
                   stays in `_product.mixins` and `_product_i18n.<language>.mixins`.
 
-                Overrides are never stored as separate mixins. Values are case sensitive. When the
+                Overlays are never stored as separate mixins. Values are case sensitive. When the
                 field is not set, `FAN_OUT` is used, and the response doesn't contain the field.
                 A change takes effect within 10 minutes and applies to each product at its next
                 update or reindex. To apply it to all products, start a full product reindex.
