@@ -10,7 +10,7 @@ layout:
 # Indexing Tutorial
 
 {% hint style="info" %}
-BatteryIncluded is the native search provider of Emporix and the recommended choice for new setups.
+BatteryIncluded is natively supported in Emporix.
 {% endhint %}
 
 The Indexing service is designed to manage indexing configuration. Currently supported index providers:
@@ -59,6 +59,8 @@ To choose the right mode for your index, send the request to the [Updating a con
 [api-reference](../configuration-service/api-reference/)
 {% endcontent-ref %}
 
+{% tabs %}
+{% tab title="BatteryIncluded" %}
 ```bash
 curl -i -X PUT \
   'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' \
@@ -73,6 +75,25 @@ curl -i -X PUT \
     "version": 1
   }'
 ```
+{% endtab %}
+
+{% tab title="Algolia" %}
+```bash
+curl -i -X PUT \
+  'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "key": "indexing_siteAwareFieldsStrategy",
+    "secured": false,
+    "value": {
+      "strategy": "SPLIT"
+    },
+    "version": 1
+  }'
+```
+{% endtab %}
+{% endtabs %}
 
 In the request parameters, for the `propertyKey` choose `indexing_siteAwareFieldsStrategy`. In the request body, pass the chosen strategy value. Please remain patient as propagating changes to the index strategy may take up to 1 hour, so you might not be able to see the changes instantly.
 
@@ -88,6 +109,8 @@ To create indexing configuration, send a request to the [Creating new configurat
 [api-reference](../indexing-service/api-reference/)
 {% endcontent-ref %}
 
+{% tabs %}
+{% tab title="BatteryIncluded" %}
 ```bash
 curl -i -X POST \
   'https://api.emporix.io/indexing/{tenant}/configurations' \
@@ -102,6 +125,25 @@ curl -i -X POST \
     "indexName": "customer.name"
   }'
 ```
+{% endtab %}
+
+{% tab title="Algolia" %}
+```bash
+curl -i -X POST \
+  'https://api.emporix.io/indexing/{tenant}/configurations' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "active": true,
+    "searchKey": "84dc4886f81f805c42bdd89d64de751a",
+    "applicationId": "8AP2HABA2I",
+    "indexName": "exampleTenant",
+    "writeKey": "51ebe89215dddcf85e5dacd5643d17e7",
+    "provider": "ALGOLIA"
+  }'
+```
+{% endtab %}
+{% endtabs %}
 
 {% hint style="info" %}
 To register BatteryIncluded, including the optional `apiUrl`, `enrichments`, `excludedMixinKeys`, `includedMixinPaths`, and `siteAwareMixinsStrategy` fields, see [Setting Up Indexing](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/set-up-indexing).
@@ -136,6 +178,8 @@ The update request replaces the whole configuration. Send back every field from 
 [api-reference](../indexing-service/api-reference/)
 {% endcontent-ref %}
 
+{% tabs %}
+{% tab title="BatteryIncluded" %}
 ```bash
 curl -i -X PUT \
   'https://api.emporix.io/indexing/{tenant}/configurations/{provider}' \
@@ -150,6 +194,25 @@ curl -i -X PUT \
     "indexName": "customer.name"
   }'
 ```
+{% endtab %}
+
+{% tab title="Algolia" %}
+```bash
+curl -i -X PUT \
+  'https://api.emporix.io/indexing/{tenant}/configurations/{provider}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "active": true,
+    "searchKey": "84dc4886f81f805c42bdd89d64de751a",
+    "applicationId": "8AP2HABA2I",
+    "indexName": "exampleTenant",
+    "writeKey": "51ebe89215dddcf85e5dacd5643d17e7",
+    "provider": "ALGOLIA"
+  }'
+```
+{% endtab %}
+{% endtabs %}
 
 To apply your configuration changes to existing data, run the reindexing process. See the [How to reindex existing products](indexing.md#how_to_reindex_existing_products) section.
 
