@@ -105,6 +105,8 @@ paths:
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
+        '409':
+          $ref: '#/components/responses/Conflict_409'
         '502':
           $ref: '#/components/responses/BadGateway_502'
       operationId: POST-indexing-create-config
@@ -210,7 +212,8 @@ paths:
     put:
       summary: Update configuration by provider name
       description: |-
-        Updates an existing index configuration.
+        Updates an existing index configuration. The provider in the path is used. A `provider`
+        in the request body is ignored.
 
         For `BATTERY_INCLUDED`, the service validates `indexName` and `writeKey` against the BatteryIncluded
         host in `apiUrl`, or against the default host when `apiUrl` is not set, before saving.
@@ -287,6 +290,8 @@ paths:
           $ref: '#/components/responses/Forbidden_403'
         '404':
           $ref: '#/components/responses/NotFound_404'
+        '409':
+          $ref: '#/components/responses/Conflict_409'
         '502':
           $ref: '#/components/responses/BadGateway_502'
       operationId: PUT-indexing-update-config
@@ -334,13 +339,11 @@ paths:
               examples:
                 Public configurations:
                   value:
-                    - active: true
-                      searchKey: 84dc4886f81f805c42bdd89d64de751a
+                    - searchKey: 84dc4886f81f805c42bdd89d64de751a
                       applicationId: 8AP2HABA2I
                       indexName: exampleTenant
                       provider: ALGOLIA
-                    - active: false
-                      indexName: exampleTenant
+                    - indexName: exampleTenant
                       provider: BATTERY_INCLUDED
         '401':
           description: Unauthorized
@@ -366,14 +369,12 @@ paths:
               examples:
                 Public Algolia configuration:
                   value:
-                    active: true
                     searchKey: 84dc4886f81f805c42bdd89d64de751a
                     applicationId: 8AP2HABA2I
                     indexName: exampleTenant
                     provider: ALGOLIA
                 Public BatteryIncluded configuration:
                   value:
-                    active: true
                     indexName: exampleTenant
                     provider: BATTERY_INCLUDED
                     searchKey: 84dc4886f81f805c42bdd89d64de751x
@@ -696,15 +697,15 @@ components:
           enum:
             - ALGOLIA
             - BATTERY_INCLUDED
-        active:
-          type: boolean
-          description: Indicates if the configuration is active or not.
     IndexConfiguration:
       title: IndexConfiguration
       allOf:
         - $ref: '#/components/schemas/IndexPublicConfiguration'
         - type: object
           properties:
+            active:
+              type: boolean
+              description: Indicates if the configuration is active or not.
             writeKey:
               type: string
               description: >-
@@ -800,9 +801,9 @@ components:
                 in which sites get the result and where the base mixin stays:
 
                 * `FAN_OUT` (default) – every site in the document gets the result, also a site
-                  without an overlay. A site is in the document when it has prices,
-                  availability, segment IDs, or an overlay. The base mixin is not stored in
-                  `_product` or `_product_i18n`.
+                  without an overlay. This covers every site the product is indexed for, plus
+                  any site that has prices, availability, segment IDs, or an overlay. The base
+                  mixin is not stored in `_product` or `_product_i18n`.
                 * `INHERITANCE` – only sites with an overlay get the result. The base mixin
                   stays in `_product.mixins` and `_product_i18n.<language>.mixins`.
 
@@ -923,6 +924,14 @@ components:
                 code: 502
                 status: Bad Gateway
                 message: BatteryIncluded credential validation is temporarily unavailable. Try again later.
+    Conflict_409:
+      description: >-
+        Another provider is already active for the tenant. Only one provider can be active per
+        tenant at a time.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/errorMessage'
     NotFound_404:
       description: Resource has not been found.
       content:

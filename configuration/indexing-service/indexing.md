@@ -9,10 +9,14 @@ layout:
 
 # Indexing Tutorial
 
+{% hint style="info" %}
+BatteryIncluded is the native search provider of Emporix and the recommended choice for new setups.
+{% endhint %}
+
 The Indexing service is designed to manage indexing configuration. Currently supported index providers:
 
-* [Algolia](https://www.algolia.com)
 * [BatteryIncluded](https://www.batteryincluded.io)
+* [Algolia](https://www.algolia.com)
 
 Proper indexing allows you to enhance your search mechanism within the Emporix system. By connecting an index provider to Commerce Engine, you get improved search functionality.
 
@@ -64,7 +68,7 @@ curl -i -X PUT \
     "key": "indexing_siteAwareFieldsStrategy",
     "secured": false,
     "value": {
-      "strategy": "SPLIT"
+      "strategy": "MERGE"
     },
     "version": 1
   }'
@@ -91,11 +95,11 @@ curl -i -X POST \
   -H 'Content-Type: application/json' \
   -d '{
     "active": true,
-    "searchKey": "84dc4886f81f805c42bdd89d64de751a",
-    "applicationId": "8AP2HABA2I",
-    "indexName": "exampleTenant",
-    "writeKey": "51ebe89215dddcf85e5dacd5643d17e7",
-    "provider": "ALGOLIA"
+    "provider": "BATTERY_INCLUDED",
+    "searchKey": "<public integration key>",
+    "writeKey": "<server API key>",
+    "applicationId": "customer.name",
+    "indexName": "customer.name"
   }'
 ```
 
@@ -139,11 +143,11 @@ curl -i -X PUT \
   -H 'Content-Type: application/json' \
   -d '{
     "active": true,
-    "searchKey": "84dc4886f81f805c42bdd89d64de751a",
-    "applicationId": "8AP2HABA2I",
-    "indexName": "exampleTenant",
-    "writeKey": "51ebe89215dddcf85e5dacd5643d17e7",
-    "provider": "ALGOLIA"
+    "provider": "BATTERY_INCLUDED",
+    "searchKey": "<public integration key>",
+    "writeKey": "<server API key>",
+    "applicationId": "customer.name",
+    "indexName": "customer.name"
   }'
 ```
 
