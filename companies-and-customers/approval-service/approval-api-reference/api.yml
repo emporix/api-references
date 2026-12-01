@@ -1097,20 +1097,22 @@ components:
             - add
             - remove
             - replace
+            - ADD
+            - REMOVE
+            - REPLACE
           description: |
-            Operation to perform.
+            Operation to perform. Use the lower-case values `add`, `remove` and `replace`.
 
-            The value is case-insensitive, so the upper-case values `ADD`, `REMOVE` and `REPLACE` are also accepted for backward compatibility.
+            The upper-case values `ADD`, `REMOVE` and `REPLACE` are also accepted for backward compatibility.
         path:
+          anyOf:
+            - enum:
+                - /status
+                - /details*
+                - /comment
+                - /approverComment
+                - /resource/deliveryWindow*
           type: string
-          pattern: '^/(status|comment|approverComment)$|^/details(/.*)?$|^/resource/deliveryWindow(/.*)?$'
-          description: |
-            JSON Pointer to the field to change. The allowed paths are:
-              - `/status`
-              - `/comment`
-              - `/approverComment` (only for the approver)
-              - `/details` and any path below it, for example `/details/currency`
-              - `/resource/deliveryWindow` and any path below it
         value:
           anyOf:
             - $ref: '#/components/schemas/approvalStatus'
