@@ -44,14 +44,6 @@ paths:
             schema:
               $ref: '#/components/schemas/IndexConfiguration'
             examples:
-              Create Algolia configuration:
-                value:
-                  active: true
-                  searchKey: 84dc4886f81f805c42bdd89d64de751a
-                  applicationId: 8AP2HABA2I
-                  indexName: exampleTenant
-                  writeKey: 51ebe89215dddcf85e5dacd5643d17e7
-                  provider: ALGOLIA
               Create BatteryIncluded configuration:
                 value:
                   active: true
@@ -84,6 +76,14 @@ paths:
                   writeKey: bi-api-key-abc123
                   provider: BATTERY_INCLUDED
                   siteAwareMixinsStrategy: INHERITANCE
+              Create Algolia configuration:
+                value:
+                  active: true
+                  searchKey: 84dc4886f81f805c42bdd89d64de751a
+                  applicationId: 8AP2HABA2I
+                  indexName: exampleTenant
+                  writeKey: 51ebe89215dddcf85e5dacd5643d17e7
+                  provider: ALGOLIA
         description: ''
       responses:
         '201':
@@ -93,12 +93,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/IndexCreationResponse'
               examples:
-                Algolia creation response:
-                  value:
-                    id: ALGOLIA
                 BatteryIncluded creation response:
                   value:
                     id: BATTERY_INCLUDED
+                Algolia creation response:
+                  value:
+                    id: ALGOLIA
         '400':
           $ref: '#/components/responses/BadRequest_400'
         '401':
@@ -129,12 +129,6 @@ paths:
                 Get all configurations:
                   value:
                     - active: true
-                      searchKey: 84dc4886f81f805c42bdd89d64de751a
-                      applicationId: 8AP2HABA2I
-                      indexName: exampleTenant
-                      writeKey: 51ebe89215dddcf85e5dacd5643d17e7
-                      provider: ALGOLIA
-                    - active: false
                       indexName: exampleTenant
                       writeKey: bi-api-key-abc123
                       provider: BATTERY_INCLUDED
@@ -146,6 +140,12 @@ paths:
                         - AVAILABILITY
                         - PRICE
                       siteAwareMixinsStrategy: INHERITANCE
+                    - active: false
+                      searchKey: 84dc4886f81f805c42bdd89d64de751a
+                      applicationId: 8AP2HABA2I
+                      indexName: exampleTenant
+                      writeKey: 51ebe89215dddcf85e5dacd5643d17e7
+                      provider: ALGOLIA
               schema:
                 type: array
                 items:
@@ -176,14 +176,6 @@ paths:
           content:
             application/json:
               examples:
-                Get Algolia configuration:
-                  value:
-                    active: true
-                    searchKey: 84dc4886f81f805c42bdd89d64de751a
-                    applicationId: 8AP2HABA2I
-                    indexName: exampleTenant
-                    writeKey: 51ebe89215dddcf85e5dacd5643d17e7
-                    provider: ALGOLIA
                 Get BatteryIncluded configuration:
                   value:
                     active: true
@@ -198,6 +190,14 @@ paths:
                       - AVAILABILITY
                       - PRICE
                     siteAwareMixinsStrategy: INHERITANCE
+                Get Algolia configuration:
+                  value:
+                    active: true
+                    searchKey: 84dc4886f81f805c42bdd89d64de751a
+                    applicationId: 8AP2HABA2I
+                    indexName: exampleTenant
+                    writeKey: 51ebe89215dddcf85e5dacd5643d17e7
+                    provider: ALGOLIA
               schema:
                 $ref: '#/components/schemas/IndexConfiguration'
         '401':
@@ -241,14 +241,6 @@ paths:
             schema:
               $ref: '#/components/schemas/IndexConfiguration'
             examples:
-              Update Algolia configuration:
-                value:
-                  active: true
-                  searchKey: 84dc4886f81f805c42bdd89d64de751a
-                  applicationId: 8AP2HABA2I
-                  indexName: exampleTenant
-                  writeKey: 51ebe89215dddcf85e5dacd5643d17e7
-                  provider: ALGOLIA
               Update BatteryIncluded configuration:
                 value:
                   active: true
@@ -281,6 +273,14 @@ paths:
                   writeKey: bi-api-key-abc123
                   provider: BATTERY_INCLUDED
                   siteAwareMixinsStrategy: INHERITANCE
+              Update Algolia configuration:
+                value:
+                  active: true
+                  searchKey: 84dc4886f81f805c42bdd89d64de751a
+                  applicationId: 8AP2HABA2I
+                  indexName: exampleTenant
+                  writeKey: 51ebe89215dddcf85e5dacd5643d17e7
+                  provider: ALGOLIA
       responses:
         '204':
           description: Configuration updated
@@ -337,12 +337,12 @@ paths:
               examples:
                 Public configurations:
                   value:
+                    - indexName: exampleTenant
+                      provider: BATTERY_INCLUDED
                     - searchKey: 84dc4886f81f805c42bdd89d64de751a
                       applicationId: 8AP2HABA2I
                       indexName: exampleTenant
                       provider: ALGOLIA
-                    - indexName: exampleTenant
-                      provider: BATTERY_INCLUDED
         '401':
           description: Unauthorized
       operationId: GET-indexing-list-public-configs
@@ -365,17 +365,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/IndexPublicConfiguration'
               examples:
+                Public BatteryIncluded configuration:
+                  value:
+                    indexName: exampleTenant
+                    provider: BATTERY_INCLUDED
+                    searchKey: 84dc4886f81f805c42bdd89d64de751x
                 Public Algolia configuration:
                   value:
                     searchKey: 84dc4886f81f805c42bdd89d64de751a
                     applicationId: 8AP2HABA2I
                     indexName: exampleTenant
                     provider: ALGOLIA
-                Public BatteryIncluded configuration:
-                  value:
-                    indexName: exampleTenant
-                    provider: BATTERY_INCLUDED
-                    searchKey: 84dc4886f81f805c42bdd89d64de751x
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '400':
