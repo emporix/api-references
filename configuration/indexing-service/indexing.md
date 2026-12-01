@@ -9,10 +9,6 @@ layout:
 
 # Indexing Tutorial
 
-{% hint style="info" %}
-BatteryIncluded is natively supported in Emporix.
-{% endhint %}
-
 The Indexing service is designed to manage indexing configuration. Currently supported index providers:
 
 * [BatteryIncluded](https://www.batteryincluded.io)
@@ -30,11 +26,15 @@ Only one provider can be active at a time per tenant. This constraint is enforce
 
 #### BatteryIncluded
 
-BatteryIncluded works only with the `MERGE` indexing strategy. With `SPLIT`, BatteryIncluded indexing is skipped without an error.
+{% hint style="info" %}
+BatteryIncluded is natively supported in Emporix.
+{% endhint %}
+
+BatteryIncluded works only with the `MERGE` indexing strategy.
 
 The `BATTERY_INCLUDED` configuration supports additional fields, credential validation, and its own reindex behavior. For setup steps, the indexed document, and mixin options, see the [BatteryIncluded Search Provider](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded) guide.
 
-#### Algolia limitations
+#### Algolia
 
 By default, Algolia indexes provided by Emporix support records up to 10kB in size. In order to support larger records, you must provide your own Algolia service. For more information, please refer to documents provided by Algolia:
 

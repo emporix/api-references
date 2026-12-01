@@ -204,8 +204,8 @@ paths:
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
-        '404':
-          $ref: '#/components/responses/NotFound_404'
+        '400':
+          $ref: '#/components/responses/BadRequest_400'
       tags:
         - Configuration
       operationId: GET-indexing-retrieve-config
@@ -288,8 +288,6 @@ paths:
           $ref: '#/components/responses/BadRequest_400'
         '403':
           $ref: '#/components/responses/Forbidden_403'
-        '404':
-          $ref: '#/components/responses/NotFound_404'
         '409':
           $ref: '#/components/responses/Conflict_409'
         '502':
@@ -312,8 +310,8 @@ paths:
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
-        '404':
-          $ref: '#/components/responses/NotFound_404'
+        '400':
+          $ref: '#/components/responses/BadRequest_400'
       operationId: DELETE-indexing-remove-config
       tags:
         - Configuration
@@ -380,8 +378,8 @@ paths:
                     searchKey: 84dc4886f81f805c42bdd89d64de751x
         '401':
           $ref: '#/components/responses/Unauthorized_401'
-        '404':
-          $ref: '#/components/responses/NotFound_404'
+        '400':
+          $ref: '#/components/responses/BadRequest_400'
       operationId: GET-indexing-retrieve-public-config
       description: |-
         Retrieves a single public configuration by a provider name. Supported providers:
@@ -483,7 +481,7 @@ paths:
 
         Use `CUSTOMER` or `LEGAL-ENTITY` to reindex all customers or all legal entities of the tenant. AI RAG tools and Search Service searches for these types use the reindexed documents.
 
-        When the active search provider is `BATTERY_INCLUDED` and `entityType` is `PRODUCT`, the service validates stored credentials before creating the job. Invalid credentials return `400`. If credential validation is temporarily unavailable, the request returns `502`. In both cases, no job is created.
+        When the active search provider is `BATTERY_INCLUDED` and `entityType` is `PRODUCT`, the service validates stored credentials before creating the job. Invalid credentials return `400`. If the stored configuration can't be read, the request also returns `400`. If credential validation is temporarily unavailable, the request returns `502`. In all these cases, no job is created.
       security:
         - OAuth2:
             - indexing.search_manage
@@ -886,7 +884,7 @@ components:
               value:
                 code: 400
                 status: Bad Request
-                message: The provider UNKNOWN_PROVIDER is not supported.
+                message: 'Provided value (UNKNOWN_PROVIDER) is invalid. You should use one of the following values: [ALGOLIA,BATTERY_INCLUDED]'
             BatteryIncluded invalid credentials:
               value:
                 code: 400
@@ -932,18 +930,6 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/errorMessage'
-    NotFound_404:
-      description: Resource has not been found.
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/errorMessage'
-          examples:
-            Not found:
-              value:
-                code: 404
-                status: Not Found
-                message: The provider UNKNOWN_PROVIDER is not supported.
   parameters:
     trait_tenant:
       name: tenant
