@@ -1089,7 +1089,7 @@ components:
     approvalPatchOperation:
       type: object
       title: Approval patch operation
-      description: A single JSON Patch operation, as defined in [RFC 6902](https://datatracker.ietf.org/doc/html/rfc6902), applied to the approval.
+      description: A single partial update operation applied to the approval.
       properties:
         op:
           type: string
@@ -1098,7 +1098,7 @@ components:
             - remove
             - replace
           description: |
-            Operation to perform. The operation names are defined in RFC 6902 in lower case.
+            Operation to perform.
 
             The value is case-insensitive, so the upper-case values `ADD`, `REMOVE` and `REPLACE` are also accepted for backward compatibility.
         path:
