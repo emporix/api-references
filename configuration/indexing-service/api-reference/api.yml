@@ -780,7 +780,7 @@ components:
                 as met, so a site without prices or availability still contributes to the merged
                 document when `PRICE` or `AVAILABILITY` is not listed. Its data is not part of the indexed document or of
                 the `index-item.updated` webhook events. A change takes effect within 10 minutes.
-                For details, see [Choosing the indexed data](https://developer.emporix.io/user-guides/system-management/search/batteryincluded/set-up-indexing#choosing-the-indexed-data).
+                For details, see [Choosing the indexed data](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/set-up-indexing#choosing-the-indexed-data).
             siteAwareMixinsStrategy:
               type: string
               enum:
@@ -809,7 +809,7 @@ components:
                 field is not set, `FAN_OUT` is used, and the response doesn't contain the field.
                 A change takes effect within 10 minutes and applies to each product at its next
                 update or reindex. To apply it to all products, start a full product reindex.
-                For details, see [Site-aware mixins](https://developer.emporix.io/user-guides/system-management/search/batteryincluded/mixins#site-aware-mixins).
+                For details, see [Site-aware mixins](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/mixins#site-aware-mixins).
           required:
             - provider
     IndexCreationResponse:
