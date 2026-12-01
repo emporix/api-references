@@ -25,6 +25,26 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Approval Service - lower-case patch operations
+
+##### Overview
+
+The Approval Service API reference now documents the lower-case patch operations `add`, `remove` and `replace` for updating an approval, and all examples use them. The upper-case values `ADD`, `REMOVE` and `REPLACE` are still accepted, so existing integrations keep working without changes. The service behavior has not changed.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Updating a single approval](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/approval-service/approval-api-reference/approvals#patch-approval-tenant-approvals-approvalid) | The `op` field documents the lower-case values `add`, `remove` and `replace`. The upper-case values are still accepted. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-01" tags="deprecated" %}
 
 ## Availability Service - removal of deprecated endpoints
