@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="major-change" %}
+{% update date="RELEASE_DATE" tags="deprecated" %}
 
 ## Availability Service - removal of deprecated endpoints
 
