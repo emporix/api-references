@@ -66,6 +66,55 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-11-30" tags="improvement" %}
+
+## Cloud Functions - form posts, redirects, and page policy
+
+##### Overview
+
+The endpoints that invoke hosted cloud functions now pass form posts, redirects, and the function's own page policy between the caller and the function. The request and response formats of these endpoints have not changed.
+
+A call forwards any request body to the function byte for byte, with its original `Content-Type`. This includes `application/x-www-form-urlencoded` and `multipart/form-data` with its boundary, so a browser or an external system that you cannot change can post an HTML form to a function.
+
+A redirect from the function (`301`, `302`, `303`, `307`, or `308`) reaches the caller with its `Location` header, cookies, and body.
+
+By default, every response still carries `X-Frame-Options: SAMEORIGIN` and a `Content-Security-Policy` that limits framing and form targets. A function can replace these defaults. When it sends its own `Content-Security-Policy`, `X-Frame-Options`, or both, the caller receives only the headers that the function sent, and both defaults are removed. This applies to the function's redirects and error responses too. The function's `Content-Security-Policy` replaces the whole default policy, so it must include every directive that the page needs. If the policy allows it, a page that the function returns can be shown in a frame on another site or post a form to an `http` address.
+
+The platform also returns its own errors when a request does not reach the function: `404` when the function does not exist or was never deployed, `413` when the request body is larger than 10 MB, `502` when the function cannot be reached, and `504` when it does not respond within 300 seconds.
+
+For the request and response rules and examples, see [Invoking cloud functions](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/extensibility-cases/extension-hosting#invoking-cloud-functions). For the page policy, see [Framing and form targets](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/extensibility-cases/extension-hosting#framing-and-form-targets). For the platform's own errors, see [Errors](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/extensibility-cases/extension-hosting#errors).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Invoking a private cloud function](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/extensibility-cases/extension-hosting#private-path) | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` `/cloud-functions/{tenant}/functions/{functionId}` and `/cloud-functions/{tenant}/functions/{functionId}/{path}`. Invokes a private cloud function with an Emporix token. Forwards any request body unchanged, returns the function's redirects without following them, and returns the function's own `Content-Security-Policy` and `X-Frame-Options` instead of the defaults. |
+| [Invoking a public cloud function](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/extensibility-cases/extension-hosting#public-path) | `GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `HEAD` `/public-cloud-functions/{tenant}/functions/{functionId}` and `/public-cloud-functions/{tenant}/functions/{functionId}/{path}`. Invokes a publicly available cloud function without an Emporix token. Same changes as the private path. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
+{% update date="2026-11-26" tags="new-feature" %}
+
+## Indexing Service - variant group ID for dynamic variants in BatteryIncluded
+
+##### Overview
+
+BatteryIncluded product documents of `DYNAMIC_VARIANT` products now contain `_product.variantGroupId`, the ID of the family root. A root product gets its own ID, and each variant gets the last ID of its `parentVariantPath`, which is the root. A storefront can group search hits by `_product.variantGroupId` to show one hit per dynamic variant family, with the root in the same group as its variants. A variant without a `parentVariantPath` gets no `variantGroupId` until its variant tree is recalculated in the Product Service. Other product types are not changed, and `_product.parentVariantId` still holds the immediate parent.
+
+Existing documents get the field with their next product update. To add it to all products at once, run a product reindex.
+
+For the rules and an example, see [Dynamic variant families](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/indexed-document#dynamic-variant-families).
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-11-24" tags="new-feature" %}
 
 ## Import Service - XML files in the File source
@@ -356,7 +405,7 @@ Search integrations that read these mixins from `_product` must read them from `
 {% endhint %}
 
 {% hint style="info" %}
-For the strategies and the steps, see [How to choose site-aware mixins indexing for BatteryIncluded](https://developer.emporix.io/api-documentation/api-guides/configuration/indexing-service/indexing#how-to-choose-site-aware-mixins-indexing-for-batteryincluded).
+For the strategies and the steps, see [Site-aware mixins](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/mixins#site-aware-mixins).
 {% endhint %}
 
 ##### Updated endpoints
@@ -436,9 +485,9 @@ There are no known problems.
 
 ##### Overview
 
-You can now choose which Emporix services BatteryIncluded product indexing calls for optional data. The `BATTERY_INCLUDED` configuration accepts an optional `enrichments` list with the values `AVAILABILITY`, `PRICE`, `CUSTOMER_SEGMENT`, and `FEE`. When the list is not set, the service uses `AVAILABILITY`, `PRICE`, and `CUSTOMER_SEGMENT`, so the Fee Service is no longer called by default and the BatteryIncluded document does not change. A missing price or missing availability no longer removes a site when `PRICE` or `AVAILABILITY` is not listed. The data of a value that is not listed is missing from the document and from `index.item-updated` webhook events.
+You can now choose which Emporix services BatteryIncluded product indexing calls for optional data. The `BATTERY_INCLUDED` configuration accepts an optional `enrichments` list with the values `AVAILABILITY`, `PRICE`, `CUSTOMER_SEGMENT`, and `FEE`. When the list is not set, the service uses `AVAILABILITY`, `PRICE`, and `CUSTOMER_SEGMENT`, so the Fee Service is no longer called by default and the BatteryIncluded document does not change. A missing price or missing availability no longer removes a site when `PRICE` or `AVAILABILITY` is not listed. The data of a value that is not listed is missing from the document and from `index-item.updated` webhook events.
 
-For the values and the steps, see [How to choose the data that BatteryIncluded indexing uses](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/configuration/indexing-service/indexing#how-to-choose-the-data-that-batteryincluded-indexing-uses).
+For the values and the steps, see [Choosing the indexed data](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/set-up-indexing#choosing-the-indexed-data).
 
 ##### Updated endpoints
 
@@ -554,7 +603,7 @@ BatteryIncluded product documents now deep-merge site-aware mixin overlays for e
 
 The site-aware base and `{mixin}__{site}` overlay roots are no longer present under `_product.mixins` or `_product_i18n.<language>.mixins`. Consumers that read site-aware mixins from the old roots must switch to the new `_product_siteAware` paths. Commercial site fields, raw source mixin filtering, and non-site-aware mixin paths keep their existing behavior.
 
-For details, see [How site-aware mixins are indexed](https://developer.emporix.io/api-documentation/api-guides/configuration/indexing-service/indexing#how-site-aware-mixins-are-indexed). For migration guidance, see [Migrating from legacy mixin paths](https://developer.emporix.io/api-documentation/api-guides/configuration/indexing-service/indexing#migrating-from-legacy-mixin-paths).
+For details, see [Site-aware mixins](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/mixins#site-aware-mixins). For migration guidance, see [Migrating from the legacy layout](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/mixins#migrating-from-the-legacy-layout).
 
 ##### Known problems
 
@@ -570,7 +619,7 @@ There are no known problems.
 
 You can now set the BatteryIncluded host for a tenant. The `BATTERY_INCLUDED` configuration accepts an optional `apiUrl` field. When it is set, the Indexing Service sends all of the tenant's BatteryIncluded requests to that host, including product updates, deletions, and reindex uploads. When it is not set, the service uses the default BatteryIncluded host. The service accepts only the `https` address of an allowed BatteryIncluded host and returns `400` for any other value, or for `apiUrl` in an `ALGOLIA` configuration. Change `apiUrl` when no product reindex is running.
 
-For the steps, see [How to set the BatteryIncluded API URL](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/configuration/indexing-service/indexing#how-to-set-the-batteryincluded-api-url).
+For the steps, see [Using a different BatteryIncluded host](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/set-up-indexing#using-a-different-batteryincluded-host).
 
 ##### Updated endpoints
 
