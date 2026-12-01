@@ -513,9 +513,38 @@ curl -i -X PATCH \
   }'
 ```
 
+The quote must be complete before it can be `OPEN` or `ACCEPTED`. Every item needs a price, every item with an external price or product needs a tax class, and the quote needs a billing and a shipping address. Otherwise, the request fails with the `400` status code and an `errorCode`. For details, see [Items without a price](quote.md#items-without-a-price).
+
+### Starting a negotiation by an employee
+
+An employee can move a quote from the `CREATING` or `OPEN` status to `IN_PROGRESS`, for example to offer the customer a new price. The quote reason is optional. If you send one, it must be of the `CHANGE` type. After the changes, the employee sets the quote to `OPEN` again, as described in [Approving a quote by an employee](quote.md#approving-a-quote-by-an-employee), and the customer gets the notification email with the updated PDF.
+
+{% hint style="warning" %}
+The following scope is required:
+
+`quote.quote_manage`
+{% endhint %}
+
+```bash
+curl -i -X PATCH \
+  'https://api.emporix.io/quote/{tenant}/quotes/{quoteId}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '[
+    {
+      "op": "REPLACE",
+      "path": "/status",
+      "value": {
+        "value": "IN_PROGRESS",
+        "comment": "Volume discount offered"
+      }
+    }
+  ]'
+```
+
 ### Sending a pending quote to the customer
 
-An employee can send a quote that is in the `IN_PROGRESS` status to the customer in the notification email, with the quote pdf attached, without changing its status. It is useful when the quote cannot be `OPEN` yet, for example when it has no addresses or some items have no price. The quote is not changed and nothing is validated, so the quote can be incomplete.
+An employee can send a quote that is in the `IN_PROGRESS` status to the customer in the notification email, with the quote PDF attached. The status of the quote does not change. This is useful when the quote cannot be `OPEN` yet, for example when it has no addresses or some items have no price. The quote is sent as it is and does not have to be complete. For details, see [Sending a quote to the customer](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#post-quote-tenant-quotes-quoteid-send).
 
 {% hint style="warning" %}
 The following scope is required:
@@ -559,7 +588,7 @@ curl -i -X PATCH \
 
 ### Declining a quote by a customer
 
-A quote reason is required when a customer changes the quote status from `OPEN` to `DECLINED` or `IN_PROGRESS`, and when an employee changes the quote status to `DECLINED_BY_MERCHANT`. When an employee changes the status to `IN_PROGRESS`, the reason is optional. For details, see [Quote decision reasons](quote.md#quote-decision-reasons). On the storefront, when a customer declines the quote, a request to the following endpoint is sent: [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid).
+A quote reason is required when a customer changes the quote status from `OPEN` to `DECLINED` or `IN_PROGRESS`, and when an employee changes the quote status from `AWAITING` or `IN_PROGRESS` to `DECLINED_BY_MERCHANT`. When an employee changes the status from `OPEN` or `CREATING` to `IN_PROGRESS`, the reason is optional. For details, see [Quote decision reasons](quote.md#quote-decision-reasons). On the storefront, when a customer declines the quote, a request to the following endpoint is sent: [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid).
 
 {% hint style="warning" %}
 The following scope is granted to the customer group:

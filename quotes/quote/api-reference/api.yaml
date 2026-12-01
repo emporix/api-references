@@ -336,6 +336,30 @@ paths:
                   metadata:
                     mixins:
                       customAttributes: 'https://res.cloudinary.com/saas-ag/raw/upload/emporix-docs/695297f5b3fd5d378296ae41_customAttributes_v2.json'
+              Quote without addresses and with an item without a price:
+                value:
+                  customerId: 9tt954309b06d46d3cf19fe
+                  legalEntityId: le-1
+                  siteCode: main
+                  currency: USD
+                  items:
+                    - quantity:
+                        quantity: 2
+                        unitCode: piece
+                      price:
+                        type: 'EXTERNAL'
+                        unitPrice: 50
+                        totalNetValue: 100
+                        tax:
+                          taxClass: STANDARD
+                      product:
+                        type: 'INTERNAL'
+                        productId: 7i98542309b06d46d3cf19fe
+                    - quantity:
+                        quantity: 1
+                      product:
+                        type: 'INTERNAL'
+                        productId: 8j09653410c17e57e4dg20gf
               Create quote from cart:
                 value:
                   cartId: 4472v8d2309b06d46d3cf19fe
@@ -454,18 +478,13 @@ paths:
         - Quote management
       summary: Sending a quote to the customer
       description: |
-        Sends the quote to the customer in the notification email, with the quote pdf attached, without changing the quote. Use it for a quote in the `IN_PROGRESS` status, for example when the quote cannot be moved to the `OPEN` status yet.
+        Sends the quote to the customer in the notification email, with the quote PDF attached. Use it for a quote in the `IN_PROGRESS` status, for example when the quote cannot be moved to the `OPEN` status yet.
 
-        The quote is not modified: its status, items, prices and addresses stay as they are, and nothing is validated. A quote with items without a price or without addresses can be sent. The request has no body.
+        The quote is sent as it is: its status, items, prices, and addresses do not change. The quote does not have to be complete, so you can send it with items without a price or without addresses. The request has no body.
 
-        The request can be sent only by an employee. The quote must be in the `IN_PROGRESS` status; otherwise, the request fails with the `400` status code.
+        A customer cannot send the request. With a customer token, the request fails with the `403` status code. The quote must be in the `IN_PROGRESS` status. Otherwise, the request fails with the `400` status code.
 
-        The email is sent to the customer of the quote. The pdf is required: if it cannot be generated, the email is not sent.
-        ***
-
-        ### **Additional scope information**
-        The `quote.quote_manage` scope is required.
-        ***
+        The email is sent to the customer of the quote. If the PDF cannot be generated, the email is not sent.
       operationId: POST-quote-send-quote-to-customer
       parameters:
         - name: tenant
@@ -899,6 +918,61 @@ paths:
                       version: 1
                       createdAt: '2023-02-23T09:36:55.929Z'
                       modifiedAt: '2023-02-23T09:38:49.196Z'
+                Quote with an item without a price and without addresses:
+                  value:
+                    id: 7c4299ed-0b6d-4274-9867-5f339d306b60
+                    businessModel: B2B
+                    customer:
+                      customerId: '72318750'
+                      firstName: Stefan
+                      lastName: Muller
+                      contactEmail: s.muller@emporix.com
+                    legalEntityId: le-1
+                    company:
+                      name: The best company
+                    siteCode: main
+                    currency: USD
+                    status:
+                      value: IN_PROGRESS
+                      comment: Volume discount offered
+                    validTo: '2023-03-25T09:36:55.974Z'
+                    incompletePricing: true
+                    totalPrice:
+                      netValue: 100
+                    subtotalPrice:
+                      netValue: 100
+                    taxAggregate:
+                      lines: []
+                    items:
+                      - itemId: 0972ef39-9a4a-4867-b3c1-f8c00f66ee0a
+                        priceStatus: PRICED
+                        quantity:
+                          quantity: 2
+                          unitCode: piece
+                        price:
+                          type: 'EXTERNAL'
+                          unitPrice: 50
+                          totalNetValue: 100
+                          tax:
+                            taxClass: STANDARD
+                        product:
+                          productId: BC10033--BC10033-35
+                          type: 'INTERNAL'
+                          name:
+                            en: 'Safety shoes high Reptile RS S3 SRC, black'
+                      - itemId: ac16dd14-baa4-4ccb-bad3-756b36b89235
+                        priceStatus: MISSING
+                        quantity:
+                          quantity: 1
+                        product:
+                          productId: BC10044--BC10044-40
+                          type: 'INTERNAL'
+                          name:
+                            en: 'Safety gloves, project-specific size'
+                    metadata:
+                      version: 3
+                      createdAt: '2023-02-23T09:36:55.929Z'
+                      modifiedAt: '2023-02-23T10:12:04.511Z'
         '400':
           $ref: '#/components/responses/Bad_request_400'
         '401':
@@ -934,7 +1008,16 @@ paths:
 
         After events are saved, some of the information is retrieved in the async way from other services: full price definition is based on the provided price ID, and the full product name is based on the provided product ID.
 
-        The `/legalEntityId` path links the quote to a legal entity and fills the company name from it. The legal entity must be assigned to the quote billing address; otherwise, the request fails with the `400` status code. The exception is a legal entity without locations: when the request does not replace the billing address and the quote has one, the request succeeds, the company is linked, and the billing and shipping addresses of the quote are cleared and the quote becomes B2B. The quote is then calculated as net only and cannot be set to `OPEN` or `ACCEPTED` until both addresses are set. Sending an address in the same request for such a legal entity fails with the `400` status code. Removing `/legalEntityId` or `/companyName` clears both the company and `legalEntityId`, and changes the quote to B2C.
+        The `/legalEntityId` path links the quote to a legal entity and fills the company name from it. The legal entity must be assigned to the quote billing address; otherwise, the request fails with the `400` status code.
+
+        A legal entity without locations is an exception. You can link it to a quote that has addresses, as long as the same request does not change the billing address. In this case, the following happens:
+          - The quote is linked to the company and becomes B2B.
+          - The billing and shipping addresses of the quote are removed.
+          - The quote is calculated as net only, and it cannot be set to `OPEN` or `ACCEPTED` until both addresses are set again.
+
+        If the same request also sends an address for such a legal entity, the request fails with the `400` status code.
+
+        Removing `/legalEntityId` or `/companyName` clears both the company and `legalEntityId`, and changes the quote to B2C.
 
         When the request uses a B2B customer token, the quote must be linked to the legal entity from the token; otherwise, the request fails with the `404` status code. When the approval process is enabled, a customer who is not the quote owner can update the quote only if the approval service permits it for the legal entity from the token, and a quote can be accepted only after the approval check passes. Otherwise, the request fails with the `403` status code.
 
@@ -1238,6 +1321,37 @@ paths:
                     path: /items/124dfa8241sd0fas824kfa/price
                     value:
                       totalNetValue: 13
+              Add an item without a price:
+                value:
+                  - op: ADD
+                    path: /items
+                    value:
+                      quantity:
+                        quantity: 1
+                      product:
+                        productId: 74698542309b06dc46d3cf19fe
+              Add the first price to an item:
+                value:
+                  - op: REPLACE
+                    path: /items/124dfa8241sd0fas824kfa
+                    value:
+                      quantity:
+                        quantity: 1
+                      price:
+                        type: 'EXTERNAL'
+                        unitPrice: 25
+                        totalNetValue: 25
+                        tax:
+                          taxClass: STANDARD
+                      product:
+                        productId: 74698542309b06dc46d3cf19fe
+              Start a negotiation by an employee:
+                value:
+                  - op: REPLACE
+                    path: /status
+                    value:
+                      value: IN_PROGRESS
+                      comment: Volume discount offered
               Set comment to a quote:
                 value:
                   - op: REPLACE
