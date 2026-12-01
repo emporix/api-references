@@ -25,6 +25,27 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="major-change" %}
+
+## Approval Service - removal of deprecated fields
+
+##### Overview
+
+All previously deprecated price and item fields are now removed from the approval response (see [Approval Service - deprecated fields](https://developer.emporix.io/changelog/2026/readme#approval-service-deprecated-fields)). Read the prices from `netValue`, `grossValue`, and `taxValue`, and identify an item by `itemId`. Requests are not affected.
+
+##### Removed fields
+
+| Endpoint | Description |
+| --- | --- |
+| [Retrieving a list of approvals](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/approval-service/approval-api-reference/approvals#get-approval-tenant-approvals) | The `resource.totalPrice.amount` and `resource.subTotalPrice.amount` fields are removed. Use `netValue`, `grossValue`, and `taxValue` instead. The `resource.items[].itemYrn` field is removed. Use `itemId` instead. The `resource.items[].itemPrice.amount` field is removed. Use `calculatedPrice` and `unitPrice` instead. |
+| [Retrieving a single approval](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/approval-service/approval-api-reference/approvals#get-approval-tenant-approvals-approvalid) | The `resource.totalPrice.amount` and `resource.subTotalPrice.amount` fields are removed. Use `netValue`, `grossValue`, and `taxValue` instead. The `resource.items[].itemYrn` field is removed. Use `itemId` instead. The `resource.items[].itemPrice.amount` field is removed. Use `calculatedPrice` and `unitPrice` instead. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-01" tags="deprecated" %}
 
 ## Availability Service - removal of deprecated endpoints
