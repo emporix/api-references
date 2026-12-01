@@ -49,6 +49,30 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-12-01" tags="deprecated" %}
+
+## Availability Service - removal of deprecated endpoints
+
+##### Overview
+
+The previously deprecated endpoints for managing locations are now removed (see [Availability Service - deprecated endpoints](https://developer.emporix.io/changelog/2026/readme#availability-service-deprecated-endpoints)). No substitute endpoints exist because the related functionality was sunset. The other [Availability Service](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/orders/availability) endpoints, including the deprecated endpoints that accept `site` as a query parameter, are not affected.
+
+##### Removed endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| Retrieving all locations for a site | Endpoint removed. The `GET /availability/{tenant}/locations/{site}` operation is no longer available. |
+| Adding a new location to a site | Endpoint removed. The `POST /availability/{tenant}/locations/{site}` operation is no longer available. |
+| Updating locations | Endpoint removed. The `PUT /availability/{tenant}/locations/{site}` operation is no longer available. |
+| Deleting a location | Endpoint removed. The `DELETE /availability/{tenant}/locations/{location}` operation is no longer available. |
+| Retrieving product locations | Endpoint removed. The `POST /availability/{tenant}/search/locations` operation is no longer available. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-11-30" tags="improvement" %}
 
 ## Cloud Functions - form posts, redirects, and page policy
