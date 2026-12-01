@@ -48,6 +48,30 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-12-01" tags="deprecated" %}
+
+## Availability Service - removal of deprecated endpoints
+
+##### Overview
+
+The previously deprecated endpoints for managing locations are now removed (see [Availability Service - deprecated endpoints](https://developer.emporix.io/changelog/2026/readme#availability-service-deprecated-endpoints)). No substitute endpoints exist because the related functionality was sunset. The other [Availability Service](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/orders/availability) endpoints, including the deprecated endpoints that accept `site` as a query parameter, are not affected.
+
+##### Removed endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| Retrieving all locations for a site | Endpoint removed. The `GET /availability/{tenant}/locations/{site}` operation is no longer available. |
+| Adding a new location to a site | Endpoint removed. The `POST /availability/{tenant}/locations/{site}` operation is no longer available. |
+| Updating locations | Endpoint removed. The `PUT /availability/{tenant}/locations/{site}` operation is no longer available. |
+| Deleting a location | Endpoint removed. The `DELETE /availability/{tenant}/locations/{location}` operation is no longer available. |
+| Retrieving product locations | Endpoint removed. The `POST /availability/{tenant}/search/locations` operation is no longer available. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-11-30" tags="improvement" %}
 
 ## Cloud Functions - form posts, redirects, and page policy
@@ -89,7 +113,7 @@ BatteryIncluded product documents of `DYNAMIC_VARIANT` products now contain `_pr
 
 Existing documents get the field with their next product update. To add it to all products at once, run a product reindex.
 
-For the rules and an example, see [How dynamic variant families are grouped](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/configuration/indexing-service/indexing#how-dynamic-variant-families-are-grouped).
+For the rules and an example, see [Dynamic variant families](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/indexed-document#dynamic-variant-families).
 
 ##### Known problems
 
@@ -387,7 +411,7 @@ Search integrations that read these mixins from `_product` must read them from `
 {% endhint %}
 
 {% hint style="info" %}
-For the strategies and the steps, see [How to choose site-aware mixins indexing for BatteryIncluded](https://developer.emporix.io/api-documentation/api-guides/configuration/indexing-service/indexing#how-to-choose-site-aware-mixins-indexing-for-batteryincluded).
+For the strategies and the steps, see [Site-aware mixins](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/mixins#site-aware-mixins).
 {% endhint %}
 
 ##### Updated endpoints
@@ -467,9 +491,9 @@ There are no known problems.
 
 ##### Overview
 
-You can now choose which Emporix services BatteryIncluded product indexing calls for optional data. The `BATTERY_INCLUDED` configuration accepts an optional `enrichments` list with the values `AVAILABILITY`, `PRICE`, `CUSTOMER_SEGMENT`, and `FEE`. When the list is not set, the service uses `AVAILABILITY`, `PRICE`, and `CUSTOMER_SEGMENT`, so the Fee Service is no longer called by default and the BatteryIncluded document does not change. A missing price or missing availability no longer removes a site when `PRICE` or `AVAILABILITY` is not listed. The data of a value that is not listed is missing from the document and from `index.item-updated` webhook events.
+You can now choose which Emporix services BatteryIncluded product indexing calls for optional data. The `BATTERY_INCLUDED` configuration accepts an optional `enrichments` list with the values `AVAILABILITY`, `PRICE`, `CUSTOMER_SEGMENT`, and `FEE`. When the list is not set, the service uses `AVAILABILITY`, `PRICE`, and `CUSTOMER_SEGMENT`, so the Fee Service is no longer called by default and the BatteryIncluded document does not change. A missing price or missing availability no longer removes a site when `PRICE` or `AVAILABILITY` is not listed. The data of a value that is not listed is missing from the document and from `index-item.updated` webhook events.
 
-For the values and the steps, see [How to choose the data that BatteryIncluded indexing uses](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/configuration/indexing-service/indexing#how-to-choose-the-data-that-batteryincluded-indexing-uses).
+For the values and the steps, see [Choosing the indexed data](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/set-up-indexing#choosing-the-indexed-data).
 
 ##### Updated endpoints
 
@@ -585,7 +609,7 @@ BatteryIncluded product documents now deep-merge site-aware mixin overlays for e
 
 The site-aware base and `{mixin}__{site}` overlay roots are no longer present under `_product.mixins` or `_product_i18n.<language>.mixins`. Consumers that read site-aware mixins from the old roots must switch to the new `_product_siteAware` paths. Commercial site fields, raw source mixin filtering, and non-site-aware mixin paths keep their existing behavior.
 
-For details, see [How site-aware mixins are indexed](https://developer.emporix.io/api-documentation/api-guides/configuration/indexing-service/indexing#how-site-aware-mixins-are-indexed). For migration guidance, see [Migrating from legacy mixin paths](https://developer.emporix.io/api-documentation/api-guides/configuration/indexing-service/indexing#migrating-from-legacy-mixin-paths).
+For details, see [Site-aware mixins](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/mixins#site-aware-mixins). For migration guidance, see [Migrating from the legacy layout](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/mixins#migrating-from-the-legacy-layout).
 
 ##### Known problems
 
@@ -601,7 +625,7 @@ There are no known problems.
 
 You can now set the BatteryIncluded host for a tenant. The `BATTERY_INCLUDED` configuration accepts an optional `apiUrl` field. When it is set, the Indexing Service sends all of the tenant's BatteryIncluded requests to that host, including product updates, deletions, and reindex uploads. When it is not set, the service uses the default BatteryIncluded host. The service accepts only the `https` address of an allowed BatteryIncluded host and returns `400` for any other value, or for `apiUrl` in an `ALGOLIA` configuration. Change `apiUrl` when no product reindex is running.
 
-For the steps, see [How to set the BatteryIncluded API URL](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/configuration/indexing-service/indexing#how-to-set-the-batteryincluded-api-url).
+For the steps, see [Using a different BatteryIncluded host](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/set-up-indexing#using-a-different-batteryincluded-host).
 
 ##### Updated endpoints
 
