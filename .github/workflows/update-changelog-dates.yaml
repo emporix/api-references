@@ -23,39 +23,41 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: main
           token: ${{ secrets.API_REFERENCES_TOKEN }}
           fetch-depth: 0
 
-      - name: Check for RELEASE_DATE placeholder
-        id: check
-        run: |
-          has_placeholder=false
-          if grep -r --include='*.md' -l 'RELEASE_DATE' changelog/ 2>/dev/null | grep -q .; then
-            has_placeholder=true
-          fi
-          if find changelog -name '*RELEASE_DATE*' -type f 2>/dev/null | grep -q .; then
-            has_placeholder=true
-          fi
-          echo "has_placeholder=$has_placeholder" >> $GITHUB_OUTPUT
-
-      - name: Replace RELEASE_DATE with merge date
-        if: steps.check.outputs.has_placeholder == 'true'
+      - name: Replace dates and push if changed
         run: |
           # Use merge commit date (UTC) as the release date
           RELEASE_DATE=$(date -u +%Y-%m-%d)
           echo "Using release date: $RELEASE_DATE"
-          chmod +x .github/scripts/replace-release-date.sh
-          .github/scripts/replace-release-date.sh "$RELEASE_DATE"
-
-      - name: Commit and push if changed
-        if: steps.check.outputs.has_placeholder == 'true'
-        run: |
           git config user.name "tech-cicd"
           git config user.email "cicd-user@emporix.com"
-          git add -A changelog/
-          if git diff --staged --quiet; then
-            echo "No changes to commit"
-          else
+
+          for attempt in 1 2 3; do
+            if ! grep -r --include='*.md' -l 'RELEASE_DATE' changelog/ 2>/dev/null | grep -q . \
+              && ! find changelog -name '*RELEASE_DATE*' -type f 2>/dev/null | grep -q .; then
+              echo "No placeholders to replace"
+              exit 0
+            fi
+
+            .github/scripts/replace-release-date.sh "$RELEASE_DATE"
+            git add -A changelog/
+            if git diff --staged --quiet; then
+              echo "No changes to commit"
+              exit 0
+            fi
             git commit -m "chore(changelog): set RELEASE_DATE to merge date"
-            git push origin main
-          fi
+            if git push origin main; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Push failed after $attempt attempts"
+              exit 1
+            fi
+
+            echo "Push failed; retrying against the latest main"
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+          done
