@@ -410,6 +410,14 @@ paths:
           maxLength: 16
           type: string
   '/price/{tenant}/prices/{priceId}':
+    parameters:
+      - $ref: '#/components/parameters/trait_tenant'
+      - name: priceId
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Price's unique identifier, generated when the price is created.
     get:
       summary: Retrieving a price
       tags:
@@ -528,29 +536,15 @@ paths:
       security:
         - OAuth2:
             - price.price_manage
-            - price.price_manage_by vendor
+            - price.price_manage_by_vendor
       operationId: PUT-price-update-price
     delete:
       summary: Deleting a price
       tags:
         - Prices
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-        required: false
-      parameters:
-        - name: priceId
-          in: path
-          required: true
-          schema:
-            type: string
-          description: Price's unique identifier, generated when the price is created.
-        - $ref: '#/components/parameters/trait_tenant'
       responses:
         '204':
-          description: The request was successful. The price has been updated.
+          description: The request was successful. The price has been deleted.
         '400':
           $ref: '#/components/responses/BadRequest_400'
         '401':
@@ -1317,12 +1311,6 @@ paths:
 
         **Additional scopes info**
         The `price.pricemodel_manage_admin` scope is only required if you want to delete a price model that has prices assigned to it.
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-        required: false
       parameters:
         - schema:
             type: boolean
@@ -1579,12 +1567,6 @@ paths:
       operationId: DELETE-price-remove-price-list
       tags:
         - Price lists
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-        required: false
       responses:
         '204':
           description: The request was successful. The price list has been deleted.
@@ -1987,12 +1969,6 @@ paths:
       operationId: DELETE-price-remove-price-from-price-list
       tags:
         - Prices assigned to price lists
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-        required: false
       responses:
         '204':
           description: The request was successful. The price has been deleted from the price list.
