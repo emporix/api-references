@@ -3050,10 +3050,6 @@ components:
               type: string
               description: 'Unique identifier of the price that belongs to a price list, generated when the price is created and added to the price list.'
         - $ref: '#/components/schemas/priceListPriceCore'
-          required:
-            - itemId
-            - priceModelId
-            - tierValues
         - type: object
           properties:
             metadata:
@@ -3064,6 +3060,8 @@ components:
               required:
                 - version
       required:
+        - itemId
+        - tierValues
         - metadata
         - id
     priceListPrice:
