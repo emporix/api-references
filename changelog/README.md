@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="major-change" %}
+{% update date="2026-12-02" tags="major-change" %}
 
 ## Approval Service - removal of deprecated fields
 
@@ -46,7 +46,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="major-change" %}
+{% update date="2026-12-02" tags="major-change" %}
 
 ## Indexing Service and AI RAG Indexer Service - removal of deprecated endpoints and fields
 
