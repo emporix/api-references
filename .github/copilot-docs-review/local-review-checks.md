@@ -44,7 +44,7 @@ Apply when `changelog/README.md` changes or when API specs change (see [When a c
 - Inner sections use `#####` headings: `Overview`, endpoint tables (`New endpoints`, `Updated endpoints`, `Deprecated endpoints`, `Removed endpoints`), and `Known problems`
 - Endpoint link text uses gerund form matching the endpoint summary in the API reference
 - Changelog wording describes customer impact, not internal implementation details
-- Removal of previously deprecated endpoints or fields uses `major-change` (not `deprecated`) and follows `.style-guide/templates/changelog.md#removal-of-deprecated-items`
+- Removal of previously deprecated endpoints or fields uses `deprecated` (not `major-change`) and follows `.style-guide/templates/changelog.md#removal-of-deprecated-items`
 
 #### Changelog link format and validity
 
@@ -119,7 +119,8 @@ Require a new changelog entry in the same PR when any `**/api-reference/api.y*ml
 | New endpoints | `new-feature` | `##### New endpoints` |
 | Updated schemas, parameters, scopes, or behavior | `improvement` or `minor-change` | `##### Updated endpoints` |
 | Deprecation announced | `deprecated` | `##### Deprecated endpoints` |
-| Removal of endpoints or fields (especially previously deprecated) | `major-change` | `##### Removed endpoints` or `##### Removed endpoints & fields` per template |
+| Removal of previously deprecated endpoints or fields | `deprecated` | `##### Removed endpoints` or `##### Removed endpoints & fields` per template |
+| Removal of endpoints or fields that were not deprecated first | `major-change` | `##### Removed endpoints` or `##### Removed endpoints & fields` per template |
 
 Changelog **not** required for:
 
