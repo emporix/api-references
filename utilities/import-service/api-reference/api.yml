@@ -1400,7 +1400,7 @@ paths:
         - `configId` for one configuration
         - `configIds` for several configurations
         - `streamId` for one stream
-        
+
         When none of them are given, the whole tenant is summarised. Use `sections` to fetch only the parts
         you need — an unrequested section is returned as `null`.
       operationId: GET-importtool-stats
