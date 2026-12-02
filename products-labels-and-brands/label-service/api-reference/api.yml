@@ -359,6 +359,15 @@ components:
         version:
           description: The document version number.
           type: integer
+    errorDetail:
+      type: object
+      properties:
+        message:
+          type: string
+        messageTemplate:
+          type: string
+        path:
+          type: string
   responses:
     bad_request_400:
       description: Request was syntactically incorrect. Details of the error are included in the response payload.
@@ -367,14 +376,7 @@ components:
           schema:
             type: array
             items:
-              type: object
-              properties:
-                message:
-                  type: string
-                messageTemplate:
-                  type: string
-                path:
-                  type: string
+              $ref: '#/components/schemas/errorDetail'
             example:
               - message: may not be null
                 path: LabelsResource.post.arg1.name

@@ -2437,8 +2437,7 @@ components:
             metadata:
               $ref: '#/components/schemas/MetadataResponse'
     ExpandableTokenResponse:
-      oneOf:
-        - $ref: '#/components/schemas/IdResponse'
+      allOf:
         - $ref: '#/components/schemas/ExpandedTokenResponse'
       description: The full response representing token. If the `expand=token` is **not** used, then only `id` field is returned, otherwise all fields are returned.
 
@@ -2590,7 +2589,7 @@ components:
         provider:
           allOf:
             - $ref: '#/components/schemas/RagLlmProvider'
-          description: For this type, it should be set to 'emporix_openai'.
+          description: For this type, it should be set to 'openai'.
         model:
           type: string
           description: OpenAI LLM model to be used for generating embeddings for indexed products and user's input query.
@@ -2715,6 +2714,12 @@ components:
                 - $ref: '#/components/schemas/EmporixOpenAiRagEmporixEmbeddingNativeToolConfig'
                 - $ref: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfigRequest'
                 - $ref: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigRequest'
+              discriminator:
+                propertyName: provider
+                mapping:
+                  emporix_openai: '#/components/schemas/EmporixOpenAiRagEmporixEmbeddingNativeToolConfig'
+                  openai: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfigRequest'
+                  self_hosted_ollama: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigRequest'
           required:
             - embeddingConfig
     RagEmporixNativeToolConfigResponse:
@@ -2727,6 +2732,12 @@ components:
                 - $ref: '#/components/schemas/EmporixOpenAiRagEmporixEmbeddingNativeToolConfig'
                 - $ref: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfigResponse'
                 - $ref: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigResponse'
+              discriminator:
+                propertyName: provider
+                mapping:
+                  emporix_openai: '#/components/schemas/EmporixOpenAiRagEmporixEmbeddingNativeToolConfig'
+                  openai: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfigResponse'
+                  self_hosted_ollama: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigResponse'
 
     SlackAllowedOperations:
       type: string
@@ -3516,6 +3527,7 @@ components:
           required:
             - provider
     SelfHostedLlmRequest:
+      title: Self-hosted LLM request
       allOf:
         - $ref: '#/components/schemas/SelfHostedLlm'
         - type: object
@@ -3525,6 +3537,7 @@ components:
           required:
             - selfHostedParams
     SelfHostedLlmResponse:
+      title: Self-hosted LLM response
       allOf:
         - $ref: '#/components/schemas/SelfHostedLlm'
         - type: object
@@ -3584,6 +3597,7 @@ components:
           required:
             - provider
     ApiKeyLlmRequest:
+      title: API key LLM request
       allOf:
         - $ref: '#/components/schemas/ApiKeyLlm'
         - type: object
@@ -3593,6 +3607,7 @@ components:
           required:
             - token
     ApiKeyLlmResponse:
+      title: API key LLM response
       allOf:
         - $ref: '#/components/schemas/ApiKeyLlm'
         - type: object
@@ -3623,10 +3638,6 @@ components:
           type: boolean
           description: Indicates whether the OAuth configuration is enabled.
           example: true
-      required:
-        - url
-        - clientId
-        - grantType
     OAuthRequest:
       allOf:
         - $ref: '#/components/schemas/OAuth'
@@ -3636,6 +3647,10 @@ components:
               $ref: '#/components/schemas/IdWrapperRequest'
             metadata:
               $ref: '#/components/schemas/MetadataRequest'
+          required:
+            - url
+            - clientId
+            - grantType
     OAuthResponse:
       allOf:
         - $ref: '#/components/schemas/OAuth'
@@ -3649,8 +3664,7 @@ components:
             metadata:
               $ref: '#/components/schemas/MetadataResponse'
     ExpandableOAuthResponse:
-      oneOf:
-        - $ref: '#/components/schemas/IdResponse'
+      allOf:
         - $ref: '#/components/schemas/OAuthResponse'
       description: The full response representing OAuth. If the `expand=oauth` is **not** used, then only `id` field is returned, otherwise all fields are returned.
 
@@ -3714,14 +3728,17 @@ components:
       type: array
       description: List of agent collaborations which allows an agent to hand off its task to other agents. Collaborations remain in the caller's session and do not enable memory by themselves.
       items:
-        type: object
-        properties:
-          agentId:
-            type: string
-            description: Identifier of the agent.
-          description:
-            type: string
-            description: Description of the agent collaboration.
+        $ref: '#/components/schemas/AgentCollaboration'
+    AgentCollaboration:
+      type: object
+      description: Agent to which the calling agent can hand off its task.
+      properties:
+        agentId:
+          type: string
+          description: Identifier of the agent.
+        description:
+          type: string
+          description: Description of the agent collaboration.
 
     TriggerType:
       type: string
@@ -3868,43 +3885,57 @@ components:
             op: $notEmpty
     AgentTrigger:
       oneOf:
-        - type: object
+        - $ref: '#/components/schemas/StandardAgentTrigger'
+        - $ref: '#/components/schemas/CommerceEventsAgentTrigger'
+      discriminator:
+        propertyName: type
+        mapping:
+          endpoint: '#/components/schemas/StandardAgentTrigger'
+          slack: '#/components/schemas/StandardAgentTrigger'
+          teams: '#/components/schemas/StandardAgentTrigger'
+          commerce_events: '#/components/schemas/CommerceEventsAgentTrigger'
+    StandardAgentTrigger:
+      title: Standard trigger
+      type: object
+      description: Trigger that starts the agent from an endpoint call, Slack, or MS Teams.
+      properties:
+        type:
+          $ref: '#/components/schemas/TriggerType'
+      required:
+        - type
+    CommerceEventsAgentTrigger:
+      type: object
+      description: Trigger that starts the agent when a matching Commerce Event occurs.
+      properties:
+        type:
+          $ref: '#/components/schemas/CommerceEventsTriggerType'
+        config:
+          type: object
+          description: Additional configuration for the trigger.
           properties:
-            type:
-              $ref: '#/components/schemas/TriggerType'
+            events:
+              type: string
+              description: List of events that trigger the agent.
+            filter:
+              $ref: '#/components/schemas/CommerceEventTriggerFilter'
+            eventScopes:
+              type: array
+              description: >-
+                Optional IAM scopes used to obtain an Emporix token when the agent
+                runs from a Commerce Event. When omitted or empty, the agent does
+                not receive `emporix-token`. Each value must be a scope the caller
+                is allowed to grant.
+              items:
+                type: string
+              uniqueItems: true
+              example:
+                - order.order_read
+                - product.product_read
           required:
-            - type
-        - type: object
-          properties:
-            type:
-              $ref: '#/components/schemas/CommerceEventsTriggerType'
-            config:
-              type: object
-              description: Additional configuration for the trigger.
-              properties:
-                events:
-                  type: string
-                  description: List of events that trigger the agent.
-                filter:
-                  $ref: '#/components/schemas/CommerceEventTriggerFilter'
-                eventScopes:
-                  type: array
-                  description: >-
-                    Optional IAM scopes used to obtain an Emporix token when the agent
-                    runs from a Commerce Event. When omitted or empty, the agent does
-                    not receive `emporix-token`. Each value must be a scope the caller
-                    is allowed to grant.
-                  items:
-                    type: string
-                  uniqueItems: true
-                  example:
-                    - order.order_read
-                    - product.product_read
-              required:
-                - events
-          required:
-            - type
-            - config
+            - events
+      required:
+        - type
+        - config
 
 
     HandOff:
@@ -4031,6 +4062,15 @@ components:
                 - $ref: '#/components/schemas/EmporixLlm'
                 - $ref: '#/components/schemas/ApiKeyLlmRequest'
                 - $ref: '#/components/schemas/SelfHostedLlmRequest'
+              discriminator:
+                propertyName: provider
+                mapping:
+                  emporix_openai: '#/components/schemas/EmporixLlm'
+                  openai: '#/components/schemas/ApiKeyLlmRequest'
+                  google: '#/components/schemas/ApiKeyLlmRequest'
+                  anthropic: '#/components/schemas/ApiKeyLlmRequest'
+                  self_hosted_ollama: '#/components/schemas/SelfHostedLlmRequest'
+                  self_hosted_vllm: '#/components/schemas/SelfHostedLlmRequest'
             mcpServers:
               $ref: '#/components/schemas/AgentMcpServersRequest'
             metadata:
@@ -4063,6 +4103,15 @@ components:
                 - $ref: '#/components/schemas/EmporixLlm'
                 - $ref: '#/components/schemas/ApiKeyLlmResponse'
                 - $ref: '#/components/schemas/SelfHostedLlmResponse'
+              discriminator:
+                propertyName: provider
+                mapping:
+                  emporix_openai: '#/components/schemas/EmporixLlm'
+                  openai: '#/components/schemas/ApiKeyLlmResponse'
+                  google: '#/components/schemas/ApiKeyLlmResponse'
+                  anthropic: '#/components/schemas/ApiKeyLlmResponse'
+                  self_hosted_ollama: '#/components/schemas/SelfHostedLlmResponse'
+                  self_hosted_vllm: '#/components/schemas/SelfHostedLlmResponse'
             mcpServers:
               $ref: '#/components/schemas/AgentMcpServersResponse'
             handOff:
@@ -4101,6 +4150,15 @@ components:
                 - $ref: '#/components/schemas/EmporixLlm'
                 - $ref: '#/components/schemas/ApiKeyLlmResponse'
                 - $ref: '#/components/schemas/SelfHostedLlmResponse'
+              discriminator:
+                propertyName: provider
+                mapping:
+                  emporix_openai: '#/components/schemas/EmporixLlm'
+                  openai: '#/components/schemas/ApiKeyLlmResponse'
+                  google: '#/components/schemas/ApiKeyLlmResponse'
+                  anthropic: '#/components/schemas/ApiKeyLlmResponse'
+                  self_hosted_ollama: '#/components/schemas/SelfHostedLlmResponse'
+                  self_hosted_vllm: '#/components/schemas/SelfHostedLlmResponse'
             mcpServers:
               $ref: '#/components/schemas/AgentMcpServersResponse'
             metadata:
@@ -4388,6 +4446,11 @@ components:
       oneOf:
         - $ref: '#/components/schemas/ChatArtifactReady'
         - $ref: '#/components/schemas/ChatArtifactFailed'
+      discriminator:
+        propertyName: status
+        mapping:
+          ready: '#/components/schemas/ChatArtifactReady'
+          failed: '#/components/schemas/ChatArtifactFailed'
     ChatArtifactReady:
       type: object
       description: A generated file whose bytes are stored. `artifactId` is present.
@@ -4629,12 +4692,6 @@ components:
           description: Identifier that correlates `tool_start`, `tool_result`, and `tool_end` for the same invocation.
         output:
           description: Tool output as a JSON object or array.
-          oneOf:
-            - type: object
-              additionalProperties: true
-            - type: array
-              items:
-                description: A JSON value returned by the tool.
     ChatStreamDoneData:
       title: Done event data
       type: object
@@ -4873,27 +4930,30 @@ components:
       type: array
       description: Partial update operation list.
       items:
-        type: object
-        properties:
-          op:
-            anyOf:
-              - enum:
-                  - ADD
-                  - REMOVE
-                  - REPLACE
-            type: string
-          path:
-            type: string
-            example: /name
-          value:
-            anyOf:
-              - type: string
-                description: Value of the string type.
-              - type: object
-                description: Any part of the details object.
-        required:
-          - op
-          - path
+        $ref: '#/components/schemas/PatchOperation'
+    PatchOperation:
+      type: object
+      description: Partial update operation.
+      properties:
+        op:
+          anyOf:
+            - enum:
+                - ADD
+                - REMOVE
+                - REPLACE
+          type: string
+        path:
+          type: string
+          example: /name
+        value:
+          anyOf:
+            - type: string
+              description: Value of the string type.
+            - type: object
+              description: Any part of the details object.
+      required:
+        - op
+        - path
     ExportResponse:
       allOf:
         - $ref: '#/components/schemas/DataWithChecksum'

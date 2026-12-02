@@ -1927,15 +1927,7 @@ paths:
             schema:
               type: array
               items:
-                allOf:
-                  - type: object
-                    properties:
-                      id:
-                        type: string
-                        description: Custom instance id
-                    required:
-                      - id
-                  - $ref: '#/components/schemas/CustomInstanceUpdate'
+                $ref: '#/components/schemas/CustomInstanceBulkUpsertItem'
             example:
               - id: '123'
                 name: {
@@ -2740,6 +2732,16 @@ components:
               description: |
                 Key-value map where each key is a base mixin name and each value is a link to the mixin schema.
                 Do not add `{mixinName}__{siteCode}` keys here. Site overlays reuse the base schema URL.
+    CustomInstanceBulkUpsertItem:
+      allOf:
+        - $ref: '#/components/schemas/CustomInstanceUpdate'
+        - type: object
+          properties:
+            id:
+              type: string
+              description: Custom instance id
+          required:
+            - id
     CustomInstanceOwner:
       type: object
       description: |
@@ -2823,28 +2825,30 @@ components:
     BulkResponse:
       type: array
       items:
-        type: object
-        properties:
-          index:
-            type: integer
-            description: Index of the processed item, matching the item position in request body.
-          code:
-            type: integer
-            description: HTTP Status Code.
-          status:
-            type: string
-            description: HTTP Status description
-          message:
-            type: string
-            description: Error message.
-          details:
-            type: array
-            items:
-              type: object
-              properties:
-                message:
-                  type: string
-                  description: Error details.
+        $ref: '#/components/schemas/BulkResponseEntry'
+    BulkResponseEntry:
+      type: object
+      properties:
+        index:
+          type: integer
+          description: Index of the processed item, matching the item position in request body.
+        code:
+          type: integer
+          description: HTTP Status Code.
+        status:
+          type: string
+          description: HTTP Status description
+        message:
+          type: string
+          description: Error message.
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              message:
+                type: string
+                description: Error details.
     BulkPatchCustomInstanceRequest:
       type: object
       required:
