@@ -31,7 +31,7 @@ layout:
 
 ##### Overview
 
-The Import Tool no longer guesses where the records are in the data a stream reads. An HTTP stream's `sourceDataset` holds either `recordsPath`, the dotted path to the list whose entries are the records, or the new `recordsAtRoot: true` when the response itself is the list. An XML file stream holds its `recordsPath`. An enabled stream created or edited in the Import Tool always has this choice. Streams saved earlier keep running as before. An HTTP stream with neither property splits a response that is a list into one record per entry and reads any other response as one record, and an XML stream without a path detects the element from each file.
+The Import Tool reads records from the path you choose for each stream. An HTTP stream's `sourceDataset` holds either `recordsPath`, the dotted path to the list whose entries are the records, or `recordsAtRoot: true` when the response itself is the list. An XML file stream holds its `recordsPath`. An enabled stream created or edited in the Import Tool always has this choice. An HTTP stream with neither property splits a response that is a list into one record per entry and reads any other response as one record, and an XML stream without a path detects the element from each file.
 
 ##### Updated endpoints
 
