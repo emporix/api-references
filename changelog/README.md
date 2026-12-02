@@ -45,6 +45,30 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="RELEASE_DATE" tags="major-change" %}
+
+## Indexing Service and AI RAG Indexer Service - removal of deprecated endpoints and fields
+
+##### Overview
+
+The reindexing endpoints of the Indexing Service and the AI RAG Indexer Service, and the `name` and `description` fields of the AI RAG Indexer filter metadata, are now removed. They were deprecated with the announced removal date **2026-12-01** (see [Indexing Service - deprecated endpoint](https://developer.emporix.io/changelog/2026/readme#indexing-service-deprecated-endpoint), [AI Rag Indexer Service - deprecated endpoint](https://developer.emporix.io/changelog/2026/readme#ai-rag-indexer-service-deprecated-endpoint), and [AI Rag Indexer - `name` and `description` fields from `/filter-metadata` endpoint deprecated](https://developer.emporix.io/changelog/2026/readme#ai-rag-indexer-name-and-description-fields-from-filter-metadata-endpoint-deprecated)).
+
+To reindex products, customers, legal entities, or any other entity type, including for RAG, use the [Creating a reindex job](https://developer.emporix.io/api-documentation/api-guides/configuration/indexing-service/api-reference/reindex#post-indexing-tenant-reindex-jobs) endpoint. For products that you want to reindex for RAG, set `rag` to `true` in the request body.
+
+##### Removed endpoints & fields
+
+| Endpoint | Description |
+| --- | --- |
+| Reindexing (Indexing Service) | Endpoint removed. The `POST /indexing/{tenant}/reindex` operation is no longer available. Use [Creating a reindex job](https://developer.emporix.io/api-documentation/api-guides/configuration/indexing-service/api-reference/reindex#post-indexing-tenant-reindex-jobs) instead. |
+| Reindexing the entities of given type (AI RAG Indexer Service) | Endpoint removed. The `POST /ai-rag-indexer/{tenant}/{type}/reindex` operation is no longer available. Use [Creating a reindex job](https://developer.emporix.io/api-documentation/api-guides/configuration/indexing-service/api-reference/reindex#post-indexing-tenant-reindex-jobs) instead. |
+| [Listing fields for vector search filtering](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-rag-indexer/api-reference/metadata#get-ai-rag-indexer-tenant-type-filter-metadata) | The `name` and `description` fields are removed from the response. Each field is now described by `key`, `type`, and, for fields inside a list of objects, `parent`. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-01" tags="deprecated" %}
 
 ## Availability Service - removal of deprecated endpoints
