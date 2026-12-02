@@ -276,6 +276,12 @@ curl --location 'https://api.emporix.io/order-v2/{tenant}/salesorders' \
   "channel": {}
 }
 ```
+
+{% hint style="info" %}
+A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` configuration is set to `SITE` get an owning site, which cannot be changed. To learn how a customer gets an owning site, see the [Customer Service (Customer Managed) Tutorial](../../companies-and-customers/customer-management/customer-management-tutorial.md#how-to-manage-site-scoped-customer-accounts).
+
+If the customer has an owning site, the order must be on that site. If neither `siteCode` in the request body nor the access token names a site, the order's `siteCode` is set to the owning site. An empty value and the value `default` do not name a site. If either names another site, the endpoint returns `400`, and the order is not created.
+{% endhint %}
 {% endstep %}
 
 {% step %}
