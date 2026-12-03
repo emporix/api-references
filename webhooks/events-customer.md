@@ -118,7 +118,7 @@ description: Webhook events related to the creation, update and deletion of a cu
 
 ## Site-scoped customers
 
-When the tenant's `customerAccountScope` is `SITE`, each new customer gets an owning site. For more information, see [Common configuration keys](../configuration/configuration-service/configuration-service-tutorial.md#customer-account-scope). The following event fields depend on the owning site:
+When the tenant's `customerAccountScope` is `SITE`, each new customer gets an owning site. For more information, see [Customer account scope](../configuration/configuration-service/configuration-service-tutorial.md#customer-account-scope). The following event fields depend on the owning site:
 
 * `siteCode` – the owning site of the customer. The `customer.created`, `customer.updated`, and `customer.sign-up` events contain it. The value is `null` for a customer without an owning site.
 * `activateAccountUrl` – the account activation link in the `customer.opt-in` event. For a customer with an owning site, the link uses the `redirectUrl` of the `customerOptIn.{siteCode}` configuration when it exists, and of `customerOptIn` otherwise.

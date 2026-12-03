@@ -252,7 +252,7 @@ curl -X POST "https://api.emporix.io/customer/{tenant}/customers/search" \
   }'
 ```
 
-The response lists every customer with that email address. Each customer with an owning site includes `siteCode`, so you can tell the customers apart, for example:
+The response lists every customer with that email address. Employees whose permissions are restricted to specific sites see only the customers of those sites. Each customer with an owning site includes `siteCode`, so you can tell the customers apart, for example:
 
 ```json
 [

@@ -45,7 +45,7 @@ The Import Tool reads records from the path you choose for each stream. An HTTP 
 There are no known problems.
 {% endupdate %}
 
-{% update date="2026-12-03" tags="new-feature" %}
+{% update date="RELEASE_DATE" tags="new-feature" %}
 
 ## Customer Service - site-scoped customer accounts
 
@@ -54,9 +54,7 @@ There are no known problems.
 The new tenant configuration key `customerAccountScope` decides how customer accounts are identified. Every tenant has the key, set to `TENANT` unless changed. The key takes one of the following values:
 
 * `TENANT` – one email address identifies one customer account in the whole tenant.
-* `SITE` – one email address can have a separate customer account on each site.
-
-In `SITE` scope, signup, login, password reset, and account activation link resend requests must include the site. Social login and token exchange requests take the site from the `site_code` of the selected configuration entry, or from the `siteCode` query parameter when one entry serves several sites. Each new customer gets an owning site, `siteCode`, which cannot be changed. For a customer with an owning site, `preferredSite` always equals `siteCode`. The customer access token carries the site of the account, and the token validation response returns it as `siteCode`.
+* `SITE` – one email address can have a separate customer account on each site. Each new customer gets an owning site, `siteCode`, which cannot be changed. The account requests in the table below must include the site, or take it from the configuration.
 
 When `customerAccountScope` holds a value other than `TENANT` or `SITE`, signup, login, password reset, social login, token exchange, account activation link resend, and customer creation requests return `400`. When the configuration cannot be read, signup, login, password reset, account activation link resend, and customer creation requests return `503`. A changed value takes effect within one hour.
 
@@ -64,17 +62,11 @@ When `customerAccountScope` holds a value other than `TENANT` or `SITE`, signup,
 Before you change the scope to `SITE`, make sure that every storefront and integration that signs up or logs in customers sends the site in its requests. After a switch to `SITE`, customers without an owning site can no longer log in. After a switch back to `TENANT`, customers with an owning site can no longer log in.
 {% endhint %}
 
-Customer list and search responses return `siteCode` for each customer with an owning site, and the `q` parameter accepts `siteCode:{siteCode}` and `siteCode:null`. The `customer.created`, `customer.updated`, and `customer.sign-up` events contain `siteCode`. In every tenant, the `customer.sign-up` event sent when a customer confirms the account through double opt-in includes `email` and `siteCode`, and has `createdBySeller` set to `false`.
+The `customer.created`, `customer.updated`, and `customer.sign-up` events contain `siteCode`. In every tenant, the `customer.sign-up` event sent when a customer confirms the account through double opt-in includes `email` and `siteCode`, and has `createdBySeller` set to `false`.
 
 Customer emails can use site-specific link and storefront values. To set one, create a configuration key named `{key}.{siteCode}`, for example `customer.passwordreset.redirecturl.main`. If the `emailCustomerLanguageSupport` configuration is enabled, customer emails use the preferred language of the customer found within the scope.
 
-For more information, see the following pages:
-
-* [Customer account scope](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/configuration/configuration-service/configuration-service-tutorial#customer-account-scope)
-* [Site-specific values](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/configuration/configuration-service/configuration-service-tutorial#site-specific-values)
-* [How to manage site-scoped customer accounts](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts)
-* [Site-scoped customer accounts in token exchange](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/quickstart/authentication-and-authorization/customer-authentication/token-exchange#site-scoped-customer-accounts)
-* [Site-scoped customers in customer events](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/webhooks/webhook-events/events-customer#site-scoped-customers)
+For the signup, login, and password reset flow in `SITE` scope, see [How to manage site-scoped customer accounts](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts). To change the scope, see [Customer account scope](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/configuration/configuration-service/configuration-service-tutorial#customer-account-scope).
 
 ##### Updated endpoints
 
@@ -273,7 +265,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="new-feature" %}
+{% update date="2026-12-03" tags="new-feature" %}
 
 ## Catalog, Brand, Label, and Schema Services - mixin support for catalogs, brands, and labels
 

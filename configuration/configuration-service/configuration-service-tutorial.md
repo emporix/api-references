@@ -147,11 +147,11 @@ The following keys accept a site-specific value:
 Send the request to the [Creating configurations](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#post-configuration-tenant-configurations) endpoint.
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '[
     {
       "key": "customer.passwordreset.redirecturl.main",
@@ -362,11 +362,11 @@ curl -L
 **Example:** Switching the customer account scope to `SITE`
 
 ```bash
-curl -L 
-  --request PUT 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/customerAccountScope' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/customerAccountScope' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "key": "customerAccountScope",
     "secured": false,

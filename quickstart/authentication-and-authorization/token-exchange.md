@@ -37,9 +37,9 @@ Authenticate a customer within your external authentication solution through the
 ##### Exchange of the authentication code for the authentication token
 Call the Emporix Token Exchange endpoint using the `POST https://api.emporix.io/customer/{tenant}/exchangeauthtoken`, which takes care of changing the external access token into the Emporix authentication `access_token`. Provide the following parameters:
 
-* `subjectAccessToken` – The token received from the external IDP.
-* `config` – The relevant configuration key; typically it corresponds to the site configuration (for example `Site_DE`).
-* `siteCode` – Optional. The site of the customer account, for tenants whose `customerAccountScope` is `SITE` and whose configuration entry serves several sites. When the entry of each site has `site_code`, omit this parameter. For more information, see [Site-scoped customer accounts](#site-scoped-customer-accounts).
+* `subjectAccessToken` - The token received from the external IDP.
+* `config` - The relevant configuration key; typically it corresponds to the site configuration (for example `Site_DE`).
+* `siteCode` - Optional. The site of the customer account, for tenants whose `customerAccountScope` is `SITE` and whose configuration entry serves several sites. When the entry of each site has `site_code`, omit this parameter. For more information, see [Site-scoped customer accounts](#site-scoped-customer-accounts).
 
 {% endstep %}
 
@@ -224,7 +224,6 @@ curl -i -X POST \
   'https://api.emporix.io/customer/{tenant}/exchangeauthtoken?subjectAccessToken={subject_access_token}&config=Site_DE' \
   -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}'
 ```
-
 
 When the scope is `TENANT`, leave `site_code` out of the configuration entries, because `TENANT` scope does not use a site. Do not send the `siteCode` parameter either. A request with `siteCode` returns `400` in `TENANT` scope.
 

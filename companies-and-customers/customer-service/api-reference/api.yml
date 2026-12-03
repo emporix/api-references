@@ -9,7 +9,7 @@ info:
     * `TENANT` – one email address identifies one customer in the whole tenant. Customers have no owning site.
     * `SITE` – one email address can have a separate customer on each site. Each new customer gets an owning site, `siteCode`, which cannot be changed.
 
-    When `customerAccountScope` holds a value other than `TENANT` or `SITE`, customer creation returns `400`. When the configuration cannot be read, it returns `503`. A changed value can take up to one hour to take effect. For more information, see [Common configuration keys](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/configuration-service-tutorial#customer-account-scope).
+    When `customerAccountScope` holds a value other than `TENANT` or `SITE`, customer creation returns `400`. When the configuration cannot be read, it returns `503`. A changed value can take up to one hour to take effect. For more information, see [Customer account scope](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/configuration-service-tutorial#customer-account-scope).
   contact:
     name: Emporix
     url: 'https://emporix.com'
