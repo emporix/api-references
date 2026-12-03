@@ -45,9 +45,13 @@ The initial order status depends on the checkout flow. Standard checkout orders 
 To audit all status changes for an order, use the historical transitions endpoint described in [Check the status transitions](order.md#check-the-status-transitions).
 {% endhint %}
 
-### Add shipment data before changing status to `SHIPPED`
+### Add shipment data to an order
 
-To use the `CONFIRMED` -> `SHIPPED` transition, append shipment details to the order first by using [Updating an order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#put-order-v2-tenant-salesorders-orderid) or [Partially updating an order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#patch-order-v2-tenant-salesorders-orderid).
+A `CONFIRMED` order offers the `SHIPPED`, `COMPLETED`, and `DECLINED` transitions whether or not it has shipment data. You can change the status to `SHIPPED` without adding shipments first.
+
+Shipment details are optional. Add them when you know the carrier, tracking number, or shipping and expected delivery dates, so that the order keeps the shipping details for your fulfillment processes. You can add them before or after you change the status, as described in [Change the order status](order.md#change-the-order-status). To check which transitions an order offers, see [Check the status transitions](order.md#check-the-status-transitions).
+
+To add shipment details, use [Updating an order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#put-order-v2-tenant-salesorders-orderid) or [Partially updating an order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#patch-order-v2-tenant-salesorders-orderid). Each shipment requires `shippedDate` and `carrier`.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
