@@ -25,7 +25,9 @@ The following APIs and services support mixins in their data models:
 
 ### Core entities (with Schema Service support)
 These entities support mixin schema creation through the [Schema Service API](../utilities/schema/):
+- **Brand** - Brand Service
 - **Cart** - Cart Service
+- **Catalog** - Catalog Service
 - **Category** - Category Tree Service
 - **Company** - Client Management Service  
 - **Coupon** - Coupon Service
@@ -33,6 +35,7 @@ These entities support mixin schema creation through the [Schema Service API](..
 - **Customer** - Customer Service / Customer Management Service
 - **Media** - Media Service
 - **Customer Address** - Customer Service
+- **Label** - Label Service
 - **Location** - Vendor Service
 - **Order** - Order Service
 - **Availability** - Availability Service

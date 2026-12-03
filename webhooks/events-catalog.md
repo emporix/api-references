@@ -18,9 +18,11 @@ description: Webhook events related to the creation, update, and deletion of a c
   "id": "String",
   "metadata": {
     "createdAt": "String",
+    "mixins": "Map",
     "modifiedAt": "String",
     "version": "Number"
   },
+  "mixins": "Map",
   "name": "Map",
   "publishedSites": [
     "String"
@@ -40,9 +42,11 @@ description: Webhook events related to the creation, update, and deletion of a c
   "id": "String",
   "metadata": {
     "createdAt": "String",
+    "mixins": "Map",
     "modifiedAt": "String",
     "version": "Number"
   },
+  "mixins": "Map",
   "name": "Map",
   "publishedSites": [
     "String"
