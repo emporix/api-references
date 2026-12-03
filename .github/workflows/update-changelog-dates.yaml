@@ -14,6 +14,13 @@ on:
       - main
     paths:
       - 'changelog/**'
+  # Manual repair: replaces placeholders left on main by a failed run with today's date (UTC).
+  workflow_dispatch:
+
+# One run at a time, so two quick merges do not race each other for main.
+concurrency:
+  group: update-changelog-dates
+  cancel-in-progress: false
 
 jobs:
   update-dates:
@@ -38,24 +45,31 @@ jobs:
           fi
           echo "has_placeholder=$has_placeholder" >> $GITHUB_OUTPUT
 
-      - name: Replace RELEASE_DATE with merge date
+      - name: Replace RELEASE_DATE with merge date and push
         if: steps.check.outputs.has_placeholder == 'true'
         run: |
           # Use merge commit date (UTC) as the release date
           RELEASE_DATE=$(date -u +%Y-%m-%d)
           echo "Using release date: $RELEASE_DATE"
-          chmod +x .github/scripts/replace-release-date.sh
-          .github/scripts/replace-release-date.sh "$RELEASE_DATE"
-
-      - name: Commit and push if changed
-        if: steps.check.outputs.has_placeholder == 'true'
-        run: |
           git config user.name "tech-cicd"
           git config user.email "cicd-user@emporix.com"
-          git add -A changelog/
-          if git diff --staged --quiet; then
-            echo "No changes to commit"
-          else
+          # Other jobs push to main right after a merge (for example the api-references.zip commit),
+          # so the replacement is applied to the latest main and retried when main moves before the push.
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            bash .github/scripts/replace-release-date.sh "$RELEASE_DATE"
+            git add -A changelog/
+            if git diff --staged --quiet; then
+              echo "No RELEASE_DATE placeholders left on main"
+              exit 0
+            fi
             git commit -m "chore(changelog): set RELEASE_DATE to merge date"
-            git push origin main
-          fi
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push rejected because main moved; retrying (attempt $attempt of 5)"
+            sleep $((attempt * 5))
+          done
+          echo "Could not push the release dates after 5 attempts"
+          exit 1
