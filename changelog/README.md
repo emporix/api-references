@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-03" tags="improvement" %}
 
 ## Import Service - chosen records path for HTTP and XML streams
 
@@ -45,7 +45,7 @@ The Import Tool reads records from the path you choose for each stream. An HTTP 
 There are no known problems.
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="new-feature" %}
+{% update date="2026-12-03" tags="new-feature" %}
 
 ## Catalog, Brand, Label, and Schema Services - mixin support for catalogs, brands, and labels
 
