@@ -8,7 +8,7 @@ info:
   version: ''
   description: |
     The Emporix API Approval Service allows you to manage approval requests for resources such as shopping carts and quotes.
-    
+
 servers:
   - url: 'https://api.emporix.io'
 tags:
@@ -101,7 +101,7 @@ paths:
       operationId: GET-approval-retrieve-approval
       description: |
         Retrieves a single approval document which is assigned to the user. The user must be a *Requestor* or an *Approver* to have the required `approval.approval_read_own` scope.
-        
+
         In case of any validation problems, the below `errorCodes` can be returned:
           - **APPROVAL-404001**: Approval does not exist
       responses:
@@ -133,13 +133,13 @@ paths:
         - Approvals
       description: |
         Partially updates a single approval document with given information. To update the approval, the user must be a *Requestor* or an *Approver* to have the required `approval.approval_manage_own` scope.
-        
+
         Single update may contain multiple partial updates in the form of an array. It contains the allowed operations list:
           - `add` (adding an item to the items list)
           - `remove` (removing an item from the items list)
           - `replace` (replacing an item with given id with new definition)
         Approval can be updated only when status is PENDING.
-        
+
         In case of any validation problems, the below `errorCodes` can be returned:
           - **APPROVAL-400002**: Approval status cannot be changed to the new value
           - **APPROVAL-400003**: Incorrect value of the approval status
