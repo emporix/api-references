@@ -39,6 +39,7 @@ Call the Emporix Token Exchange endpoint using the `POST https://api.emporix.io/
 
 * `subjectAccessToken` - The token received from the external IDP.
 * `config` - The relevant configuration key; typically it corresponds to the site configuration (for example `Site_DE`).
+* `siteCode` - Optional. The site of the customer account, for tenants whose `customerAccountScope` is `SITE` and whose configuration entry serves several sites. When the entry of each site has `site_code`, omit this parameter. For more information, see [Site-scoped customer accounts](#site-scoped-customer-accounts).
 
 {% endstep %}
 
@@ -203,5 +204,29 @@ You can also configure how to identify a customer. The `ssoCustomerIdentifierFie
 {% hint style="info" %}
 For more information about configuration settings, see the [System Preferences](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/management-dashboard/settings/system-preferences).
 {% endhint %}
+
+## Site-scoped customer accounts
+
+The tenant configuration key `customerAccountScope` decides whether one email address identifies one customer in the whole tenant (`TENANT`) or one customer per site (`SITE`). For more information, see [Customer account scope](../../configuration/configuration-service/configuration-service-tutorial.md#customer-account-scope).
+
+When the scope is `SITE`, token exchange and social login find or create the customer account on one site, and the customer access token carries that site. Set the site in the configuration. Give each site its own entry in the `tokenExchange` configuration, or in the `socialLogin` configuration for social login, and add the site code to the entry's `site_code` field. To add `site_code` to a configuration entry, contact [Emporix Support](mailto:support@emporix.com). Token exchange selects the entry with the `config` parameter. Social login selects it with the prefix of the OAuth2 `state` parameter, in the `{configName}--{randomValue}` format. The site comes from the selected entry.
+
+If you use one configuration entry for several sites, send the site in the `siteCode` query parameter instead. A `siteCode` parameter takes precedence over the entry's `site_code`.
+
+When neither source provides a site, or the site does not exist, the request returns `400`. Autoprovisioning creates the new customer on that site.
+
+**Example:** Exchanging a token for a customer account on the `DE` site
+
+Send the request to the [Exchanging an external access token for an Emporix customer token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-exchangeauthtoken) endpoint with the anonymous access token. The `config` parameter names the `tokenExchange` configuration entry of the `DE` site, which has `site_code` set to `DE`.
+
+```bash
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/exchangeauthtoken?subjectAccessToken={subject_access_token}&config=Site_DE' \
+  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}'
+```
+
+When the scope is `TENANT`, leave `site_code` out of the configuration entries, because `TENANT` scope does not use a site. Do not send the `siteCode` parameter either. A request with `siteCode` returns `400` in `TENANT` scope.
+
+For the complete signup and login flow in `SITE` scope, see [How to manage site-scoped customer accounts](../../companies-and-customers/customer-management/customer-management-tutorial.md#how-to-manage-site-scoped-customer-accounts).
 
 

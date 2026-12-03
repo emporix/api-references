@@ -706,6 +706,14 @@ curl -i -X POST \
     }
   }'
 ```
+
+{% hint style="info" %}
+A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` configuration is set to `SITE` get an owning site, which cannot be changed. To learn how a customer gets an owning site, see the [Customer Service (Customer Managed) Tutorial](../../companies-and-customers/customer-management/customer-management-tutorial.md#how-to-manage-site-scoped-customer-accounts).
+
+If the customer's access token has a site, the cart must be on that site. In a checkout of a quote from the Quote Service, the quote must be on that site. Otherwise, the checkout is rejected with `403`.
+
+If the `allowAnonymousCheckoutWithExistingCustomerEmail` tenant configuration is `false`, a guest checkout is rejected with `400` when the guest's email address belongs to a customer. The value of `customerAccountScope` decides which customers are checked. If it is set to `TENANT`, these are customers without an owning site. If it is set to `SITE`, these are customers whose owning site is the site of the cart.
+{% endhint %}
 {% endstep %}
 {% endstepper %}
 
