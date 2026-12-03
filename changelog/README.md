@@ -25,6 +25,25 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Indexing Service - choice of products kept in search indexes
+
+##### Overview
+
+The new `indexing_indexedProducts` tenant configuration decides which sites skip the published, price, and availability checks before a product is indexed. It applies to every index provider, to webhooks, and to RAG indexing for AI agents. The value is a plain string: `ALL` (no site is checked), `DEFAULT_SITE` (only the tenant's default site skips the checks), or `VISIBLE` (every site is checked). The default site is the site marked as default in the site settings, or `main` when no site is marked.
+
+Before this change, only a site with the `main` code skipped the checks for Algolia, RAG indexing, and webhooks of tenants without BatteryIncluded. When the configuration is not set, Algolia and RAG indexing now use `DEFAULT_SITE`, and BatteryIncluded uses `ALL`. For BatteryIncluded, this means that no site is left out for an unpublished, unpriced, or unavailable product. Webhooks follow the default of your index provider, and use `DEFAULT_SITE` when your tenant has no index provider. Tenants whose default site is `main` see no change.
+
+If you use Algolia, or webhooks without BatteryIncluded, and your default site is not `main`, that site now keeps unpublished, unpriced, and unavailable products. For an unpublished product, webhooks send `index-item.updated` with `published` set to `false` for the default site, instead of `index-item.deleted`. A site with the `main` code that is not your default site no longer skips the checks. It keeps only products that pass them, and webhooks send `index-item.deleted` for it. To apply the checks to the default site again, set `indexing_indexedProducts` to `VISIBLE`. No value restores the previous behavior for these tenants.
+
+A new value takes effect within about 10 minutes and applies to each product on its next update or reindex. You can also change it in Management Dashboard System Preferences, in the **Products kept in search indexes** row. For how to set it with the API, see [How to choose which products are indexed on each site](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/configuration/indexing-service/indexing#how-to-choose-which-products-are-indexed-on-each-site).
+
+##### Known problems
+
+There are no known problems.
+{% endupdate %}
+
 {% update date="2026-12-03" tags="improvement" %}
 
 ## Import Service - chosen records path for HTTP and XML streams
