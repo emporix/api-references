@@ -218,33 +218,48 @@ To apply your configuration changes to existing data, run the reindexing process
 
 ## How to choose which products are indexed on each site
 
-Before the Indexing Service indexes a product for a site, it checks whether the product is published, has a price, and is available on that site. A site where the product fails a check is left out. With the `SPLIT` strategy, the product is deleted from that site's index. With the `MERGE` strategy, the product keeps one document, but that site is left out of it. If the site that the document is based on is left out, the whole document is deleted. The `indexing_indexedProducts` tenant configuration decides which sites skip these checks. The setting applies to every index provider, to webhooks, and to RAG indexing for AI agents.
+Before the Indexing Service indexes a product for a site, it can check whether the product is published, has a price on that site, and is available on that site. The `indexing_indexedProducts` tenant configuration decides which sites are checked. It applies to every index provider, to webhooks, and to RAG indexing for AI agents.
 
-The availability check runs only when availability restriction is turned on for your tenant. For BatteryIncluded, the price and availability checks also run only when `PRICE` and `AVAILABILITY` are in the `enrichments` list.
+When a product fails the check on a site, that site is left out:
+
+* With the `SPLIT` strategy, the product is deleted from that site's index.
+* With the `MERGE` strategy, the product keeps one document, but that site is left out of it. If the site that the document is based on is left out, the whole document is deleted.
+
+The availability check runs only when availability restriction is turned on for your tenant. For BatteryIncluded, the price and availability checks run only when `PRICE` and `AVAILABILITY` are in the `enrichments` list.
 
 The following values are available for `indexing_indexedProducts`:
 
 * `ALL` – no site is checked. Unpublished, unpriced, and unavailable products stay in the index, and your storefront must filter them, for example by the `published` value.
-* `DEFAULT_SITE` – the tenant's default site skips the checks and keeps every product. Every other site keeps only the products that pass the checks.
-* `VISIBLE` – every site, including the default site, keeps only the products that pass the checks.
+* `DEFAULT_SITE` – every site except the default site is checked. The default site keeps every product.
+* `VISIBLE` – every site is checked, including the default site.
 
 The default site is the site marked as default in your site settings. If no site is marked as default, the `main` site is used. If your tenant has neither, `DEFAULT_SITE` works like `VISIBLE`.
 
-When `indexing_indexedProducts` is not set, BatteryIncluded uses `ALL`, and Algolia and RAG indexing use `DEFAULT_SITE`. Webhooks follow the default of your index provider. When your tenant has no index provider, they use `DEFAULT_SITE`. The value must be exactly one of the three values above, as a plain string, and is case sensitive. The Configuration Service doesn't validate it. The Indexing Service ignores any other value and applies the default. After you set the value, read it back with the `GET` request below and check its spelling.
+A product that stays on a site that isn't checked keeps its `published` value. With webhooks, an unpublished product that stays on a site is sent as `index-item.updated` with `published` set to `false`, instead of `index-item.deleted`.
 
-A product that fails a check stays in the index of a site that skips the checks. For example, when an unpublished product stays on a site, webhooks send `index-item.updated` with `published` set to `false` for that site, instead of `index-item.deleted`.
+When `indexing_indexedProducts` is not set, BatteryIncluded uses `ALL`, and Algolia and RAG indexing use `DEFAULT_SITE`. Webhooks follow the default of your index provider, or use `DEFAULT_SITE` when your tenant has no index provider.
+
+The value is a case-sensitive plain string and must be exactly one of the values above. The Configuration Service doesn't validate it, and the Indexing Service applies the default for any other value. After you set the value, retrieve it to check the spelling.
 
 {% hint style="info" %}
 You can also change this setting in Management Dashboard. Go to **Settings** -> **System Preferences** and edit **Products kept in search indexes**. To decide which value fits your storefront, see [Products kept in search indexes](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/indexing#products-kept-in-search-indexes).
 {% endhint %}
 
-To check whether the setting exists, send a request to the [Retrieving a configuration](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#get-configuration-tenant-configurations-propertykey) endpoint with `indexing_indexedProducts` as the `propertyKey`. The request requires an OAuth2 service token with the `configuration.configuration_view` scope. A `404` response means that the setting is not set and the default applies.
+To check the current value, send a request to the [Retrieving a configuration](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#get-configuration-tenant-configurations-propertykey) endpoint with `indexing_indexedProducts` as the `propertyKey`. The request requires an OAuth2 service token with the `configuration.configuration_view` scope. A `404` response means that the setting is not set and the default applies.
 
 To set the value for the first time, send a request to the [Creating configurations](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#post-configuration-tenant-configurations) endpoint. To change an existing value, send a request to the [Updating a configuration](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#put-configuration-tenant-configurations-propertykey) endpoint. Both requests require an OAuth2 service token with the `configuration.configuration_manage` scope.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
 {% tabs %}
+{% tab title="Retrieve the setting" %}
+```bash
+curl -i -X GET \
+  'https://api.emporix.io/configuration/{tenant}/configurations/indexing_indexedProducts' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
+```
+{% endtab %}
+
 {% tab title="Create the setting" %}
 ```bash
 curl -i -X POST \
