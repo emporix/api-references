@@ -142,7 +142,7 @@ The following keys accept a site-specific value:
 * `storefront.host`, `storefront.subdirectory`, and `storefront.htmlPage` – the storefront links in emails that belong to a site, for example the order confirmation or the password reset email.
 * `customerOptIn` – the account activation link of a customer with an owning site. Only the `redirectUrl` of `customerOptIn.{siteCode}` is used. All other double opt-in settings come from `customerOptIn`.
 
-**Example:** Creating a password reset link for the `main` site
+**Example:** Setting a password reset redirect URL for the `main` site
 
 Send the request to the [Creating configurations](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#post-configuration-tenant-configurations) endpoint.
 

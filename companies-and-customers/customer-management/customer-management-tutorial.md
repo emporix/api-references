@@ -346,7 +346,9 @@ If your tenant runs independent shops as separate sites, you can let the same pe
 * `TENANT` – one email address identifies one customer account in the whole tenant. This is the default value.
 * `SITE` – one email address can have a separate customer account on each site.
 
-In `SITE` scope, each new customer gets an owning site, stored in the `siteCode` field. The owning site is set at signup and cannot be changed. The customer's `preferredSite` always equals the owning site. The customer access token carries the owning site, so the customer can use it only on that site.
+In `SITE` scope, each new customer gets an owning site, stored in the `siteCode` field. The owning site is set at signup and cannot be changed. The customer's `preferredSite` always equals the owning site. The customer access token carries the owning site. The Cart, Order, and Checkout Services return `403` when the token has a site and the cart, order, or quote is on another site, and the Session Context Service returns `400` for a different site. The profile endpoints under `/me` select the profile by the customer number in the token and do not check the site. Only the customer access token carries the site. The SaaS token does not.
+
+Each account is a separate customer with its own customer number. In `SITE` scope, addresses, customer groups, segment assignments, legal entity assignments, consents, and the activation status belong to one account and are not shared with the same person's accounts on other sites.
 
 The requests in `SITE` scope name the site in the `siteCode` field or query parameter, with two exceptions. The password reset request uses the `site` field. Social login and token exchange requests usually take the site from their configuration entry. Use the site codes defined in the [Site Settings Service](../../configuration/site-settings-service/site-settings.md).
 
@@ -443,7 +445,7 @@ curl -i -X POST \
   }'
 ```
 
-The response returns the same tokens as a login in `TENANT` scope. The customer access token carries the site. Use it on that site only. For example, reading a cart or an order that belongs to another site, or checking out a cart or quote of another site, returns `403`. For details, see the [Cart Service](../../checkout/cart/cart.md), [Order Service](../../orders/order/order.md), and [Checkout Service](../../checkout/checkout/checkout.md) tutorials.
+The response returns the same tokens as a login in `TENANT` scope. The customer access token carries the site. Use it for cart, order, and checkout requests on that site only. For example, reading a cart or an order that belongs to another site, or checking out a cart or quote of another site, returns `403`. For details, see the [Cart Tutorial](../../checkout/cart/cart.md), [Order Tutorial](../../orders/order/order.md), and [Checkout Tutorial](../../checkout/checkout/checkout.md).
 
 The request returns `401` when `siteCode` is missing, or when the email address has no account on that site.
 {% endstep %}
@@ -519,7 +521,7 @@ curl -i -X POST \
 
 The reset link in the email uses the `customer.passwordreset.redirecturl.{site}` configuration when it exists, and `customer.passwordreset.redirecturl` otherwise. For per-site link configuration, see [Site-specific values](../../configuration/configuration-service/configuration-service-tutorial.md#site-specific-values). The customer completes the reset as in `TENANT` scope. For details, see the Resetting a password using token step in [How to manage customer credentials](#how-to-manage-customer-credentials).
 
-The request returns `401` when `site` is missing, and `404` when the email address has no account on that site.
+The request returns `401` when `site` is missing, and `404` when the email address has no account on that site. Only the password of the account on that site changes. The accounts of the same email address on other sites keep their passwords.
 {% endstep %}
 
 {% step %}

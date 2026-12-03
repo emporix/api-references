@@ -1749,7 +1749,7 @@ components:
       name: q
       in: query
       description: |
-        A standard query parameter used to search for specific values.
+        A standard query parameter used to search for specific values. To find customers by owning site, use `siteCode:{siteCode}`. To find customers without an owning site, use `siteCode:null`.
       schema:
         type: string
         example: 'contactEmail:{email}'

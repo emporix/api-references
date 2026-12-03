@@ -665,7 +665,7 @@ paths:
 
         Performs `UPSERT` operation. Updates a customer assigned to a customer segment. A new customer assignment is created if it's not present in the system.
 
-        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If the segment has a `siteCode` and the customer has an owning site that differs from it, the request fails with the `400` status code. Customers without an owning site and segments without a site are not restricted. A segment has no site only after its site is deleted.
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If the segment has a `siteCode` and the customer has an owning site that differs from it, the request fails with the `400` status code. Customers without an owning site and segments without a site are not restricted.
       security:
         - OAuth2:
             - customersegment.segment_manage
@@ -762,7 +762,7 @@ paths:
 
         Performs `UPSERT` operation. Updates a customer assigned to a customer segment. A new customer assignment is created if it's not present in the system.
 
-        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If the segment has a `siteCode` and the customer has an owning site that differs from it, the request fails with the `400` status code. Customers without an owning site and segments without a site are not restricted. A segment has no site only after its site is deleted.
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If the segment has a `siteCode` and the customer has an owning site that differs from it, the request fails with the `400` status code. Customers without an owning site and segments without a site are not restricted.
       security:
         - OAuth2:
             - customersegment.segment_manage
@@ -818,7 +818,7 @@ paths:
 
         Performs `UPSERT` operation. Updates multiple customer assignments to a customer segment. The maximum batch size is 200.
 
-        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If the segment has a `siteCode` and a customer has an owning site that differs from it, that item gets the `400` status code in the multi-status response, and the other items are processed. Customers without an owning site and segments without a site are not restricted. A segment has no site only after its site is deleted.
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If the segment has a `siteCode` and a customer has an owning site that differs from it, that item gets the `400` status code in the multi-status response, and the other items are processed. Customers without an owning site and segments without a site are not restricted.
 
       security:
         - OAuth2:

@@ -11,7 +11,7 @@ info:
 
     The tenant configuration key `customerAccountScope` decides how customer accounts are identified. Every tenant has the key, set to `TENANT` unless changed. The key takes one of the following values:
     * `TENANT` – one email address identifies one customer account in the whole tenant.
-    * `SITE` – one email address can have a separate customer account on each site. Signup, login, password reset, social login, token exchange, and account activation link resend requests must include the site. Each new customer gets an owning site, `siteCode`, which cannot be changed.
+    * `SITE` – one email address can have a separate customer account on each site. Signup, login, password reset, and account activation link resend requests must include the site. Social login and token exchange requests take the site from the `site_code` of the selected configuration entry, or from the `siteCode` query parameter. Each new customer gets an owning site, `siteCode`, which cannot be changed.
 
     When `customerAccountScope` holds a value other than `TENANT` or `SITE`, the requests listed above return `400`. When the configuration cannot be read, the signup, login, password reset, and account activation link resend requests return `503`. A changed value can take up to one hour to take effect. For more information, see [Customer account scope](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/configuration-service-tutorial#customer-account-scope).
 servers:

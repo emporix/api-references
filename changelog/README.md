@@ -25,26 +25,6 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="2026-12-03" tags="improvement" %}
-
-## Import Service - chosen records path for HTTP and XML streams
-
-##### Overview
-
-The Import Tool reads records from the path you choose for each stream. An HTTP stream's `sourceDataset` holds either `recordsPath`, the dotted path to the list whose entries are the records, or `recordsAtRoot: true` when the response itself is the list. An XML file stream holds its `recordsPath`. An enabled stream created or edited in the Import Tool always has this choice. An HTTP stream with neither property splits a response that is a list into one record per entry and reads any other response as one record, and an XML stream without a path detects the element from each file.
-
-##### Updated endpoints
-
-| Endpoint | Description |
-| --- | --- |
-| [Retrieving all streams of a configuration](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-configs-configid-streams) | Returns `recordsAtRoot` in the `sourceDataset` of an HTTP stream whose records are the response itself. |
-| [Retrieving a stream](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-streams-id) | Returns `recordsAtRoot` in the `sourceDataset` of an HTTP stream whose records are the response itself. |
-
-##### Known problems
-
-There are no known problems.
-{% endupdate %}
-
 {% update date="RELEASE_DATE" tags="new-feature" %}
 
 ## Customer Service - site-scoped customer accounts
@@ -54,7 +34,7 @@ There are no known problems.
 The new tenant configuration key `customerAccountScope` decides how customer accounts are identified. Every tenant has the key, set to `TENANT` unless changed. The key takes one of the following values:
 
 * `TENANT` – one email address identifies one customer account in the whole tenant.
-* `SITE` – one email address can have a separate customer account on each site. Each new customer gets an owning site, `siteCode`, which cannot be changed. The account requests in the table below must include the site, or take it from the configuration.
+* `SITE` – one email address can have a separate customer account on each site. Each new customer gets an owning site, `siteCode`, which cannot be changed. Signup, login, password reset, account activation link resend, and customer creation requests must include the site. Social login and token exchange requests take the site from the `site_code` of the selected configuration entry, or from the `siteCode` query parameter.
 
 When `customerAccountScope` holds a value other than `TENANT` or `SITE`, signup, login, password reset, social login, token exchange, account activation link resend, and customer creation requests return `400`. When the configuration cannot be read, signup, login, password reset, account activation link resend, and customer creation requests return `503`. A changed value takes effect within one hour.
 
@@ -255,14 +235,34 @@ For how a customer gets an owning site, see [How to manage site-scoped customer 
 | [Upserting a customer segment](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/segments#put-customer-segment-tenant-segments-segmentid) | Returns `400` when the request changes the `siteCode` of an existing segment and an assigned customer has an owning site other than the new site, or the assigned customers cannot be retrieved from the Customer Service. |
 | [Patching a customer segment](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/segments#patch-customer-segment-tenant-segments-segmentid) | Returns `400` when the request changes the `siteCode` of the segment and an assigned customer has an owning site other than the new site, or the assigned customers cannot be retrieved from the Customer Service. |
 | [Upserting customer segments in bulk](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/segments#put-customer-segment-tenant-segments-bulk) | Returns `400` in the multi-status response for an item that changes the `siteCode` of an existing segment when an assigned customer has an owning site other than the new site. The other items are processed. |
-| [Updating a customer assignment for a customer segment (B2C)](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/customers-assignments#put-customer-segment-tenant-segments-segmentid-customers-customerid) | Returns `400` when the segment has a `siteCode` and the customer has an owning site that differs from it. |
-| [Updating a customer assignment for a customer segment (B2B)](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/customers-assignments#put-customer-segment-tenant-segments-segmentid-customers-customerid-legalentityid) | Returns `400` when the segment has a `siteCode` and the customer has an owning site that differs from it. |
+| [[B2C] Updating a customer assignment for a customer segment](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/customers-assignments#put-customer-segment-tenant-segments-segmentid-customers-customerid) | Returns `400` when the segment has a `siteCode` and the customer has an owning site that differs from it. |
+| [[B2B] Updating a customer assignment for a customer segment](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/customers-assignments#put-customer-segment-tenant-segments-segmentid-customers-customerid-legalentityid) | Returns `400` when the segment has a `siteCode` and the customer has an owning site that differs from it. |
 | [Updating customer assignments for a customer segment in bulk](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/customers-assignments#put-customer-segment-tenant-segments-segmentid-customers-bulk) | Returns `400` in the multi-status response for a customer whose owning site differs from the `siteCode` of the segment. The other items are processed. |
 
 ##### Known problems
 
 There are no known problems.
 
+{% endupdate %}
+
+{% update date="2026-12-03" tags="improvement" %}
+
+## Import Service - chosen records path for HTTP and XML streams
+
+##### Overview
+
+The Import Tool reads records from the path you choose for each stream. An HTTP stream's `sourceDataset` holds either `recordsPath`, the dotted path to the list whose entries are the records, or `recordsAtRoot: true` when the response itself is the list. An XML file stream holds its `recordsPath`. An enabled stream created or edited in the Import Tool always has this choice. An HTTP stream with neither property splits a response that is a list into one record per entry and reads any other response as one record, and an XML stream without a path detects the element from each file.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Retrieving all streams of a configuration](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-configs-configid-streams) | Returns `recordsAtRoot` in the `sourceDataset` of an HTTP stream whose records are the response itself. |
+| [Retrieving a stream](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-streams-id) | Returns `recordsAtRoot` in the `sourceDataset` of an HTTP stream whose records are the response itself. |
+
+##### Known problems
+
+There are no known problems.
 {% endupdate %}
 
 {% update date="2026-12-03" tags="new-feature" %}
