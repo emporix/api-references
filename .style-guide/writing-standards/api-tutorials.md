@@ -136,4 +136,4 @@ When the announced removal date arrives:
 * Delete the removed paths, operations, and fields from the OpenAPI spec.
 * Remove related tutorial coverage and deprecation tags or hints that no longer apply.
 * Do not leave stub pages for deleted endpoints.
-* Announce the removal in the changelog. Use the `major-change` tag, not `deprecated`. For title, table, and linking rules, see [Removal of deprecated items](../templates/changelog.md#removal-of-deprecated-items).
+* Announce the removal in the changelog. Use the `deprecated` tag, not `major-change`. For title, table, and linking rules, see [Removal of deprecated items](../templates/changelog.md#removal-of-deprecated-items).
