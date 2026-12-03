@@ -354,13 +354,13 @@ The requests in `SITE` scope name the site in the `siteCode` field or query para
 
 The following steps show how to check the scope, sign up and log in a customer on a site, check the site of a token, use social login or token exchange, reset a password, and resend the activation link when the scope is `SITE`.
 
-{% hint style="warning" %}
-Before you set the scope to `SITE`, make sure that every storefront and integration that signs up or logs in customers sends the site in its requests. Changing the scope affects existing customers:
+{% hint style="danger" %}
+Switch the scope only on a tenant without live customers, for example a test or development tenant. On a tenant that already has customers, the switch can stop them from logging in.
 
 * After a switch to `SITE`, customers without an owning site can no longer log in.
 * After a switch back to `TENANT`, customers with an owning site can no longer log in.
 
-A changed value can take up to one hour to take effect. For more information, see [Customer account scope](../../configuration/configuration-service/configuration-service-tutorial.md#customer-account-scope).
+Before you set the scope to `SITE`, also make sure that every storefront and integration that signs up or logs in customers sends the site in its requests. A changed value can take up to one hour to take effect. For more information, see [Customer account scope](../../configuration/configuration-service/configuration-service-tutorial.md#customer-account-scope).
 {% endhint %}
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}

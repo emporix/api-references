@@ -38,8 +38,8 @@ The new tenant configuration key `customerAccountScope` decides how customer acc
 
 When `customerAccountScope` holds a value other than `TENANT` or `SITE`, signup, login, password reset, social login, token exchange, account activation link resend, and customer creation requests return `400`. When the configuration cannot be read, signup, login, password reset, account activation link resend, and customer creation requests return `503`. A changed value takes effect within one hour.
 
-{% hint style="warning" %}
-Before you change the scope to `SITE`, make sure that every storefront and integration that signs up or logs in customers sends the site in its requests. After a switch to `SITE`, customers without an owning site can no longer log in. After a switch back to `TENANT`, customers with an owning site can no longer log in.
+{% hint style="danger" %}
+Switch the scope only on a tenant without live customers, for example a test or development tenant. On a tenant that already has customers, the switch can stop them from logging in. After a switch to `SITE`, customers without an owning site can no longer log in. After a switch back to `TENANT`, customers with an owning site can no longer log in. Before you switch to `SITE`, make sure that every storefront and integration that signs up or logs in customers sends the site in its requests.
 {% endhint %}
 
 The `customer.created`, `customer.updated`, and `customer.sign-up` events contain `siteCode`. In every tenant, the `customer.sign-up` event sent when a customer confirms the account through double opt-in includes `email` and `siteCode`, and has `createdBySeller` set to `false`.

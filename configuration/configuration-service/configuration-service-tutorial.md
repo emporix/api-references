@@ -119,11 +119,13 @@ Every tenant has the key, set to `TENANT` unless changed. With any other value, 
 
 In the Management Dashboard, the setting is called **Customer account scope**.
 
-{% hint style="warning" %}
-Before you change the scope to `SITE`, make sure that every storefront and integration that signs up or logs in customers sends the site in its requests. Changing the scope affects existing customers:
+{% hint style="danger" %}
+Switch the scope only on a tenant without live customers, for example a test or development tenant. On a tenant that already has customers, the switch can stop them from logging in.
 
 * After a switch to `SITE`, customers without an owning site can no longer log in.
 * After a switch back to `TENANT`, customers with an owning site can no longer log in.
+
+Before you switch to `SITE`, also make sure that every storefront and integration that signs up or logs in customers sends the site in its requests.
 {% endhint %}
 
 If the `emailCustomerLanguageSupport` configuration is enabled, customer emails use the preferred language of the customer found within the scope. In `SITE` scope, this is the customer on the email's site. In `TENANT` scope, this is the customer without an owning site.
@@ -375,8 +377,8 @@ curl -L \
   }'
 ```
 
-{% hint style="warning" %}
-Use exactly `TENANT` or `SITE`. With any other value, customer account requests return `400`. The change can take up to one hour to take effect. Before you switch, read the warning in [Customer account scope](#customer-account-scope).
+{% hint style="danger" %}
+Switch the scope only on a tenant without live customers, for example a test or development tenant. Use exactly `TENANT` or `SITE`. With any other value, customer account requests return `400`. The change can take up to one hour to take effect. Before you switch, read the danger note in [Customer account scope](#customer-account-scope).
 {% endhint %}
 
 **Example:** Updating tax configuration
