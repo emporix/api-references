@@ -48,6 +48,26 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Import Service - chosen records path for HTTP and XML streams
+
+##### Overview
+
+The Import Tool reads records from the path you choose for each stream. An HTTP stream's `sourceDataset` holds either `recordsPath`, the dotted path to the list whose entries are the records, or `recordsAtRoot: true` when the response itself is the list. An XML file stream holds its `recordsPath`. An enabled stream created or edited in the Import Tool always has this choice. An HTTP stream with neither property splits a response that is a list into one record per entry and reads any other response as one record, and an XML stream without a path detects the element from each file.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Retrieving all streams of a configuration](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-configs-configid-streams) | Returns `recordsAtRoot` in the `sourceDataset` of an HTTP stream whose records are the response itself. |
+| [Retrieving a stream](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-streams-id) | Returns `recordsAtRoot` in the `sourceDataset` of an HTTP stream whose records are the response itself. |
+
+##### Known problems
+
+There are no known problems.
+{% endupdate %}
+
 {% update date="RELEASE_DATE" tags="new-feature" %}
 
 ## Catalog, Brand, Label, and Schema Services - mixin support for catalogs, brands, and labels
