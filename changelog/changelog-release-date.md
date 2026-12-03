@@ -73,6 +73,8 @@ You never have to update the date manually on merge.
 - **Trigger:** Push to `main` that touches files under `changelog/`
 - **Condition:** Runs the replacement only if `RELEASE_DATE` appears in changelog files
 - **Result:** A follow-up commit on `main` that replaces `RELEASE_DATE` with the merge date (UTC) in `changelog/README.md`
+- **Concurrency:** One run at a time. The replacement is applied to the latest `main` and retried up to five times when `main` moves before the push (for example, after the `api-references.zip` commit that follows every merge).
+- **Manual repair:** If placeholders are left on `main`, run the workflow from the Actions tab (`workflow_dispatch`); it sets them to the current date (UTC).
 
 ## Manual run (optional)
 
