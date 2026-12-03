@@ -47,6 +47,234 @@ There are no known problems.
 
 {% update date="2026-12-03" tags="new-feature" %}
 
+## Customer Service - site-scoped customer accounts
+
+##### Overview
+
+The new tenant configuration key `customerAccountScope` decides how customer accounts are identified. Every tenant has the key, set to `TENANT` unless changed. The key takes one of the following values:
+
+* `TENANT` – one email address identifies one customer account in the whole tenant.
+* `SITE` – one email address can have a separate customer account on each site.
+
+In `SITE` scope, signup, login, password reset, and account activation link resend requests must include the site. Social login and token exchange requests take the site from the `site_code` of the selected configuration entry, or from the `siteCode` query parameter when one entry serves several sites. Each new customer gets an owning site, `siteCode`, which cannot be changed. For a customer with an owning site, `preferredSite` always equals `siteCode`. The customer access token carries the site of the account, and the token validation response returns it as `siteCode`.
+
+When `customerAccountScope` holds a value other than `TENANT` or `SITE`, signup, login, password reset, social login, token exchange, account activation link resend, and customer creation requests return `400`. When the configuration cannot be read, signup, login, password reset, account activation link resend, and customer creation requests return `503`. A changed value takes effect within one hour.
+
+{% hint style="warning" %}
+Before you change the scope to `SITE`, make sure that every storefront and integration that signs up or logs in customers sends the site in its requests. After a switch to `SITE`, customers without an owning site can no longer log in. After a switch back to `TENANT`, customers with an owning site can no longer log in.
+{% endhint %}
+
+Customer list and search responses return `siteCode` for each customer with an owning site, and the `q` parameter accepts `siteCode:{siteCode}` and `siteCode:null`. The `customer.created`, `customer.updated`, and `customer.sign-up` events contain `siteCode`. In every tenant, the `customer.sign-up` event sent when a customer confirms the account through double opt-in includes `email` and `siteCode`, and has `createdBySeller` set to `false`.
+
+Customer emails can use site-specific link and storefront values. To set one, create a configuration key named `{key}.{siteCode}`, for example `customer.passwordreset.redirecturl.main`. If the `emailCustomerLanguageSupport` configuration is enabled, customer emails use the preferred language of the customer found within the scope.
+
+For more information, see the following pages:
+
+* [Customer account scope](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/configuration/configuration-service/configuration-service-tutorial#customer-account-scope)
+* [Site-specific values](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/configuration/configuration-service/configuration-service-tutorial#site-specific-values)
+* [How to manage site-scoped customer accounts](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts)
+* [Site-scoped customer accounts in token exchange](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/quickstart/authentication-and-authorization/customer-authentication/token-exchange#site-scoped-customer-accounts)
+* [Site-scoped customers in customer events](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/webhooks/webhook-events/events-customer#site-scoped-customers)
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Creating a new customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-signup) | Accepts the top-level `siteCode`. In `SITE` scope, `siteCode` is required, must be an existing site, and becomes the owning site. The request returns `409` only for an email address that already has an account on that site. In `TENANT` scope, a request with `siteCode` returns `400`. In every tenant, a request with `siteCode` inside `customerDetails` returns `400`. |
+| [Logging in a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-login) | Accepts `siteCode`. In `SITE` scope, `siteCode` is required and selects the account on that site, and the customer access token carries that site. A missing `siteCode`, or a site where the email address has no account, returns `401`. In `TENANT` scope, a request with `siteCode` returns `401`. |
+| [Validate a token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#get-customer-tenant-validateauthtoken) | Returns `siteCode`, the site of the customer's access token. For a token without a site, the value is an empty string. |
+| [Exchanging an external access token for an Emporix customer token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-exchangeauthtoken) | In `SITE` scope, finds or creates the customer account on the site set in the `site_code` field of the selected `tokenExchange` configuration entry. When one entry serves several sites, the new `siteCode` query parameter provides the site and takes precedence over `site_code`. The customer access token carries that site. When no site is provided or the site does not exist, the request returns `400`. In `TENANT` scope, a request with `siteCode` returns `400`. |
+| [Logging in a customer with social login](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-sociallogin) | In `SITE` scope, finds or creates the customer account on the site set in the `site_code` field of the selected `socialLogin` configuration entry. When one entry serves several sites, the new `siteCode` query parameter provides the site and takes precedence over `site_code`. The customer access token carries that site. When no site is provided or the site does not exist, the request returns `400`. In `TENANT` scope, a request with `siteCode` returns `400`. |
+| [Updating a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/account-and-profile#patch-customer-tenant-me) (customer-managed) | Keeps the owning site unchanged. In every tenant, a different `siteCode`, or `null` while a site is stored, returns `400`. For a customer with an owning site, a `preferredSite` that differs from `siteCode`, or `null`, returns `400`. |
+| [Retrieving a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/account-and-profile#get-customer-tenant-me) | Returns `siteCode` for a customer with an owning site. |
+| [Sending a request to reset a customer password](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/credentials#post-customer-tenant-password-reset) | In `SITE` scope, `site` is required and selects the account of the email address on that site. A missing `site` returns `401`, and an email address without an account on that site returns `404`. The reset link uses the `customer.passwordreset.redirecturl.{site}` configuration when it exists. |
+| [Creating a customer account with double opt-in](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/double-opt-in#get-customer-tenant-signup-optin-token) | With automatic login, the customer access token of a customer with an owning site carries the owning site. |
+| [Resending an account activation link to a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/double-opt-in#post-customer-tenant-signup-optin-refresh_token) | Accepts `siteCode`. In `SITE` scope, `siteCode` is required and selects the customer on that site. The activation link uses the `redirectUrl` of the `customerOptIn.{siteCode}` configuration when it exists. In `TENANT` scope, a request with `siteCode` returns `400`. |
+| [Retrieving a list of customers](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#get-customer-tenant-customers) | Returns `siteCode` for each customer with an owning site. To find customers by owning site, use `q=siteCode:{siteCode}`. To find customers without an owning site, use `q=siteCode:null`. |
+| [Creating a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#post-customer-tenant-customers) | Accepts `siteCode`. In `SITE` scope, `siteCode` is required, must be an existing site, and becomes the owning site. The request returns `409` only for an email address that already has an account on that site. An omitted `preferredSite` is set to the owning site, and a different value returns `400`. In `TENANT` scope, a request with `siteCode` returns `400`. |
+| [Searching for customers](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#post-customer-tenant-customers-search) | Returns `siteCode` for each customer with an owning site. To find customers by owning site, use `siteCode:{siteCode}` in `q`. To find customers without an owning site, use `siteCode:null`. |
+| [Upserting a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#put-customer-tenant-customers-customernumber) | Applies the `siteCode` and `preferredSite` rules of customer creation when it creates a customer. When it updates a customer, a different `siteCode`, or `null` while a site is stored, returns `400` in every tenant. For a customer with an owning site, a `preferredSite` that differs from `siteCode`, or `null`, returns `400`. |
+| [Updating a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#patch-customer-tenant-customers-customernumber) (tenant-managed) | Keeps the owning site unchanged. In every tenant, a different `siteCode`, or `null` while a site is stored, returns `400`. For a customer with an owning site, a `preferredSite` that differs from `siteCode`, or `null`, returns `400`. |
+| [Importing customers in bulk](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/import-and-migration#post-customer-tenant-customers-import) | Applies the `siteCode` and `preferredSite` rules of customer creation to each item. In `SITE` scope, every item needs a `siteCode`. An item that breaks these rules gets the `400` status at its position in the response. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Cart Service - support for site-scoped customer accounts
+
+##### Overview
+
+Carts now stay on the owning site of their customer. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is `SITE` have an owning site. Carts of customers without an owning site get the tenant's default site when `siteCode` is omitted.
+
+Endpoints that work on a single cart return `403` when the cart is on a site other than the site of the customer's access token. This check does not apply to callers with the `cart.cart_manage` scope.
+
+For how a customer gets an owning site, see [How to manage site-scoped customer accounts](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Creating a new cart](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/carts#post-cart-tenant-carts) | Sets an omitted or empty `siteCode` to the customer's owning site, and rejects any other `siteCode` with `400`. If there is no customer, or the customer has no owning site, sets an omitted `siteCode` to the tenant's default site. |
+| [Retrieving cart details by criteria](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/carts#get-cart-tenant-carts) | The `siteCode` query parameter is now optional. An omitted `siteCode` is set to the customer's owning site or, if there is none, to the tenant's default site. If the customer has an owning site and `create` is `true`, creates a cart only on that site and returns `404` for another `siteCode`. Returns `403` when the matching cart is on a site other than the site of the customer's access token. |
+| [Retrieving cart details by ID](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/carts#get-cart-tenant-carts-cartid) | Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Updating a cart](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/carts#put-cart-tenant-carts-cartid) | Ignores `siteCode` in the request body. If the cart's customer has an owning site, returns `400` when the cart is on another site, or when a caller with the `cart.cart_manage` scope changes `customerId` to a customer whose owning site differs from the site of the cart. Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Deleting a cart](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/carts#delete-cart-tenant-carts-cartid) | Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Changing a cart site](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/carts#post-cart-tenant-carts-cartid-changesite) | If the cart's customer has an owning site, rejects a `siteCode` that differs from that site with `400`, and the site of the cart does not change. Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Changing a cart currency](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/carts#post-cart-tenant-carts-cartid-changecurrency) | Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Merging carts](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/carts#post-cart-tenant-carts-cartid-merge) | Returns `403` when the cart in the path or any cart in the request body is on a site other than the site of the customer's access token. After the merge, the cart in the path keeps its site. |
+| [Retrieving all products added to a cart](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/cart-items#get-cart-tenant-carts-cartid-items) | Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Adding a product to cart](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/cart-items#post-cart-tenant-carts-cartid-items) | Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Deleting all products added to a cart](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/cart-items#delete-cart-tenant-carts-cartid-items) | Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Retrieving a cart item](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/cart-items#get-cart-tenant-carts-cartid-items-itemid) | Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Updating a cart item](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/cart-items#put-cart-tenant-carts-cartid-items-itemid) | Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Removing an item from cart](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/cart-items#delete-cart-tenant-carts-cartid-items-itemid) | Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Applying a discount to cart](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/discounts#post-cart-tenant-carts-cartid-discounts) | Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Removing all discounts from cart](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/discounts#delete-cart-tenant-carts-cartid-discounts) | Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Returning all discounts from the cart](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/discounts#get-cart-tenant-carts-cartid-discounts) | Returns `403` when the cart is on a site other than the site of the customer's access token. |
+| [Removing a discount from cart](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/discounts#delete-cart-tenant-carts-cartid-discounts-discountindex) | Returns `403` when the cart is on a site other than the site of the customer's access token. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
+{% update date="RELEASE_DATE" tags="improvement, minor-change" %}
+
+## Order Service - support for site-scoped customer accounts
+
+##### Overview
+
+Orders now stay on the owning site of their customer, and customers see only orders on the site of their access token. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is `SITE` have an owning site.
+
+The release brings the following changes:
+
+* Orders of a customer with an owning site get that site when the request names no site. A request that names another site returns `400`.
+* The customer-managed endpoints check the site of the customer's access token. An order on another site, or without a site, returns `403`.
+* In every tenant, an order update that changes `siteCode` or sets it to `null` now goes through the same restriction and site checks as an update that changes `restriction`. When the `enableSyncBetweenRestrictionsAndSiteCodes` tenant configuration is `true`, a `siteCode` outside the caller's restrictions, or a `siteCode` that is not defined in the system, returns `400`.
+
+For how a customer gets an owning site, see [How to manage site-scoped customer accounts](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Creating a new order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#post-order-v2-tenant-salesorders) | If the order's customer has an owning site, sets `siteCode` to that site when the request names no site. Returns `400` when the request names another site. |
+| [Updating an order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#put-order-v2-tenant-salesorders-orderid) | If the order's customer has an owning site, returns `400` when the request changes `siteCode` to another site or sets it to `null` or an empty value. Returns `400` when the request changes `customer.id` to a customer whose owning site differs from the order's `siteCode`. In every tenant, applies the restriction and site checks to a changed `siteCode`. |
+| [Partially updating an order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#patch-order-v2-tenant-salesorders-orderid) | If the order's customer has an owning site, returns `400` when the request changes `siteCode` to another site or sets it to `null` or an empty value. Returns `400` when the request changes `customer.id` to a customer whose owning site differs from the order's `siteCode`. In every tenant, applies the restriction and site checks to a changed `siteCode`. |
+| [Retrieving a list of orders](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-customer-managed#get-order-v2-tenant-orders) | If the customer's access token has a site, returns only orders on that site. |
+| [Retrieving order details](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-customer-managed#get-order-v2-tenant-orders-orderid) | Returns `403` when the customer's access token has a site and the order is on another site or has no site. |
+| [Retrieving status transitions for a specific order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-customer-managed#get-order-v2-tenant-orders-orderid-transitions) | Returns `403` when the customer's access token has a site and the order is on another site or has no site. |
+| [Updating order status](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-customer-managed#post-order-v2-tenant-orders-orderid-transitions) | Returns `403` when the customer's access token has a site and the order is on another site or has no site. The order status does not change. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Checkout Service - support for site-scoped customer accounts
+
+##### Overview
+
+The checkout now checks the site of the customer's access token, and the guest email check follows the tenant's `customerAccountScope` configuration. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is `SITE` have an owning site.
+
+For how a customer gets an owning site, see [How to manage site-scoped customer accounts](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Triggering a checkout](https://developer.emporix.io/api-documentation/api-guides/checkout/checkout/api-reference/checkouts#post-checkout-tenant-checkouts-order) | Returns `403` when the customer's access token has a site and the cart or quote is on another site. For a cart checkout, the customer or approval checks can return `401` instead. When `allowAnonymousCheckoutWithExistingCustomerEmail` is `false`, a guest checkout returns `400` if the guest's email address belongs to a customer without an owning site in `TENANT` scope, or to a customer whose owning site is the site of the cart in `SITE` scope. If `customerAccountScope` has a value other than `TENANT` or `SITE`, such a guest checkout returns `400`. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Quote Service - support for site-scoped customer accounts
+
+##### Overview
+
+Quotes now respect the owning site of their customer, and the customer lookup by email address follows the tenant's `customerAccountScope` configuration. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is `SITE` have an owning site. A customer with an owning site can be the customer of a quote only for that site. A customer without an owning site can be the customer of a quote for any site.
+
+For how a customer gets an owning site, see [How to manage site-scoped customer accounts](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Creating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#post-quote-tenant-quotes) | Finds the customer for `customerEmail` within the scope. In `TENANT` scope, it is the customer with that email address and without an owning site. In `SITE` scope, it is the customer with that email address whose owning site is the `siteCode` of the quote. Returns `400` when no customer matches, or when `customerAccountScope` has a value other than `TENANT` or `SITE`. Returns `400` when the customer, identified by `customerId`, `customerEmail`, or the cart, has an owning site that differs from the `siteCode` of the quote. |
+| [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) | Returns `400` when a patch operation on the `/customerId` path sets a customer whose owning site differs from the `siteCode` of the quote. The quote keeps its customer. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Session Context Service - support for site-scoped customer accounts
+
+##### Overview
+
+Session contexts of a customer with an owning site now stay on that site. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is `SITE` have an owning site. Anonymous sessions and sessions of customers without an owning site are not affected.
+
+For how a customer gets an owning site, see [How to manage site-scoped customer accounts](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Updating a session context](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/session-context/api-reference/session-management#put-session-context-tenant-context-sessionid) | If `customerId` identifies a customer with an owning site, stores the owning site when `siteCode` is missing or blank. With `upsert=true`, a missing `currency` or `targetLocation` is then taken from the settings of the owning site. Returns `400` when `siteCode` differs from the owning site, and the session context is neither created nor updated. |
+| [Partially updating own session context](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/session-context/api-reference/own-session-management#patch-session-context-tenant-me-context) | Returns `400` when the request body contains a `siteCode` that differs from the owning site of the session customer. The session context is not updated. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Customer Segment Service - support for site-scoped customer accounts
+
+##### Overview
+
+Customer segments now accept only customers that belong to the segment's site. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is `SITE` have an owning site. Customers without an owning site, and segments without a site, are not restricted.
+
+For how a customer gets an owning site, see [How to manage site-scoped customer accounts](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Upserting a customer segment](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/segments#put-customer-segment-tenant-segments-segmentid) | Returns `400` when the request changes the `siteCode` of an existing segment and an assigned customer has an owning site other than the new site, or the assigned customers cannot be retrieved from the Customer Service. |
+| [Patching a customer segment](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/segments#patch-customer-segment-tenant-segments-segmentid) | Returns `400` when the request changes the `siteCode` of the segment and an assigned customer has an owning site other than the new site, or the assigned customers cannot be retrieved from the Customer Service. |
+| [Upserting customer segments in bulk](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/segments#put-customer-segment-tenant-segments-bulk) | Returns `400` in the multi-status response for an item that changes the `siteCode` of an existing segment when an assigned customer has an owning site other than the new site. The other items are processed. |
+| [Updating a customer assignment for a customer segment (B2C)](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/customers-assignments#put-customer-segment-tenant-segments-segmentid-customers-customerid) | Returns `400` when the segment has a `siteCode` and the customer has an owning site that differs from it. |
+| [Updating a customer assignment for a customer segment (B2B)](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/customers-assignments#put-customer-segment-tenant-segments-segmentid-customers-customerid-legalentityid) | Returns `400` when the segment has a `siteCode` and the customer has an owning site that differs from it. |
+| [Updating customer assignments for a customer segment in bulk](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/customers-assignments#put-customer-segment-tenant-segments-segmentid-customers-bulk) | Returns `400` in the multi-status response for a customer whose owning site differs from the `siteCode` of the segment. The other items are processed. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
+{% update date="RELEASE_DATE" tags="new-feature" %}
+
 ## Catalog, Brand, Label, and Schema Services - mixin support for catalogs, brands, and labels
 
 ##### Overview
