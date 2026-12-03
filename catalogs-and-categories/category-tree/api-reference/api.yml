@@ -33,9 +33,9 @@ paths:
         Retrieves a list of categories for which the reference id is assigned.
         ***
         ### Additional scope info
-        
+
         * `category.category_read_unpublished` - Only required if the category has not been published.
-        
+
       operationId: GET-category-tree-list-categories-by-reference-id
       parameters:
         - name: tenant
@@ -67,7 +67,7 @@ paths:
             Possible values:
             * `true`
             * `false`
-            
+
             **Note**: To get unpublished categories you need to have `category.category_read_unpublished` scope.
           schema:
             type: boolean
@@ -688,7 +688,7 @@ paths:
         ***
 
         ### Additional scope info
-        
+
         * `category.category_read_unpublished` - Only required if the response should contain unpublished categories.
       operationId: GET-category-tree-list-categories
       parameters:
@@ -720,7 +720,7 @@ paths:
             Possible values:
             * `true`
             * `false`
-            
+
             **Note**: To get unpublished categories you need to have `category.category_read_unpublished` scope.
           schema:
             type: boolean
@@ -818,7 +818,7 @@ paths:
           in: query
           description:  |
             A standard query parameter is used to search for specific values. 
-            
+
             See: [Standard Practices - Query parameter](https://developer.emporix.io/api-documentation/standard-practices/q-param)
           schema:
             type: string
@@ -914,7 +914,7 @@ paths:
         Creating category as a root may be achieved by adding the 'parentId' field with a 'root' value or by not providing the 'parentId' in the payload.
         ***
         ### Additional scope info
-        
+
         * `category.category_publish` - Only required if you want to publish the category when creating it.
 
       operationId: POST-category-tree-create-category
@@ -948,7 +948,7 @@ paths:
             The Content-Language request HTTP header defines language(s) that can be used in the payload. Request body may contain only translations that are matching the languages specified in the header. Possible values:
             * `*` - request body may contain translations for all languages specified in tenant configuration. This is also the default behaviour if the header is not set.
             * `en`, `en,de`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - request body may contain only translations for languages specified in the header (if they are available in tenant configuration).
-            
+
             **Note**: For category requests, localized fields (such as `localizedName`, `localizedDescription`, `localizedSlug`) must always be provided as maps of language codes to values, regardless of the Content-Language header value.
           schema:
             type: string
@@ -1119,7 +1119,7 @@ paths:
         ***
 
         ### Additional scope info
-        
+
         * `category.category_read_unpublished` - Only required if the response should contain unpublished categories.
       operationId: POST-category-tree-search-categories
       parameters:
@@ -1151,7 +1151,7 @@ paths:
             Possible values:
             * `true`
             * `false`
-            
+
             **Note**: To get unpublished categories you need to have `category.category_read_unpublished` scope.
           schema:
             type: boolean
@@ -1423,7 +1423,7 @@ paths:
         ***
 
         ### Additional scope info
-        
+
         * `category.category_read_unpublished` - Only required if the response should contain unpublished categories.
       operationId: GET-category-tree-retrieve-category
       parameters:
@@ -1456,7 +1456,7 @@ paths:
             Possible values:
             * `true`
             * `false`
-            
+
             **Note**: To get unpublished categories you need to have `category.category_read_unpublished` scope.
           schema:
             type: boolean
@@ -1535,7 +1535,7 @@ paths:
         Category-to-root promotion may be achieved by adding the `parentId` field with the `root` value or by excluding the `parentId` from the payload.
         ***
         ### Additional scope info
-        
+
         * `category.category_publish` - Only required if you want to publish the category when updating it.
         * `category.category_unpublish` - Only required if you want to unpublish the category when updating it.
 
@@ -1582,7 +1582,7 @@ paths:
             The Content-Language request HTTP header defines language(s) that can be used in the payload. Request body may contain only translations that are matching the languages specified in the header. Possible values:
             * `*` - request body may contain translations for all languages specified in tenant configuration. This is also the default behaviour if the header is not set.
             * `en`, `en,de`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - request body may contain only translations for languages specified in the header (if they are available in tenant configuration).
-            
+
             **Note**: For category requests, localized fields (such as `localizedName`, `localizedDescription`, `localizedSlug`) must always be provided as maps of language codes to values, regardless of the Content-Language header value.
           schema:
             type: string
@@ -1790,7 +1790,7 @@ paths:
             The Content-Language request HTTP header defines language(s) that can be used in the payload. Request body may contain only translations that are matching the languages specified in the header. Possible values:
             * `*` - request body may contain translations for all languages specified in tenant configuration. This is also the default behaviour if the header is not set.
             * `en`, `en,de`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - request body may contain only translations for languages specified in the header (if they are available in tenant configuration).
-            
+
             **Note**: For category requests, localized fields (such as `localizedName`, `localizedDescription`, `localizedSlug`) must always be provided as maps of language codes to values, regardless of the Content-Language header value.
           schema:
             type: string
@@ -1858,7 +1858,7 @@ paths:
         Version specified in the 'metadata' field must be the same as in the database. Category-to-root promotion may be achieved by adding 'parentId' field with the 'root' value.
         ***
         ### Additional scope info
-        
+
         * `category.category_publish` - Only required if you want to publish the category when updating it.
         * `category.category_unpublish` - Only required if you want to unpublish the category when updating it.
       operationId: PATCH-category-tree-update-category
@@ -1904,7 +1904,7 @@ paths:
             The Content-Language request HTTP header defines language(s) that can be used in the payload. Request body may contain only translations that are matching the languages specified in the header. Possible values:
             * `*` - request body may contain translations for all languages specified in tenant configuration. This is also the default behaviour if the header is not set.
             * `en`, `en,de`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - request body may contain only translations for languages specified in the header (if they are available in tenant configuration).
-            
+
             **Note**: For category requests, localized fields (such as `localizedName`, `localizedDescription`, `localizedSlug`) must always be provided as maps of language codes to values, regardless of the Content-Language header value.
           schema:
             type: string
@@ -2113,7 +2113,7 @@ paths:
         ***
 
         ### Additional scope info
-        
+
         * `category.category_read_unpublished` - Only required if the category has not been published.
       operationId: GET-category-tree-retrieve-category-assignments
       parameters:
@@ -2171,7 +2171,7 @@ paths:
             Possible values:
             * `true`
             * `false`
-            
+
             **Note**: To get unpublished categories you need to have `category.category_read_unpublished` scope.
           schema:
             type: boolean
@@ -2790,7 +2790,7 @@ paths:
         ***
 
         ### Additional scope info
-        
+
         * `category.category_read_unpublished` - Only required if the response should contain unpublished categories.
       operationId: GET-category-tree-retrieve-category-parents
       parameters:
@@ -2823,7 +2823,7 @@ paths:
             Possible values:
             * `true`
             * `false`
-            
+
             **Note**: To get unpublished categories you need to have `category.category_read_unpublished` scope.
           schema:
             type: boolean
@@ -2957,7 +2957,7 @@ paths:
         ***
 
         ### Additional scope info
-        
+
         * `category.category_read_unpublished` - Only required if the response should contain unpublished categories.
       operationId: GET-category-tree-list-subcategories
       parameters:
@@ -3003,7 +3003,7 @@ paths:
             Possible values:
             * `true`
             * `false`
-            
+
             **Note**: To get unpublished categories you need to have `category.category_read_unpublished` scope.
           schema:
             type: boolean
@@ -3134,7 +3134,7 @@ paths:
         ***
 
         ### Additional scope info
-        
+
         * `category.category_read_unpublished` - Only required if the response should contain unpublished categories.
       operationId: GET-category-tree-retrieve-category-tree
       parameters:
@@ -3155,7 +3155,7 @@ paths:
             Possible values:
             * `true`
             * `false`
-            
+
             **Note**: To get unpublished categories you need to have `category.category_read_unpublished` scope.
           schema:
             type: boolean
@@ -3235,7 +3235,7 @@ paths:
         Searches for category trees.
         ***
         ### Additional scope info
-        
+
         * `category.category_read_unpublished` - Only required if the response should contain unpublished categories.
       operationId: POST-category-tree-search-category-trees
       parameters:
@@ -3256,7 +3256,7 @@ paths:
             Possible values:
             * `true`
             * `false`
-            
+
             **Note**: To get unpublished categories you need to have `category.category_read_unpublished` scope.
           schema:
             type: boolean
@@ -3268,7 +3268,7 @@ paths:
             The Content-Language request HTTP header defines language(s) that can be used in the payload. Request body may contain only translations that are matching the languages specified in the header. Possible values:
             * `*` - request body may contain translations for all languages specified in tenant configuration. This is also the default behaviour if the header is not set.
             * `en`, `en,de`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - request body may contain only translations for languages specified in the header (if they are available in tenant configuration).
-            
+
             **Note**: For category requests, localized fields (such as `localizedName`, `localizedDescription`, `localizedSlug`) must always be provided as maps of language codes to values, regardless of the Content-Language header value.
           schema:
             type: string
@@ -3319,7 +3319,7 @@ paths:
         ***
 
         ### Additional scope info
-        
+
         * `category.category_read_unpublished` - Only required if the response should contain unpublished categories.
       operationId: GET-category-tree-retrieve-category-tree-by-id
       parameters:
@@ -3352,7 +3352,7 @@ paths:
             Possible values:
             * `true`
             * `false`
-            
+
             **Note**: To get unpublished categories you need to have `category.category_read_unpublished` scope.
           schema:
             type: boolean
@@ -3364,7 +3364,7 @@ paths:
             The Content-Language request HTTP header defines language(s) that can be used in the payload. Request body may contain only translations that are matching the languages specified in the header. Possible values:
             * `*` - request body may contain translations for all languages specified in tenant configuration. This is also the default behaviour if the header is not set.
             * `en`, `en,de`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - request body may contain only translations for languages specified in the header (if they are available in tenant configuration).
-            
+
             **Note**: For category requests, localized fields (such as `localizedName`, `localizedDescription`, `localizedSlug`) must always be provided as maps of language codes to values, regardless of the Content-Language header value.
           schema:
             type: string
@@ -4569,7 +4569,7 @@ components:
           type: string
           description:  |
             A standard query parameter is used to search for specific values. 
-            
+
             See: [Standard Practices - Query parameter](https://developer.emporix.io/api-documentation/standard-practices/q-param)
     CategoryTreeSearchRequest:
       required:
