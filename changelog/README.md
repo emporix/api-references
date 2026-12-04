@@ -25,6 +25,74 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="new-feature" %}
+
+## Import Service - customer and Client Management targets
+
+##### Overview
+
+A stream can now import customers and their addresses, and B2B master data such as legal entities, their locations, and their contacts. The following new `targetWriter` values are available:
+
+* `emporix.customer` – customers
+* `emporix.customerAddress` – addresses in a customer's address book
+* `emporix.legalEntity` – legal entities, that is, companies and their subsidiaries
+* `emporix.location` – locations of legal entities
+* `emporix.contactAssignment` – assignments of customers as contacts of legal entities
+
+A stream that uses one of these writers must be a `STANDALONE` or a `FAN_OUT` stream. For example, two `FAN_OUT` streams of a customer stream can write the addresses and the contact assignments of its customers. The Management Dashboard offers these writers only to tenants for which Emporix has enabled them. To have them enabled, contact Emporix support.
+
+The following new `targetOptions` settings control how the records are written:
+
+* `matchField` – for `emporix.customer`, whether existing customers are found by email (`EMAIL`, the default) or by customer number (`ID`)
+* `sendPasswordReset` – for `emporix.customer`, whether a new customer that is created without a password hash is sent a link to set a password
+* `whenParentMissing` – for `emporix.legalEntity`, whether a subsidiary whose parent does not exist yet waits for its parent (`HOLD`, the default) or is created as a company and linked to its parent later (`CREATE_THEN_LINK`)
+
+Each new writer supports one `writeStrategy`: `PATCH` for customers and addresses, `MERGE_PUT` for legal entities, and `REPLACE_PUT` for locations and contact assignments. With `MERGE_PUT`, a legal entity keeps the data that the stream does not map, such as its customer groups.
+
+To learn how runs report the records that wait for a parent or another referenced record, see [Import Service - records that wait for their references](https://developer.emporix.io/changelog/2026/readme#import-service-records-that-wait-for-their-references).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Retrieving all streams of a configuration](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-configs-configid-streams) | Returns the new `targetWriter` values and the `matchField`, `sendPasswordReset`, and `whenParentMissing` settings in `targetOptions`. |
+| [Retrieving a stream](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-streams-id) | Returns the new `targetWriter` values and the `matchField`, `sendPasswordReset`, and `whenParentMissing` settings in `targetOptions`. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Import Service - records that wait for their references
+
+##### Overview
+
+A category, legal entity, or contact assignment that references a record that does not exist in Emporix yet now waits instead of failing. For example, a subsidiary can come before its parent legal entity in the feed, and a category before its parent category. At the end of the run, the waiting records are written in passes, until a pass writes nothing more. A record that is still waiting after the last pass fails with the new error code `MISSING_REFERENCE`, which names the missing record, and its stream finishes `PARTIAL`. A link between records that cannot be applied, for example a location that cannot be added to its legal entity, fails with the new error code `LINK`. Nothing waits beyond the run.
+
+The new `waiting` counter is part of the run counter reconciliation: `recordsRead` equals `created + updated + skipped + unresolvedParents + deleted + failed + collapsed + embedded + waiting`. `waiting` is `0` on a finished run. Each stream also reports `waitingPasses`, the number of passes the run made over its waiting records. The run diagnostics list a `MISSING_REFERENCE` row for each record that failed this way, with the missing records in `waitingFor`.
+
+To learn how to reconcile the counters and resolve missing references, see the [Import Service Tutorial](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/utilities/import-service/import-service).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Retrieving a run](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#get-importtool-tenant-runs-runid) | Returns `waiting` on the run and on each stream, and `waitingPasses` on each stream. |
+| [Retrieving run history](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#get-importtool-tenant-configs-configid-runs) | Returns `waiting` on each run. |
+| [Streaming run progress](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#get-importtool-tenant-runs-runid-events) | Includes `waiting` in the `stream` and `run` events. |
+| [Retrieving run errors](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#get-importtool-tenant-runs-runid-errors) | Returns the `MISSING_REFERENCE` error code for a record whose referenced record does not exist and was not written by the run, and the `LINK` error code for a link between records that could not be applied. |
+| [Retrieving run diagnostics](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#get-importtool-tenant-runs-runid-diagnostics) | Accepts `MISSING_REFERENCE` as `kind` and returns `MISSING_REFERENCE` rows with the new `waitingFor` field. |
+| [Downloading run diagnostics as CSV](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#get-importtool-tenant-runs-runid-diagnostics-csv) | Accepts `MISSING_REFERENCE` as `kind`. The `waitingFor` column names the missing records of a `MISSING_REFERENCE` row. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-04" tags="improvement" %}
 
 ## Indexing Service - choice of products kept in search indexes
