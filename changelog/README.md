@@ -46,7 +46,7 @@ The import limits now include the monthly import limit and say whether the Impor
 There are no known problems.
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="new-feature" %}
+{% update date="2026-12-04" tags="new-feature" %}
 
 ## Quote Service - quotes without prices and addresses, and negotiation by employees
 
