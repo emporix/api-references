@@ -66,6 +66,66 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-12-03" tags="improvement" %}
+
+## Import Service - chosen records path for HTTP and XML streams
+
+##### Overview
+
+The Import Tool reads records from the path you choose for each stream. An HTTP stream's `sourceDataset` holds either `recordsPath`, the dotted path to the list whose entries are the records, or `recordsAtRoot: true` when the response itself is the list. An XML file stream holds its `recordsPath`. An enabled stream created or edited in the Import Tool always has this choice. An HTTP stream with neither property splits a response that is a list into one record per entry and reads any other response as one record, and an XML stream without a path detects the element from each file.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Retrieving all streams of a configuration](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-configs-configid-streams) | Returns `recordsAtRoot` in the `sourceDataset` of an HTTP stream whose records are the response itself. |
+| [Retrieving a stream](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-streams-id) | Returns `recordsAtRoot` in the `sourceDataset` of an HTTP stream whose records are the response itself. |
+
+##### Known problems
+
+There are no known problems.
+{% endupdate %}
+
+{% update date="2026-12-03" tags="new-feature" %}
+
+## Catalog, Brand, Label, and Schema Services - mixin support for catalogs, brands, and labels
+
+##### Overview
+
+Catalogs, brands, and labels now support mixins, consistent with other Emporix entities. You provide the custom attribute values in `mixins` and the links to their mixin schemas in `metadata.mixins`. The Schema Service supports the new `CATALOG`, `BRAND`, and `LABEL` schema types, and the `catalog.created` and `catalog.updated` webhook events include the catalog mixins.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Creating a catalog](https://developer.emporix.io/api-documentation/api-guides/catalogs-and-categories/catalog/api-reference/catalog-management#post-catalog-tenant-catalogs) | Request accepts `mixins` and `metadata.mixins`. |
+| [Upserting a catalog](https://developer.emporix.io/api-documentation/api-guides/catalogs-and-categories/catalog/api-reference/catalog-management#put-catalog-tenant-catalogs-catalogid) | Request accepts `mixins` and `metadata.mixins`. |
+| [Partially updating a catalog](https://developer.emporix.io/api-documentation/api-guides/catalogs-and-categories/catalog/api-reference/catalog-management#patch-catalog-tenant-catalogs-catalogid) | Request accepts `mixins` and `metadata.mixins`. |
+| [Retrieving the filtered and sorted list of catalogs](https://developer.emporix.io/api-documentation/api-guides/catalogs-and-categories/catalog/api-reference/catalog-management#get-catalog-tenant-catalogs) | Response includes `mixins` and `metadata.mixins`. |
+| [Retrieving all catalogs for category](https://developer.emporix.io/api-documentation/api-guides/catalogs-and-categories/catalog/api-reference/catalog-management#get-catalog-tenant-catalogs-categories-categoryid) | Response includes `mixins` and `metadata.mixins`. |
+| [Retrieving a catalog by id](https://developer.emporix.io/api-documentation/api-guides/catalogs-and-categories/catalog/api-reference/catalog-management#get-catalog-tenant-catalogs-catalogid) | Response includes `mixins` and `metadata.mixins`. |
+| [Adding a new brand](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/brand-service/api-reference/brands#post-brand-brands) | Request accepts `mixins` and `metadata.mixins`. |
+| [Updating a brand](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/brand-service/api-reference/brands#put-brand-brands-brandid) | Request accepts `mixins` and `metadata.mixins`. |
+| [Partially updating a brand](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/brand-service/api-reference/brands#patch-brand-brands-brandid) | Request accepts `mixins` and `metadata.mixins`. |
+| [Retrieving all brands](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/brand-service/api-reference/brands#get-brand-brands) | Response includes `mixins` and `metadata.mixins`. |
+| [Retrieving a brand](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/brand-service/api-reference/brands#get-brand-brands-brandid) | Response includes `mixins` and `metadata.mixins`. |
+| [Creating a label](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/label-service/api-reference/label#post-labels) | Request accepts `mixins` and `metadata.mixins`. |
+| [Updating a label](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/label-service/api-reference/label#put-labels-labelid) | Request accepts `mixins` and `metadata.mixins`. |
+| [Partially updating a label](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/label-service/api-reference/label#patch-labels-labelid) | Request accepts `mixins` and `metadata.mixins`. |
+| [Retrieving labels](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/label-service/api-reference/label#get-labels) | Response includes `mixins` and `metadata.mixins`. |
+| [Retrieving a label](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/label-service/api-reference/label#get-labels-labelid) | Response includes `mixins` and `metadata.mixins`. |
+| [Retrieving all schemas](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#get-schema-tenant-schemas) | `CATALOG`, `BRAND`, and `LABEL` added to schema types. |
+| [Creating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas) | `CATALOG`, `BRAND`, and `LABEL` added to schema types. |
+| [Updating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#put-schema-tenant-schemas-id) | `CATALOG`, `BRAND`, and `LABEL` added to schema types. |
+| [Updating types of a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/type#put-schema-tenant-schemas-id-types) | `CATALOG`, `BRAND`, and `LABEL` added to schema types. |
+| [Creating a custom schema type](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-schema-type#post-schema-tenant-custom-entities) | `CATALOG`, `BRAND`, and `LABEL` reserved as type IDs. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-02" tags="deprecated" %}
 
 ## Approval Service - removal of deprecated fields

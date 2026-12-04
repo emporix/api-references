@@ -18,7 +18,7 @@ The date placeholder `RELEASE_DATE` is transformed into an actual date of releas
   * improvement: improvement
   * major change: major-change
   * minor change: minor-change
-  * deprecated: deprecated
+  * deprecated: deprecated (for announcing a deprecation and for every removal of endpoints or fields)
 
 Examples:
 
@@ -128,7 +128,8 @@ This functionality is now fully operational.
 
 When previously deprecated endpoints or fields are removed, add a changelog entry in `changelog/README.md`. Do not create a separate changelog file.
 
-* Use the `major-change` tag. Do not use `deprecated` - that tag is for announcing deprecation, not completing it.
+* Use the `deprecated` tag, the same tag as for announcing the deprecation. Do not use `major-change`.
+* The same applies to every removal of endpoints or fields, also when they were not deprecated first: use the `deprecated` tag.
 * Title convention: `## {Service Name} - removal of deprecated {endpoints|fields|endpoints and fields}`
 * Overview: state that previously deprecated items are now removed, and link to the original deprecation changelog entry.
 * Table heading: `##### Removed endpoints & fields` when both apply. Use `##### Removed endpoints` or `##### Removed fields` if only one type is removed.
@@ -145,7 +146,7 @@ When previously deprecated endpoints or fields are removed, add a changelog entr
 Example:
 
 ```
-{% update date="RELEASE_DATE" tags="major-change" %}
+{% update date="RELEASE_DATE" tags="deprecated" %}
 ## Brand Service - removal of deprecated endpoints and fields
 
 ##### Overview
