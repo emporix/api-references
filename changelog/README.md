@@ -25,6 +25,26 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="minor-change" %}
+
+## Payment Gateway Service - single payment mode response
+
+##### Overview
+
+The Payment Gateway Service endpoint that retrieves a single payment mode for a storefront returns one payment mode object with its publicly available properties, such as `id`, `code`, `integrationType`, and the provider-specific keys. It doesn't return an array. Use the endpoint that retrieves all payment modes when you need the full list.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Retrieving a single payment mode](https://developer.emporix.io/api-references/api-guides/checkout/payment-gateway/api-reference/payment-mode-frontend#get-payment-gateway-tenant-paymentmodes-frontend-id) | `GET /payment-gateway/{tenant}/paymentmodes/frontend/{id}`. Returns a single active payment mode object. Returns `404` when the payment mode doesn't exist or isn't active. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-04" tags="improvement" %}
 
 ## Indexing Service - choice of products kept in search indexes
