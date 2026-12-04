@@ -2406,7 +2406,7 @@ components:
           format: date-time
           description: 'The date until which the quote is valid for the customer. After this date, the quote cannot be approved and transformed into order by the customer.'
         shipping:
-          $ref: '#/components/schemas/QuoteShipping'
+          $ref: '#/components/schemas/QuoteShippingRequest'
         items:
           type: array
           description: Quote items.
@@ -2545,6 +2545,24 @@ components:
     QuoteShipping:
       type: object
       description: The shipping cost of the quote.
+      properties:
+        value:
+          type: number
+          description: Net value of the shipping cost.
+        methodId:
+          type: string
+          description: Shipping method's unique identifier.
+        zoneId:
+          type: string
+          description: Shipping zone identifier.
+        shippingTaxCode:
+          type: string
+          description: Tax code of the shipping method.
+      required:
+        - value
+    QuoteShippingRequest:
+      type: object
+      description: The shipping cost of the quote, sent when the quote is created.
       properties:
         value:
           type: number
@@ -2721,7 +2739,7 @@ components:
           type: string
           description: For B2B customers, it represents the location which should specify the shipping address. For B2C customers, it represents identifier of customer's shipping address.
         shipping:
-          $ref: '#/components/schemas/QuoteShipping'
+          $ref: '#/components/schemas/QuoteShippingRequest'
         customerReference:
           type: string
           description: Customer-provided reference stored on the quote.
