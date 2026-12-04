@@ -1515,6 +1515,8 @@ components:
         3. The quote's `siteCode`, if `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`
         4. No restriction
 
+        The service does not use a restriction sent in the request for a quote created from a cart.
+
         A quote created by an employee without a cart gets its restriction in the following order:
         1. The value sent in the request
         2. The quote's `siteCode`, if `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`

@@ -4121,9 +4121,9 @@ components:
         3. The cart's `siteCode`, if `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`
         4. No restriction
 
-        At creation, a cart of a customer whose restriction differs from the cart's site gets the customer's restriction.
+        A cart of a customer gets the customer's restriction even if the cart is on another site, unless the request sends another value.
 
-        **Changing the value**: A caller with the `cart.cart_manage` scope can set or change the restriction. A customer can send a restriction only when `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true` and the value equals the cart's `siteCode`. If `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`, changing the cart's site also changes the restriction to the new site.
+        **Changing the value**: A caller with the `cart.cart_manage` scope can set or change the restriction. A customer can send a restriction only when `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true` and the value equals the cart's `siteCode`. If `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`, changing the cart's site also changes the restriction to the new site, even if the restriction came from the customer.
 
         **Restriction-limited access**: A restriction-limited scope, such as `cart.cart_manage--DE#AT`, gives access only to carts whose restriction is one of the values in the scope suffix. The service does not return other carts, including carts without a restriction, and responds with `404` when you retrieve or update one of them. A caller with such a scope must set the restriction to one of these values.
 

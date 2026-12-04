@@ -1085,7 +1085,7 @@ components:
 
         Customer sign-up ignores a restriction sent in the request. Customers created through social login or token exchange get no restriction. The restriction does not change when the `preferredSite` changes later.
 
-        **Changing the value**: Only a caller with the `customer.customer_manage` scope can set or change the restriction. A customer cannot change it through their own account.
+        **Changing the value**: Only a caller with the `customer.customer_manage` scope can set or change the restriction. A customer cannot set or change it.
 
         **Restriction-limited access**: A restriction-limited scope, such as `customer.customer_manage--DE#AT`, gives access only to customers whose restriction is one of the values in the scope suffix. The service does not return other customers, including customers without a restriction, and responds with `404` when you retrieve or update one of them. A caller with such a scope must set the restriction to one of these values.
 

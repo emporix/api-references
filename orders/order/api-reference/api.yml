@@ -803,14 +803,14 @@ components:
       description: |
         Access control identifier that determines which employees can view or manage the order.
 
-        **Value at creation**: An order placed through the Checkout Service gets the restriction of its cart. For an order created directly through the Order Service, the service sets the restriction in the following order:
+        **Value at creation**: An order placed through the Checkout Service gets the restriction of its cart. If the cart has no restriction, the order gets its `siteCode` when `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`. The service does not use a restriction sent in the checkout request. For an order created directly through the Order Service, the service sets the restriction in the following order:
         1. The value sent in the request
         2. The order's `siteCode`, if `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`
         3. No restriction
 
-        **Changing the value**: A caller with the `order.order_update` scope can change the restriction. Changing the order's `siteCode` does not change the restriction.
+        **Changing the value**: Only a caller with the `order.order_update` scope can change the restriction. A customer cannot change it. Changing the order's `siteCode` does not change the restriction.
 
-        **Restriction-limited access**: A restriction-limited scope, such as `order.order_read--DE#AT`, gives access only to orders whose restriction is one of the values in the scope suffix. The service does not return other orders, including orders without a restriction, and responds with `404` when you retrieve or update one of them. A caller with such a scope that creates or updates an order must set the restriction to one of these values.
+        **Restriction-limited access**: A restriction-limited scope, such as `order.order_read--DE#AT`, gives access only to orders whose restriction is one of the values in the scope suffix. The service does not return other orders, including orders without a restriction, and responds with `404` when you retrieve or update one of them. A caller with a restriction-limited `order.order_create` or `order.order_update` scope must set the restriction to one of these values.
 
         **Validation**: The value must be one of the restrictions configured for the tenant.
 

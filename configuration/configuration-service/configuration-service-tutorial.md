@@ -88,7 +88,7 @@ The Configuration Service supports various configuration keys for different purp
 | `enableOrderAddressPropagation` | Whether the address from an order is automatically saved to the customer profile | yes |
 | `enableProductCategoryAssignmentValidation` | Whether to validate that a product exists before assigning it to a category | yes |
 | `enableRecreationOfDeletedCustomer` | Whether a customer with the same customer number can be created after deletion | no |
-| `enableSyncBetweenRestrictionsAndSiteCodes` | Whether the tenant's site codes are used as restrictions and new entities get their site code as their restriction | yes |
+| `enableSyncBetweenRestrictionsAndSiteCodes` | Whether the codes of the active sites are used as restrictions, and new restriction-aware entities that have a site get their site code as their restriction when no other source gives one | yes |
 | `invoiceSettings` | Invoice generation thresholds and statuses | no |
 | `languageSchemaVersion` | Language schema version for mixin localization (`v1` or `v2`). `v2` enables localized `OBJECT` mixin attributes and v2 language maps for array-of-localized fields. Missing values behave as `v1`. | no |
 | `maxNumberOfCouponsPerCart` | Maximum number of coupons that can be applied per cart | yes |
