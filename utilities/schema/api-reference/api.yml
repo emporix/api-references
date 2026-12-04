@@ -2362,6 +2362,53 @@ components:
           type: string
       required:
         - value
+    SchemaAttributeArrayType:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/SchemaAttributeType'
+        values:
+          type: array
+          description: List of available values for the attribute. Only valid for `ENUM` and `REFERENCE` type.
+          items:
+            $ref: '#/components/schemas/SchemaAttributeValue'
+        localized:
+          $ref: '#/components/schemas/Localized'
+        nullable:
+          type: boolean
+          description: Whether each array item accepts `null`.
+        attributes:
+          type: array
+          description: |
+            Object properties for an array whose `arrayType.type` is `OBJECT`.
+
+            For localized `OBJECT` items, these properties define each language value. None of the nested properties can be localized.
+          items:
+            $ref: '#/components/schemas/SchemaAttribute'
+      required:
+        - type
+    SchemaFileAttributeArrayType:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/SchemaAttributeType'
+        values:
+          type: array
+          description: List of available values for `ENUM` or `REFERENCE` array items.
+          items:
+            $ref: '#/components/schemas/SchemaAttributeValue'
+        localized:
+          $ref: '#/components/schemas/Localized'
+        nullable:
+          type: boolean
+          description: Whether each array item accepts `null`.
+        attributes:
+          type: array
+          description: Nested properties of an `OBJECT` array item.
+          items:
+            $ref: '#/components/schemas/SchemaFileAttributeResponse'
+      required:
+        - type
     SchemaFileAttributeResponse:
       type: object
       description: Schema attribute.
@@ -2384,28 +2431,9 @@ components:
           items:
             $ref: '#/components/schemas/SchemaFileAttributeResponse'
         arrayType:
-          type: object
           description: Parsed type information for items of an `ARRAY` attribute.
-          properties:
-            type:
-              $ref: '#/components/schemas/SchemaAttributeType'
-            values:
-              type: array
-              description: List of available values for `ENUM` or `REFERENCE` array items.
-              items:
-                $ref: '#/components/schemas/SchemaAttributeValue'
-            localized:
-              $ref: '#/components/schemas/Localized'
-            nullable:
-              type: boolean
-              description: Whether each array item accepts `null`.
-            attributes:
-              type: array
-              description: Nested properties of an `OBJECT` array item.
-              items:
-                $ref: '#/components/schemas/SchemaFileAttributeResponse'
-          required:
-            - type
+          allOf:
+            - $ref: '#/components/schemas/SchemaFileAttributeArrayType'
       required:
         - key
         - type
@@ -2453,31 +2481,9 @@ components:
           items:
             $ref: '#/components/schemas/SchemaAttribute'
         arrayType:
-          type: object
           description: Contains information about the type used inside an array. It can only be provided for attribute of `ARRAY` type.
-          properties:
-            type:
-              $ref: '#/components/schemas/SchemaAttributeType'
-            values:
-              type: array
-              description: List of available values for the attribute. Only valid for `ENUM` and `REFERENCE` type.
-              items:
-                $ref: '#/components/schemas/SchemaAttributeValue'
-            localized:
-              $ref: '#/components/schemas/Localized'
-            nullable:
-              type: boolean
-              description: Whether each array item accepts `null`.
-            attributes:
-              type: array
-              description: |
-                Object properties for an array whose `arrayType.type` is `OBJECT`.
-
-                For localized `OBJECT` items, these properties define each language value. None of the nested properties can be localized.
-              items:
-                $ref: '#/components/schemas/SchemaAttribute'
-          required:
-            - type
+          allOf:
+            - $ref: '#/components/schemas/SchemaAttributeArrayType'
       required:
         - key
         - name
