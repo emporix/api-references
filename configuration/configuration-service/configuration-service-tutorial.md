@@ -88,7 +88,7 @@ The Configuration Service supports various configuration keys for different purp
 | `enableOrderAddressPropagation` | Whether the address from an order is automatically saved to the customer profile | yes |
 | `enableProductCategoryAssignmentValidation` | Whether to validate that a product exists before assigning it to a category | yes |
 | `enableRecreationOfDeletedCustomer` | Whether a customer with the same customer number can be created after deletion | no |
-| `enableSyncBetweenRestrictionsAndSiteCodes` | Whether entity restrictions are synchronized with defined site codes | yes |
+| `enableSyncBetweenRestrictionsAndSiteCodes` | Whether the tenant's site codes are used as restrictions and new entities get their site code as their restriction | yes |
 | `invoiceSettings` | Invoice generation thresholds and statuses | no |
 | `languageSchemaVersion` | Language schema version for mixin localization (`v1` or `v2`). `v2` enables localized `OBJECT` mixin attributes and v2 language maps for array-of-localized fields. Missing values behave as `v1`. | no |
 | `maxNumberOfCouponsPerCart` | Maximum number of coupons that can be applied per cart | yes |
@@ -98,7 +98,7 @@ The Configuration Service supports various configuration keys for different purp
 | `project_country` | Default country for your tenant | no |
 | `project_curr` | Default currencies for your tenant | no |
 | `project_lang` | Default languages for your tenant | no |
-| `restrictions` | List of restrictions applied to site-aware entities | yes |
+| `restrictions` | List of restrictions available for restriction-aware entities. If `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`, the list contains the active site codes and cannot be edited. | yes |
 | `signUp.enableAccountCreationEmailConfirmation` | Whether welcome emails are sent when new customer accounts are created | yes |
 | `ssoCustomerAutoprovisioningDisabled` | Whether automatic customer creation during SSO token exchange is disabled | yes |
 | `ssoCustomerIdentifierField` | Field used to identify customers during token exchange (`EMAIL` or `SUBJECT`) | yes |
