@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-04" tags="improvement" %}
 
 ## Indexing Service - choice of products kept in search indexes
 
