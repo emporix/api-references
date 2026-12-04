@@ -216,6 +216,79 @@ curl -i -X PUT \
 
 To apply your configuration changes to existing data, run the reindexing process. See the [How to reindex existing products](indexing.md#how_to_reindex_existing_products) section.
 
+## How to choose which products are indexed on each site
+
+Before the Indexing Service indexes a product for a site, it can check whether the product is published, has a price on that site, and is available on that site. The `indexing_indexedProducts` tenant configuration decides which sites are checked. It applies to every index provider, to webhooks, and to RAG indexing for AI agents.
+
+When a product fails the check on a site, that site is left out:
+
+* With the `SPLIT` strategy, the product is deleted from that site's index.
+* With the `MERGE` strategy, the product keeps one document, but that site is left out of it. If the site that the document is based on is left out, the whole document is deleted.
+
+The availability check runs only when availability restriction is turned on for your tenant. For BatteryIncluded, the price and availability checks run only when `PRICE` and `AVAILABILITY` are in the `enrichments` list.
+
+The following values are available for `indexing_indexedProducts`:
+
+* `ALL` – no site is checked. Unpublished, unpriced, and unavailable products stay in the index, and your storefront must filter them, for example by the `published` value.
+* `DEFAULT_SITE` – every site except the default site is checked. The default site keeps every product.
+* `VISIBLE` – every site is checked, including the default site.
+
+The default site is the site marked as default in your site settings. If no site is marked as default, the `main` site is used. If your tenant has neither, `DEFAULT_SITE` works like `VISIBLE`.
+
+A product that stays on a site that isn't checked keeps its `published` value. With webhooks, an unpublished product that stays on a site is sent as `index-item.updated` with `published` set to `false`, instead of `index-item.deleted`.
+
+When `indexing_indexedProducts` is not set, BatteryIncluded uses `ALL`, and Algolia and RAG indexing use `DEFAULT_SITE`. Webhooks follow the default of your index provider, or use `DEFAULT_SITE` when your tenant has no index provider.
+
+The value is a case-sensitive plain string and must be exactly one of the values above. The Configuration Service doesn't validate it, and the Indexing Service applies the default for any other value. After you set the value, retrieve it to check the spelling.
+
+To check the current value, send a request to the [Retrieving a configuration](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#get-configuration-tenant-configurations-propertykey) endpoint with `indexing_indexedProducts` as the `propertyKey`. The request requires an OAuth2 service token with the `configuration.configuration_view` scope. A `404` response means that the setting is not set and the default applies.
+
+To set the value for the first time, send a request to the [Creating configurations](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#post-configuration-tenant-configurations) endpoint. To change an existing value, send a request to the [Updating a configuration](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#put-configuration-tenant-configurations-propertykey) endpoint. Both requests require an OAuth2 service token with the `configuration.configuration_manage` scope.
+
+{% include "../../.gitbook/includes/example-hint-text.md" %}
+
+{% tabs %}
+{% tab title="Retrieve the setting" %}
+```bash
+curl -i -X GET \
+  'https://api.emporix.io/configuration/{tenant}/configurations/indexing_indexedProducts' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
+```
+{% endtab %}
+
+{% tab title="Create the setting" %}
+```bash
+curl -i -X POST \
+  'https://api.emporix.io/configuration/{tenant}/configurations' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '[
+    {
+      "key": "indexing_indexedProducts",
+      "secured": false,
+      "value": "DEFAULT_SITE"
+    }
+  ]'
+```
+{% endtab %}
+
+{% tab title="Update the setting" %}
+```bash
+curl -i -X PUT \
+  'https://api.emporix.io/configuration/{tenant}/configurations/indexing_indexedProducts' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "key": "indexing_indexedProducts",
+    "secured": false,
+    "value": "VISIBLE"
+  }'
+```
+{% endtab %}
+{% endtabs %}
+
+The Indexing Service reads the new value within about 10 minutes. A product follows the new value the next time it is updated. To apply the value to all products at once, reindex them. See [How to reindex existing products](#how_to_reindex_existing_products).
+
 ## How to reindex existing products <a href="#how_to_reindex_existing_products" id="how_to_reindex_existing_products"></a>
 
 Usually, reindexing runs upon the update of a product or its dependant entity, such as category, price, or media. The scheduler job discovers what has been changed and pushes the changes to index frequently.
