@@ -54,6 +54,47 @@ A new value takes effect within about 10 minutes and applies to each product on 
 There are no known problems.
 {% endupdate %}
 
+{% update date="2026-12-04" tags="new-feature" %}
+
+## Quote Service - quotes without prices and addresses, and negotiation by employees
+
+##### Overview
+
+An employee can now start a quote before all of its prices and addresses are known, and complete the quote step by step.
+
+A quote item can be created without a price. It has the `MISSING` price status in the response, and the quote has `incompletePricing` set to `true`. The totals of the quote then include only the items with a price. When `legalEntityId` is set, a quote can also be created without `billingAddressId` and `shippingAddressId`. Send both or neither. A quote without addresses is calculated as net only, without tax and gross values.
+
+A quote cannot be set to `OPEN` or `ACCEPTED` while it is incomplete. The request fails with the `400` status code and a new `errorCode` field in the response body: `QUOTE_ITEMS_WITHOUT_PRICE`, `QUOTE_ADDRESS_MISSING`, or `QUOTE_ITEMS_WITHOUT_TAX_CLASS`. To share an incomplete quote with the customer, an employee can move it to `IN_PROGRESS` and send it with the new [Sending a quote to the customer](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#post-quote-tenant-quotes-quoteid-send) endpoint.
+
+An employee can now change the status from `CREATING` or `OPEN` to `IN_PROGRESS` to start a negotiation round. The quote reason is optional for this change.
+
+The new `quote.quote_manage_external_prices` scope allows managing prices of the `EXTERNAL` type on quotes. The existing `cart.cart_manage_external_prices` scope still works.
+
+The changes are backward compatible. Quotes and API clients that always send prices and addresses are not affected.
+
+For details, see [Items without a price](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#items-without-a-price).
+
+##### New endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Sending a quote to the customer](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#post-quote-tenant-quotes-quoteid-send) | Sends a quote in the `IN_PROGRESS` status to the customer in the notification email, with the quote PDF attached. The quote does not change and can be incomplete. |
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Creating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#post-quote-tenant-quotes) | Accepts items without a price, and accepts a quote with `legalEntityId` but without `billingAddressId` and `shippingAddressId`. A price without `priceId` must have the `EXTERNAL` type and `totalNetValue`. Its `tax` object is optional. Prices of the `EXTERNAL` type require the `quote.quote_manage_external_prices` or the `cart.cart_manage_external_prices` scope. |
+| [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) | Lets an employee change the status from `CREATING` or `OPEN` to `IN_PROGRESS` with an optional reason. Rejects changing an incomplete quote to `OPEN` or `ACCEPTED` and returns an `errorCode`. Use the `replace` operation on `/items/{itemId}` to add the first price to an item. The `/items/{itemId}/price` path changes only `totalNetValue` of an existing price. Linking a legal entity without locations clears the addresses of the quote. |
+| [Retrieving quotes](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#get-quote-tenant-quotes) | Returns `incompletePricing` for the quote and `priceStatus` for each item. The `price` of an item and the `billingAddress` and `shippingAddress` of the quote are absent when they are not set. |
+| [Retrieving a single quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#get-quote-tenant-quotes-quoteid) | Returns `incompletePricing` for the quote and `priceStatus` for each item. The `price` of an item and the `billingAddress` and `shippingAddress` of the quote are absent when they are not set. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-03" tags="improvement" %}
 
 ## Import Service - chosen records path for HTTP and XML streams
@@ -114,7 +155,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="2026-12-02" tags="major-change" %}
+{% update date="2026-12-02" tags="deprecated" %}
 
 ## Approval Service - removal of deprecated fields
 
@@ -135,7 +176,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="2026-12-02" tags="major-change" %}
+{% update date="2026-12-02" tags="deprecated" %}
 
 ## Indexing Service and AI RAG Indexer Service - removal of deprecated endpoints and fields
 
