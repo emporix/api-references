@@ -68,6 +68,26 @@ There are no known problems.
 
 {% update date="2026-12-03" tags="improvement" %}
 
+## Order Service - status transitions of confirmed orders
+
+##### Overview
+
+A `CONFIRMED` order now offers the `SHIPPED`, `COMPLETED`, and `DECLINED` transitions whether or not it has shipment data. Previously, `SHIPPED` was available only for orders with shipments, and `COMPLETED` only for orders without them. Shipment details stay optional, and you can add them before or after you change the status. Transitions available to customers are unchanged. For details, see [Add shipment data to an order](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/orders/order/order#add-shipment-data-to-an-order).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Retrieving status transitions for an order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#get-order-v2-tenant-salesorders-orderid-transitions) | Returns `SHIPPED`, `COMPLETED`, and `DECLINED` for every `CONFIRMED` order. |
+| [Updating order status](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#post-order-v2-tenant-salesorders-orderid-transitions) | Accepts `SHIPPED` and `COMPLETED` for a `CONFIRMED` order regardless of its shipments. |
+
+##### Known problems
+
+There are no known problems.
+{% endupdate %}
+
+{% update date="RELEASE_DATE" tags="improvement" %}
+
 ## Import Service - chosen records path for HTTP and XML streams
 
 ##### Overview
