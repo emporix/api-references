@@ -241,10 +241,6 @@ When `indexing_indexedProducts` is not set, BatteryIncluded uses `ALL`, and Algo
 
 The value is a case-sensitive plain string and must be exactly one of the values above. The Configuration Service doesn't validate it, and the Indexing Service applies the default for any other value. After you set the value, retrieve it to check the spelling.
 
-{% hint style="info" %}
-You can also change this setting in Management Dashboard. Go to **Settings** -> **System Preferences** and edit **Products kept in search indexes**. To decide which value fits your storefront, see [Products kept in search indexes](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/indexing#products-kept-in-search-indexes).
-{% endhint %}
-
 To check the current value, send a request to the [Retrieving a configuration](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#get-configuration-tenant-configurations-propertykey) endpoint with `indexing_indexedProducts` as the `propertyKey`. The request requires an OAuth2 service token with the `configuration.configuration_view` scope. A `404` response means that the setting is not set and the default applies.
 
 To set the value for the first time, send a request to the [Creating configurations](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#post-configuration-tenant-configurations) endpoint. To change an existing value, send a request to the [Updating a configuration](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#put-configuration-tenant-configurations-propertykey) endpoint. Both requests require an OAuth2 service token with the `configuration.configuration_manage` scope.
