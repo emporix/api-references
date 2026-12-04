@@ -53,6 +53,35 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-12-04" tags="improvement" %}
+
+## Indexing Service - choice of products kept in search indexes
+
+##### Overview
+
+The new `indexing_indexedProducts` tenant configuration decides on which sites the Indexing Service checks a product before indexing it. On a checked site, a product that is unpublished, has no price, or is unavailable is left out. The configuration applies to every index provider, to webhooks, and to RAG indexing for AI agents. The value is a plain string:
+
+* `ALL` – no site is checked.
+* `DEFAULT_SITE` – every site except the tenant's default site is checked. The default site is the site marked as default in the site settings, or `main` when no site is marked.
+* `VISIBLE` – every site is checked.
+
+When the configuration is not set, BatteryIncluded uses `ALL`, and Algolia and RAG indexing use `DEFAULT_SITE`. Webhooks follow the default of your index provider, or use `DEFAULT_SITE` when your tenant has no index provider.
+
+This changes indexing for existing tenants in the following ways:
+
+* BatteryIncluded no longer leaves out any site for an unpublished, unpriced, or unavailable product. To leave such sites out, set `DEFAULT_SITE` or `VISIBLE`.
+* For Algolia, RAG indexing, and webhooks without BatteryIncluded, the default site is now the site that isn't checked. Before this change, it was the site with the `main` code. If your default site is `main`, nothing changes. Otherwise:
+  * The default site now keeps unpublished, unpriced, and unavailable products. For an unpublished product, webhooks send `index-item.updated` with `published` set to `false` for that site, instead of `index-item.deleted`.
+  * The `main` site is now checked and keeps only the products that pass. Webhooks send `index-item.deleted` for it.
+  * To check the default site again, set `VISIBLE`. No value restores the previous behavior.
+
+A new value takes effect within about 10 minutes and applies to each product on its next update or reindex. You can also change it in Management Dashboard, in **Settings** -> **System Preferences** -> **Products kept in search indexes**. For how to set it with the API, see [How to choose which products are indexed on each site](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/configuration/indexing-service/indexing#how-to-choose-which-products-are-indexed-on-each-site).
+
+##### Known problems
+
+There are no known problems.
+{% endupdate %}
+
 {% update date="2026-12-04" tags="new-feature" %}
 
 ## Quote Service - quotes without prices and addresses, and negotiation by employees
