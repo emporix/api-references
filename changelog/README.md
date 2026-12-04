@@ -25,6 +25,27 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="minor-change" %}
+
+## Shopping List Service - timestamp format in metadata
+
+##### Overview
+
+The Shopping List Service returns `metadata.createdAt` and `metadata.modifiedAt` as ISO 8601 date-time strings in UTC, for example `2026-06-13T17:36:55.366Z`. They are not objects with `epochSecond` and `nano` properties.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Retrieving a shopping list](https://developer.emporix.io/api-documentation/api-guides/checkout/shopping-list/api-reference/shopping-lists#get-shoppinglist-tenant-shopping-lists) | `metadata.createdAt` and `metadata.modifiedAt` are ISO 8601 date-time strings. |
+| [Retrieving a customer shopping list](https://developer.emporix.io/api-documentation/api-guides/checkout/shopping-list/api-reference/shopping-lists#get-shoppinglist-tenant-shopping-lists-customerid) | `metadata.createdAt` and `metadata.modifiedAt` are ISO 8601 date-time strings. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-04" tags="improvement" %}
 
 ## Indexing Service - choice of products kept in search indexes
