@@ -1067,36 +1067,46 @@ components:
       type: array
       description: Approval partial update operation list.
       items:
-        type: object
-        properties:
-          op:
-            anyOf:
-              - enum:
-                  - ADD
-                  - REMOVE
-                  - REPLACE
-            type: string
-          path:
-            anyOf:
-              - enum:
-                  - /status
-                  - /details*
-                  - /comment
-                  - /approverComment
-                  - /resource/deliveryWindow*
-            type: string
-          value:
-            anyOf:
-              - $ref: '#/components/schemas/approvalStatus'
-              - type: string
-                description: Value of the string type.
-              - type: object
-                description: Any part of the details object.
-              - type: object
-                description: Any part of the delivery window object.
-        required:
-          - op
-          - path
+        $ref: '#/components/schemas/approvalPatchOperation'
+    approvalPatchOperation:
+      type: object
+      title: Approval patch operation
+      description: A single partial update operation applied to the approval.
+      properties:
+        op:
+          type: string
+          enum:
+            - add
+            - remove
+            - replace
+            - ADD
+            - REMOVE
+            - REPLACE
+          description: |
+            Operation to perform. Use the lower-case values `add`, `remove` and `replace`.
+
+            The upper-case values `ADD`, `REMOVE` and `REPLACE` are also accepted for backward compatibility.
+        path:
+          anyOf:
+            - enum:
+                - /status
+                - /details*
+                - /comment
+                - /approverComment
+                - /resource/deliveryWindow*
+          type: string
+        value:
+          anyOf:
+            - $ref: '#/components/schemas/approvalStatus'
+            - type: string
+              description: Value of the string type.
+            - type: object
+              description: Any part of the details object.
+            - type: object
+              description: Any part of the delivery window object.
+      required:
+        - op
+        - path
     basicMetadata:
       type: object
       properties:
@@ -1231,35 +1241,35 @@ components:
           examples:
             Multiple update list:
               value:
-                - op: REPLACE
+                - op: replace
                   path: /comment
                   value: new comment
-                - op: REPLACE
+                - op: replace
                   path: /status
                   value: APPROVED
             Change status of the approval:
               value:
-                - op: REPLACE
+                - op: replace
                   path: /status
                   value: APPROVED
             Change comment of the approval:
               value:
-                - op: REPLACE
+                - op: replace
                   path: /comment
                   value: new comment
             Add comment by the approver:
               value:
-                - op: ADD
+                - op: add
                   path: /approverComment
                   value: new comment
             Change currency of the details:
               value:
-                - op: REPLACE
+                - op: replace
                   path: /details/currency
                   value: EUR
             Change delivery window:
               value:
-                - op: REPLACE
+                - op: replace
                   path: /resource/deliveryWindow
                   value:
                     id: deliveryWindowId
@@ -1267,7 +1277,7 @@ components:
                     deliveryDate: "2010-05-02T13:06:15.280Z"
             Change details of the approval:
               value:
-                - op: REPLACE
+                - op: replace
                   path: /details
                   value:
                     currency: EUR
