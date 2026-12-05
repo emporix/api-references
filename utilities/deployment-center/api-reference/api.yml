@@ -4244,7 +4244,7 @@ paths:
         This functionality is in preview mode - some of the features may not be fully operational yet.
         {% endhint %}
 
-        Tests whether a GitHub token can read and write a repository and whether the branch exists, either with the stored connection of the storage settings or with a repository, branch and token that are not saved yet. Nothing is saved, so the check can be repeated safely. The check is synchronous and takes at most 8 seconds.
+        Tests whether a GitHub token can read and write a repository and whether the branch exists, either with the stored connection of the storage settings or with a repository, branch and token that are not saved yet. Nothing is saved and no ref changes: to test write access, the check writes one unreferenced probe blob, because GitHub's `permissions.push` alone is not trusted for fine-grained tokens. A token that cannot write fails with `no-write-access`. The check can be repeated safely. The check is synchronous and takes at most 8 seconds.
 
         A candidate without `token` uses the stored token only when `repository` is the stored repository. A well-formed request always answers `200`; a failed check is `ok: false` with a `reason`. A candidate with a missing or invalid `repository` or `branch` is rejected with `400`.
       tags:
