@@ -28,6 +28,8 @@ tags:
     description: Follow and cancel long-running jobs.
   - name: Available Package
     description: 'Receiving side of a release: available packages, version upload and local install.'
+  - name: Storage Settings
+    description: 'Choose where package versions are stored, in Media (the default) or in a GitHub repository, and test the connection to that repository.'
 paths:
   '/deployment-center/{tenant}/tenants':
     parameters:
@@ -901,6 +903,7 @@ paths:
                       sourceTenant: acmedev
                       latestVersion: 2
                       latestVersionId: '6563d4c3c3d4e5f607182933'
+                      storage: media
                       createdAt: '2026-11-02T08:00:00Z'
                       modifiedAt: '2026-11-12T14:30:00Z'
         '400':
@@ -922,6 +925,8 @@ paths:
         {% endhint %}
 
         Creates a package that describes which areas and items are shipped and where they are read from. Versions are built separately.
+
+        `storage` sets where the versions of the package are stored. Without it, the package gets the tenant's current strategy from the storage settings (`media` when they were never saved). `github` while the storage settings hold no GitHub repository and token is rejected with `400`, with a detail of field `storage` and type `not_configured`.
       tags:
         - Package
       security:
@@ -1012,6 +1017,7 @@ paths:
                     sourceTenant: acmedev
                     latestVersion: 2
                     latestVersionId: '6563d4c3c3d4e5f607182933'
+                    storage: media
                     createdAt: '2026-11-02T08:00:00Z'
                     modifiedAt: '2026-11-12T14:30:00Z'
         '400':
@@ -1035,6 +1041,8 @@ paths:
         {% endhint %}
 
         Replaces the definition of a package. `latestVersion` and the version records are owned by the service and cannot be changed here.
+
+        Without `storage` the package keeps its storage strategy, and the same value as today changes nothing. A different value is accepted only while the package has no version, neither a draft nor a packaged one; otherwise the request is rejected with `409 STORAGE_STRATEGY_LOCKED` and nothing is changed. A version delete that failed with `502` leaves the version's record until its cleanup finishes, and that record keeps the lock. Changing to `github` while the storage settings hold no GitHub repository and token is rejected with `400`, with a detail of field `storage` and type `not_configured`.
       tags:
         - Package
       security:
@@ -1069,6 +1077,19 @@ paths:
           $ref: '#/components/responses/403_resp_common'
         '404':
           $ref: '#/components/responses/404_resp_common'
+        '409':
+          description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+              examples:
+                STORAGE_STRATEGY_LOCKED:
+                  value:
+                    code: 409
+                    status: Conflict
+                    message: The storage of a package cannot change once it has a version.
+                    errorCode: STORAGE_STRATEGY_LOCKED
         '500':
           $ref: '#/components/responses/500_resp_common'
     delete:
@@ -1081,7 +1102,7 @@ paths:
         This functionality is in preview mode - some of the features may not be fully operational yet.
         {% endhint %}
 
-        Deletes a package together with its versions and their archives. The install logs are kept and keep the package name. A package with a queued or running build, push, release or rollback job is rejected with `409 ACTIVE_JOB_EXISTS`. Previews do not block the delete and are cancelled with it.
+        Deletes a package together with its versions and their stored content: the archives in Media, or, for a package stored in GitHub, its version tags and its folder, which is removed by new commits on the branch. The install logs are kept and keep the package name. A package with a queued or running build, push, release or rollback job is rejected with `409 ACTIVE_JOB_EXISTS`. Previews do not block the delete and are cancelled with it. The GitHub versions are removed during the request, so a GitHub repository that refuses the call or does not answer, or missing usable GitHub storage settings, fails the request with `502` and type `storage_unavailable`. After a `502` the package is already hidden and some of its versions may already be removed; repeating the delete finishes it.
       tags:
         - Package
       security:
@@ -1114,6 +1135,8 @@ paths:
                     activeJobId: '6563e5d0c3d4e5f607182936'
         '500':
           $ref: '#/components/responses/500_resp_common'
+        '502':
+          $ref: '#/components/responses/502_resp_version_storage'
   '/deployment-center/{tenant}/packages/{packageId}/source-items':
     parameters:
       - $ref: '#/components/parameters/path_tenant'
@@ -1220,7 +1243,7 @@ paths:
         This functionality is in preview mode - some of the features may not be fully operational yet.
         {% endhint %}
 
-        Retrieves the content of an item in the latest packaged version and on the source tenant as JSON, so that a client can show the difference without unzipping an archive. The server masks known secret fields in the returned content. Instance and index items have ids of the form `{typeId}/{id}`; read them with the nested path that has the type as its own segment.
+        Retrieves the content of an item in the latest packaged version and on the source tenant as JSON, so that a client can show the difference without unzipping an archive or reading the GitHub repository. The server masks known secret fields in the returned content. Instance and index items have ids of the form `{typeId}/{id}`; read them with the nested path that has the type as its own segment.
 
         The first call on an operator tenant may register the tenant's own catalog entry from the developer portal. If that is not possible, the request fails with `409 SELF_TENANT_UNAVAILABLE`.
       tags:
@@ -1263,7 +1286,7 @@ paths:
         '500':
           $ref: '#/components/responses/500_resp_common'
         '502':
-          $ref: '#/components/responses/502_resp_common'
+          $ref: '#/components/responses/502_resp_version_storage'
   '/deployment-center/{tenant}/packages/{packageId}/source-items/{area}/{typeId}/{itemId}/diff':
     parameters:
       - $ref: '#/components/parameters/path_tenant'
@@ -1281,7 +1304,7 @@ paths:
         This functionality is in preview mode - some of the features may not be fully operational yet.
         {% endhint %}
 
-        Retrieves the content of an item in the latest packaged version and on the source tenant as JSON, so that a client can show the difference without unzipping an archive. The server masks known secret fields in the returned content. Use this path for instance and index items, whose ids are `{typeId}/{id}`.
+        Retrieves the content of an item in the latest packaged version and on the source tenant as JSON, so that a client can show the difference without unzipping an archive or reading the GitHub repository. The server masks known secret fields in the returned content. Use this path for instance and index items, whose ids are `{typeId}/{id}`.
 
         The first call on an operator tenant may register the tenant's own catalog entry from the developer portal. If that is not possible, the request fails with `409 SELF_TENANT_UNAVAILABLE`.
       tags:
@@ -1324,7 +1347,7 @@ paths:
         '500':
           $ref: '#/components/responses/500_resp_common'
         '502':
-          $ref: '#/components/responses/502_resp_common'
+          $ref: '#/components/responses/502_resp_version_storage'
   '/deployment-center/{tenant}/packages/{packageId}/versions':
     parameters:
       - $ref: '#/components/parameters/path_tenant'
@@ -1339,7 +1362,7 @@ paths:
         This functionality is in preview mode - some of the features may not be fully operational yet.
         {% endhint %}
 
-        Retrieves the versions of a package, newest first.
+        Retrieves the versions of a package, newest first. A packaged version stored in GitHub carries `storage` with links to its commit and tag; versions stored in Media and drafts have no `storage`.
       tags:
         - Version
       security:
@@ -1445,7 +1468,7 @@ paths:
         This functionality is in preview mode - some of the features may not be fully operational yet.
         {% endhint %}
 
-        Starts a job that reads the source tenant, stores the delta archive and marks the version `packaged`. The server assigns the number `latest + 1`. `expectedLatestVersion` is an optimistic guard, and a mismatch is rejected with `409 VERSION_CONFLICT`. Only one build per package can be queued or running, otherwise `409 ACTIVE_JOB_EXISTS` names the running job. A failed or cancelled build removes its draft. The optional `Idempotency-Key` header makes a retry return the original job.
+        Starts a job that reads the source tenant, stores the version and marks it `packaged`. The package's `storage` decides where the version is stored: a delta archive in Media, or the version's files as a commit and a tag in the tenant's GitHub repository. In GitHub, secret fields in the items' JSON content are replaced by placeholders and their real values are sealed in the service; the sources of cloud functions and hostings (`source.zip` and the unpacked `src/**`) are written as they are. The server assigns the number `latest + 1`. `expectedLatestVersion` is an optimistic guard, and a mismatch is rejected with `409 VERSION_CONFLICT`. Only one build per package can be queued or running, otherwise `409 ACTIVE_JOB_EXISTS` names the running job. A failed or cancelled build removes its draft. The optional `Idempotency-Key` header makes a retry return the original job.
 
         The operator tenant's own catalog entry is registered from the developer portal on first use; if that is not possible the request fails with `409 SELF_TENANT_UNAVAILABLE`.
       tags:
@@ -1573,7 +1596,7 @@ paths:
         This functionality is in preview mode - some of the features may not be fully operational yet.
         {% endhint %}
 
-        Retrieves one version with its change summary, the targets it has reached and whether it can be deleted.
+        Retrieves one version with its change summary, the targets it has reached and whether it can be deleted. A packaged version stored in GitHub carries `storage` with links to its commit and tag; versions stored in Media and drafts have no `storage`.
       tags:
         - Version
       security:
@@ -1611,6 +1634,28 @@ paths:
                     deletable: false
                     createdAt: '2026-11-12T14:00:00Z'
                     packagedAt: '2026-11-12T14:02:10Z'
+                Version stored in GitHub:
+                  value:
+                    id: '6563d4c3c3d4e5f607182933'
+                    packageId: '6563c3b2c3d4e5f607182932'
+                    version: 2
+                    status: packaged
+                    previousVersionId: '6563d4b1c3d4e5f607182931'
+                    notes: Adds the loyalty schema
+                    summary:
+                      schemas:
+                        added: 1
+                        changed: 2
+                        removed: 0
+                        unchanged: 5
+                    deployedStepIds: []
+                    deletable: true
+                    createdAt: '2026-11-12T14:00:00Z'
+                    packagedAt: '2026-11-12T14:02:10Z'
+                    storage:
+                      kind: github
+                      commitUrl: 'https://github.com/acme/emporix-config/commit/9f2c4e1a7b3d5f60812a4c6e8b0d2f4a6c8e0b1d'
+                      tagUrl: 'https://github.com/acme/emporix-config/tree/dc/6563c3b2c3d4e5f607182932/v2'
         '400':
           $ref: '#/components/responses/400_resp_common'
         '401':
@@ -1631,7 +1676,9 @@ paths:
         This functionality is in preview mode - some of the features may not be fully operational yet.
         {% endhint %}
 
-        Deletes the latest packaged version and steps the package back to the previous one. It is only allowed while the version has not reached any target, otherwise the request is rejected with `409 VERSION_NOT_DELETABLE`. The archive is removed with it.
+        Deletes the latest packaged version and steps the package back to the previous one. It is only allowed while the version has not reached any target, otherwise the request is rejected with `409 VERSION_NOT_DELETABLE`. Its stored content is removed with it: the archive in Media, or the version's tag and files in GitHub. A GitHub repository that refuses the call or does not answer fails the request with `502` and type `storage_unavailable`.
+
+        The `502` comes after the package has already stepped back, so the version counts as deleted: it is no longer listed and a retry answers `404`. Only the removal of its stored content (in GitHub its tag and files) and of its record is left; the next build of the same number, or a delete of the package, finishes it. Until then the leftover record keeps the package's storage strategy locked.
 
         The operator tenant's own catalog entry is registered from the developer portal on first use; if that is not possible the request fails with `409 SELF_TENANT_UNAVAILABLE`.
       tags:
@@ -1671,6 +1718,8 @@ paths:
                     errorCode: SELF_TENANT_UNAVAILABLE
         '500':
           $ref: '#/components/responses/500_resp_common'
+        '502':
+          $ref: '#/components/responses/502_resp_version_storage'
   '/deployment-center/{tenant}/packages/{packageId}/versions/{versionId}/items':
     parameters:
       - $ref: '#/components/parameters/path_tenant'
@@ -1686,9 +1735,9 @@ paths:
         This functionality is in preview mode - some of the features may not be fully operational yet.
         {% endhint %}
 
-        Retrieves the items a version contains as JSON, so clients never unzip an archive. The `fields` parameter can leave out the content. The server masks known secret fields in the returned content.
+        Retrieves the items a version contains as JSON, so clients never unzip an archive or read the GitHub repository. The `fields` parameter can leave out the content. The server masks known secret fields in the returned content.
 
-        A version that is still a draft is rejected with `409 VERSION_NOT_PACKAGED`. An archive that cannot be read fails the request with `502`.
+        A version that is still a draft is rejected with `409 VERSION_NOT_PACKAGED`. Stored content that cannot be read fails the request with `502`; the type is `storage_unavailable` when the GitHub repository refused the call or did not answer.
       tags:
         - Version
       security:
@@ -1744,7 +1793,7 @@ paths:
         '500':
           $ref: '#/components/responses/500_resp_common'
         '502':
-          $ref: '#/components/responses/502_resp_common'
+          $ref: '#/components/responses/502_resp_version_storage'
   '/deployment-center/{tenant}/packages/{packageId}/versions/{versionId}/items/{area}/{itemId}':
     parameters:
       - $ref: '#/components/parameters/path_tenant'
@@ -1764,7 +1813,7 @@ paths:
 
         Retrieves the content of one item in a version as JSON. The server masks known secret fields in the returned content. Instance and index items have ids of the form `{typeId}/{id}`; read them with the nested path that has the type as its own segment.
 
-        A version that is still a draft is rejected with `409 VERSION_NOT_PACKAGED`. An archive that cannot be read fails the request with `502`.
+        A version that is still a draft is rejected with `409 VERSION_NOT_PACKAGED`. Stored content that cannot be read fails the request with `502`; the type is `storage_unavailable` when the GitHub repository refused the call or did not answer.
       tags:
         - Version
       security:
@@ -1801,7 +1850,7 @@ paths:
         '500':
           $ref: '#/components/responses/500_resp_common'
         '502':
-          $ref: '#/components/responses/502_resp_common'
+          $ref: '#/components/responses/502_resp_version_storage'
   '/deployment-center/{tenant}/packages/{packageId}/versions/{versionId}/items/{area}/{typeId}/{itemId}':
     parameters:
       - $ref: '#/components/parameters/path_tenant'
@@ -1822,7 +1871,7 @@ paths:
 
         Retrieves the content of one item in a version as JSON. The server masks known secret fields in the returned content. Use this path for instance and index items, whose ids are `{typeId}/{id}`.
 
-        A version that is still a draft is rejected with `409 VERSION_NOT_PACKAGED`. An archive that cannot be read fails the request with `502`.
+        A version that is still a draft is rejected with `409 VERSION_NOT_PACKAGED`. Stored content that cannot be read fails the request with `502`; the type is `storage_unavailable` when the GitHub repository refused the call or did not answer.
       tags:
         - Version
       security:
@@ -1859,7 +1908,7 @@ paths:
         '500':
           $ref: '#/components/responses/500_resp_common'
         '502':
-          $ref: '#/components/responses/502_resp_common'
+          $ref: '#/components/responses/502_resp_version_storage'
   '/deployment-center/{tenant}/packages/{packageId}/versions/{versionId}/previews':
     parameters:
       - $ref: '#/components/parameters/path_tenant'
@@ -2002,6 +2051,7 @@ paths:
         * Only one push, release or rollback per package and target step can be queued or running, otherwise the request is rejected with `409 ACTIVE_JOB_EXISTS` and `activeJobId`.
         * The parent step must have this version or a newer one installed or released, unless the parent is the source. Otherwise the request is rejected with `409 PROMOTION_BLOCKED`, `blockedByStepId` and `missingVersion`.
         * Items with target drift or breaking changes must be listed in `acknowledgedItemIds`, each id in the form `{area}/{itemId}`, for example `schemas/product-extra`. Otherwise the request is rejected with `409 ACKNOWLEDGEMENT_REQUIRED`.
+        * The acknowledgement check reads the stored version. A GitHub repository that refuses the call or does not answer fails the request with `502` and type `storage_unavailable`.
 
         The operator tenant's own catalog entry is registered from the developer portal on first use; if that is not possible the request fails with `409 SELF_TENANT_UNAVAILABLE`.
       tags:
@@ -2130,6 +2180,8 @@ paths:
                     status: Conflict
                     message: The operator tenant is not registered and could not be created from the developer portal.
                     errorCode: SELF_TENANT_UNAVAILABLE
+        '502':
+          $ref: '#/components/responses/502_resp_version_storage'
         '503':
           $ref: '#/components/responses/503_resp_common'
         '500':
@@ -4017,6 +4069,229 @@ paths:
           $ref: '#/components/responses/503_resp_common'
         '500':
           $ref: '#/components/responses/500_resp_common'
+  '/deployment-center/{tenant}/settings/storage':
+    parameters:
+      - $ref: '#/components/parameters/path_tenant'
+    get:
+      summary: Retrieving the storage settings
+      operationId: GET-deploymentcenter-get-storage-settings
+      description: |-
+        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+
+        {% hint style="danger" %}
+        This functionality is in preview mode - some of the features may not be fully operational yet.
+        {% endhint %}
+
+        Retrieves where the versions of new packages are stored and the GitHub connection, if one is stored. The token is never returned; `hasToken` tells whether one is stored.
+
+        Settings that were never saved read as `strategy: media`, `github: null` and `modifiedAt: null`. Reading them creates nothing.
+      tags:
+        - Storage Settings
+      security:
+        - OAuth2:
+            - deploymentcenter.package_read
+      responses:
+        '200':
+          description: The request was successful. The storage settings are returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StorageSettings'
+              examples:
+                GitHub storage:
+                  value:
+                    strategy: github
+                    github:
+                      repository: acme/emporix-config
+                      branch: main
+                      basePath: deployment-center
+                      hasToken: true
+                    modifiedAt: '2026-12-01T10:15:00Z'
+                Never saved:
+                  value:
+                    strategy: media
+                    github: null
+                    modifiedAt: null
+        '400':
+          $ref: '#/components/responses/400_resp_common'
+        '401':
+          $ref: '#/components/responses/401_resp_common'
+        '403':
+          $ref: '#/components/responses/403_resp_common'
+        '500':
+          $ref: '#/components/responses/500_resp_common'
+    put:
+      summary: Updating the storage settings
+      operationId: PUT-deploymentcenter-update-storage-settings
+      description: |-
+        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+
+        {% hint style="danger" %}
+        This functionality is in preview mode - some of the features may not be fully operational yet.
+        {% endhint %}
+
+        Saves the storage settings and returns them. `strategy` is the storage a new package gets when its create request has no `storage`; existing packages keep theirs.
+
+        * Without `github` the stored GitHub connection is kept unchanged, so saving `strategy: media` never removes the connection that existing GitHub versions need. The connection cannot be removed.
+        * The token is write-only. Without `token` the stored token is kept, but only while `repository` stays the same. A new repository without a token is rejected with `400`.
+        * A version stays in the repository, branch and folder it was written to; only new builds go to the configured repository. After `github.repository` changes, the versions stored in the previous repository are still read, pushed, released and deleted there, using the current stored token. Only when that token cannot reach the previous repository do those calls fail with `502` and type `storage_unavailable`, or a job error `STORAGE_UNAVAILABLE`, until a token that reaches it is stored.
+
+        A `400` lists every problem at once in `details`, each with a `field` and a `type`:
+        * `strategy`: `required` or `invalid` (not `media` or `github`).
+        * `github`: `required` (strategy `github` and no connection is stored).
+        * `github.repository`: `required` or `invalid` (not `owner/name`).
+        * `github.branch`: `required` or `invalid` (not a branch name that git accepts).
+        * `github.basePath`: `invalid` (a leading `/`, `..` or an empty segment).
+        * `github.token`: `required` (no token is stored, or `repository` changed).
+
+        Saving again with the same body leaves the same settings. When the settings are changed by another request at the same time, the request is rejected with `409 VERSION_CONFLICT`; reload and retry.
+      tags:
+        - Storage Settings
+      security:
+        - OAuth2:
+            - deploymentcenter.package_manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StorageSettingsWrite'
+            examples:
+              GitHub storage:
+                value:
+                  strategy: github
+                  github:
+                    repository: acme/emporix-config
+                    branch: main
+                    basePath: deployment-center
+                    token: Gt5wK8nP3xR7cV2mQ9dL4sH6
+              Media storage, connection kept:
+                value:
+                  strategy: media
+      responses:
+        '200':
+          description: The request was successful. The saved storage settings are returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StorageSettings'
+              examples:
+                GitHub storage:
+                  value:
+                    strategy: github
+                    github:
+                      repository: acme/emporix-config
+                      branch: main
+                      basePath: deployment-center
+                      hasToken: true
+                    modifiedAt: '2026-12-01T10:15:00Z'
+        '400':
+          description: The request failed validation. `details` lists every problem with its `field` and `type`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+              examples:
+                Token required:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: The storage settings are invalid.
+                    details:
+                      - field: github.token
+                        type: required
+                Invalid repository and branch:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: The storage settings are invalid.
+                    details:
+                      - field: github.repository
+                        type: invalid
+                        message: The repository is owner/name.
+                      - field: github.branch
+                        type: invalid
+                        message: Not a branch name git accepts.
+        '401':
+          $ref: '#/components/responses/401_resp_common'
+        '403':
+          $ref: '#/components/responses/403_resp_common'
+        '409':
+          description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+              examples:
+                VERSION_CONFLICT:
+                  value:
+                    code: 409
+                    status: Conflict
+                    message: The storage settings changed while they were being saved. Reload and retry.
+                    errorCode: VERSION_CONFLICT
+        '500':
+          $ref: '#/components/responses/500_resp_common'
+  '/deployment-center/{tenant}/storage-connection-checks':
+    parameters:
+      - $ref: '#/components/parameters/path_tenant'
+    post:
+      summary: Checking the storage connection
+      operationId: POST-deploymentcenter-check-storage-connection
+      description: |-
+        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+
+        {% hint style="danger" %}
+        This functionality is in preview mode - some of the features may not be fully operational yet.
+        {% endhint %}
+
+        Tests whether a GitHub token can read and write a repository and whether the branch exists, either with the stored connection of the storage settings or with a repository, branch and token that are not saved yet. Nothing is saved and no ref changes: to test write access, the check writes one unreferenced probe blob, because GitHub's `permissions.push` alone is not trusted for fine-grained tokens. A token that cannot write fails with `no-write-access`. The check can be repeated safely. The check is synchronous and takes at most 8 seconds.
+
+        A candidate without `token` uses the stored token only when `repository` is the stored repository. A well-formed request always answers `200`; a failed check is `ok: false` with a `reason`. A candidate with a missing or invalid `repository` or `branch` is rejected with `400`.
+      tags:
+        - Storage Settings
+      security:
+        - OAuth2:
+            - deploymentcenter.package_manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StorageConnectionCheckRequest'
+            examples:
+              Stored connection:
+                value:
+                  kind: stored
+              Candidate connection:
+                value:
+                  kind: candidate
+                  repository: acme/emporix-config
+                  branch: main
+                  token: Gt5wK8nP3xR7cV2mQ9dL4sH6
+      responses:
+        '200':
+          description: 'The request was successful. Result of the check. A failed check is still a 200 with `ok: false`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StorageConnectionCheckResult'
+              examples:
+                Connection works:
+                  value:
+                    ok: true
+                No write access:
+                  value:
+                    ok: false
+                    reason: no-write-access
+                    detail: The token may read acme/emporix-config but not write it.
+        '400':
+          $ref: '#/components/responses/400_resp_common'
+        '401':
+          $ref: '#/components/responses/401_resp_common'
+        '403':
+          $ref: '#/components/responses/403_resp_common'
+        '500':
+          $ref: '#/components/responses/500_resp_common'
 components:
   securitySchemes:
     OAuth2:
@@ -4029,8 +4304,8 @@ components:
             deploymentcenter.tenant_manage: Needed to manage target tenants and test their connections.
             deploymentcenter.workflow_read: Needed to read workflows and their steps.
             deploymentcenter.workflow_manage: Needed to manage workflows and their steps.
-            deploymentcenter.package_read: Needed to read packages, versions, source items and available packages.
-            deploymentcenter.package_manage: Needed to manage packages and versions, and to receive released packages.
+            deploymentcenter.package_read: Needed to read packages, versions, source items, available packages and the storage settings.
+            deploymentcenter.package_manage: Needed to manage packages, versions and the storage settings, to check the storage connection, and to receive released packages.
             deploymentcenter.deployment_read: Needed to read installations, logs, coverage, the dashboard and jobs.
             deploymentcenter.deployment_manage: Needed to start previews, pushes, releases, rollbacks and local installs, and to cancel jobs.
   schemas:
@@ -4107,7 +4382,7 @@ components:
             - errorCode
           properties:
             errorCode:
-              description: 'Machine-readable reason. `JOB_ABANDONED`: the job stopped making progress and was ended as failed; its target can be used by a new job. `ITEM_FAILURES`: the job ran to the end but one or more items failed; the per-item results name them. `ROLLBACK_STALE`: the target changed since the run that is being rolled back, so the backup no longer matches it. `STEP_CHANGED`: the target workflow step was edited after the job was started. `STEP_GONE`: the target workflow step was deleted after the job was started. `JOB_FAILED`: generic failure; the `message` tells more. `BACKUP_FAILED`: the backup of the target taken before the run could not be written. `BACKUP_READ_FAILED`: the stored backup could not be read for a rollback. `BACKUP_TARGET_MISMATCH`: the backup does not belong to the target of the rollback. `RELEASE_FAILED`: the target environment refused or could not be reached for the available-package upsert of a release. `ITEM_UNREADABLE`, `SCHEMA_READ_FAILED`, `AGENT_EXPORT_FAILED`, `PACKAGE_READ_FAILED`: an item, schema, agent export or stored version archive could not be read. `MISSING_FUNCTION_DEPLOYMENT`, `MISSING_HOSTING_DEPLOYMENT`: a cloud function or hosting has no deployment to capture. `VSM_CREDENTIALS_MISSING`, `VSM_REQUEST_FAILED`: value streams need a VSM client pair on the tenant entry, or the value-stream API call failed. `ARCHIVE_ENTRY_TOO_LARGE`, `ARCHIVE_TOO_LARGE`, `ARCHIVE_TOO_MANY_ENTRIES`, `ARCHIVE_PART_TOO_LARGE`: the version archive or backup would exceed the archive limits (one item, all items together, the number of files, or a part above what Media stores); the `message` names the item or the limit, and nothing was stored. Conflict codes (see `ConflictCode`) may also appear as `errorCode` when a job fails on a rule that is checked at run time. Clients must tolerate new values.'
+              description: 'Machine-readable reason. `JOB_ABANDONED`: the job stopped making progress and was ended as failed; its target can be used by a new job. `ITEM_FAILURES`: the job ran to the end but one or more items failed; the per-item results name them. `ROLLBACK_STALE`: the target changed since the run that is being rolled back, so the backup no longer matches it. `STEP_CHANGED`: the target workflow step was edited after the job was started. `STEP_GONE`: the target workflow step was deleted after the job was started. `JOB_FAILED`: generic failure; the `message` tells more. `BACKUP_FAILED`: the backup of the target taken before the run could not be written. `BACKUP_READ_FAILED`: the stored backup could not be read for a rollback. `BACKUP_TARGET_MISMATCH`: the backup does not belong to the target of the rollback. `RELEASE_FAILED`: the target environment refused or could not be reached for the available-package upsert of a release. `ITEM_UNREADABLE`, `SCHEMA_READ_FAILED`, `AGENT_EXPORT_FAILED`, `PACKAGE_READ_FAILED`: an item, schema, agent export or stored version could not be read (for `PACKAGE_READ_FAILED` also when a stored secret value of the version is missing). `MISSING_FUNCTION_DEPLOYMENT`, `MISSING_HOSTING_DEPLOYMENT`: a cloud function or hosting has no deployment to capture. `VSM_CREDENTIALS_MISSING`, `VSM_REQUEST_FAILED`: value streams need a VSM client pair on the tenant entry, or the value-stream API call failed. `ARCHIVE_ENTRY_TOO_LARGE`, `ARCHIVE_TOO_LARGE`, `ARCHIVE_TOO_MANY_ENTRIES`, `ARCHIVE_PART_TOO_LARGE`: the version content or backup would exceed the size limits (one item, all items together, the number of files, or a part above what Media stores); the `message` names the item or the limit, and nothing was stored. `STORAGE_UNAVAILABLE`: the GitHub repository that stores the package''s versions refused the call or did not answer, or the tenant has no usable GitHub storage settings; the `message` names GitHub''s HTTP status and never the token. `SECRET_PLACEHOLDER_IN_SOURCE`: a build of a package stored in GitHub found a `{"$secret": ...}` object in the source content; the service uses such objects in place of secret values in the files it writes to GitHub, so it cannot store this content. Conflict codes (see `ConflictCode`) may also appear as `errorCode` when a job fails on a rule that is checked at run time. Clients must tolerate new values.'
               type: string
               x-extensible-enum:
                 - JOB_ABANDONED
@@ -4132,8 +4407,10 @@ components:
                 - ARCHIVE_TOO_LARGE
                 - ARCHIVE_TOO_MANY_ENTRIES
                 - ARCHIVE_PART_TOO_LARGE
+                - STORAGE_UNAVAILABLE
+                - SECRET_PLACEHOLDER_IN_SOURCE
     ConflictCode:
-      description: 'Machine-readable reason of a 409 response. `ENVIRONMENT_REQUIRED`: a cloud function needs values for environment variables that the target does not have yet; `environment` names them. `SELF_TENANT_UNAVAILABLE`: the operator tenant''s own catalog entry is missing and could not be created from the developer portal; register the tenant on the Tenants page.'
+      description: 'Machine-readable reason of a 409 response. `ENVIRONMENT_REQUIRED`: a cloud function needs values for environment variables that the target does not have yet; `environment` names them. `SELF_TENANT_UNAVAILABLE`: the operator tenant''s own catalog entry is missing and could not be created from the developer portal; register the tenant on the Tenants page. `STORAGE_STRATEGY_LOCKED`: the storage strategy of a package cannot change once the package has a version, draft or packaged.'
       type: string
       enum:
         - ACTIVE_JOB_EXISTS
@@ -4150,6 +4427,7 @@ components:
         - RESOURCE_IN_USE
         - IDEMPOTENCY_KEY_REUSED
         - SELF_TENANT_UNAVAILABLE
+        - STORAGE_STRATEGY_LOCKED
     ConflictError:
       description: 'A 409 response. It is an ErrorMessage plus the machine-readable `errorCode` and the ids the client needs to resolve the conflict.'
       allOf:
@@ -4773,6 +5051,9 @@ components:
           type: array
           items:
             type: string
+        storage:
+          $ref: '#/components/schemas/StorageStrategy'
+          description: 'Where the versions of the package are stored. Optional in a request: on create, absent copies the tenant''s current strategy from the storage settings; on update, absent keeps the current value. It cannot change once the package has a version, draft or packaged (`409 STORAGE_STRATEGY_LOCKED`). `github` needs a GitHub repository and token in the storage settings, otherwise the request is rejected with `400` and a detail of type `not_configured`. Always present in responses.'
     Package:
       description: 'A package: a set of items of a source tenant that is built into versions.'
       allOf:
@@ -4782,6 +5063,7 @@ components:
             - id
             - sourceTenant
             - latestVersion
+            - storage
           properties:
             id:
               description: Unique identifier of the package, generated when the package is created.
@@ -4818,6 +5100,7 @@ components:
         sourceTenant: acmedev
         latestVersion: 2
         latestVersionId: '6563d4c3c3d4e5f607182933'
+        storage: media
         createdAt: '2026-11-02T08:00:00Z'
         modifiedAt: '2026-11-12T14:30:00Z'
     PlanRow:
@@ -5013,6 +5296,9 @@ components:
           type: string
           format: date-time
           nullable: true
+        storage:
+          $ref: '#/components/schemas/VersionStorageLink'
+          description: 'Links to where a packaged version stored in GitHub is. Absent for versions stored in Media and for drafts.'
       example:
         id: '6563d4c3c3d4e5f607182933'
         packageId: '6563c3b2c3d4e5f607182932'
@@ -5036,6 +5322,32 @@ components:
         deletable: false
         createdAt: '2026-11-12T14:00:00Z'
         packagedAt: '2026-11-12T14:02:10Z'
+    VersionStorageLink:
+      description: 'Where a packaged version stored in GitHub is, as links to the GitHub web interface. Read-only. The links are computed when the version is read and follow the repository the version was stored in.'
+      type: object
+      readOnly: true
+      required:
+        - kind
+        - commitUrl
+        - tagUrl
+      properties:
+        kind:
+          description: 'Storage the version is in. Today always `github`; clients must tolerate new values.'
+          type: string
+          x-extensible-enum:
+            - github
+        commitUrl:
+          description: Link to the commit that holds the files of the version.
+          type: string
+          format: uri
+        tagUrl:
+          description: 'Link to the tag of the version, `dc/{packageId}/v{version}`.'
+          type: string
+          format: uri
+      example:
+        kind: github
+        commitUrl: 'https://github.com/acme/emporix-config/commit/9f2c4e1a7b3d5f60812a4c6e8b0d2f4a6c8e0b1d'
+        tagUrl: 'https://github.com/acme/emporix-config/tree/dc/6563c3b2c3d4e5f607182932/v2'
     VersionItem:
       description: One item stored in a version.
       type: object
@@ -5054,7 +5366,7 @@ components:
           description: Display name of the item.
           type: string
         contentVersion:
-          description: Version whose archive holds this item's content.
+          description: 'Version whose stored content holds this item''s content. For a package stored in GitHub it is always the version itself, because every GitHub version holds all of its items.'
           type: integer
         content:
           description: Item content as stored in the version. The server masks known secret fields in the returned content.
@@ -6566,6 +6878,174 @@ components:
           preview: '#/components/schemas/PreviewItem'
           applied: '#/components/schemas/AppliedItem'
           release: '#/components/schemas/ReleaseItem'
+    StorageStrategy:
+      description: 'Where the versions of a package are stored. `media`: one zip per version in the operator tenant''s Media (the default). `github`: the files of each version as a commit and a tag in the GitHub repository of the storage settings. Clients must tolerate new values.'
+      type: string
+      x-extensible-enum:
+        - media
+        - github
+    GitHubStorage:
+      description: 'The GitHub repository the versions are stored in. The token is never returned: `hasToken` tells whether one is stored.'
+      type: object
+      required:
+        - repository
+        - branch
+        - basePath
+        - hasToken
+      properties:
+        repository:
+          description: 'Repository in the form `owner/name`.'
+          type: string
+          pattern: '^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$'
+        branch:
+          description: Branch the versions are committed to.
+          type: string
+        basePath:
+          description: 'Folder in the repository under which each package gets its own folder. It is `null` when the packages are stored at the root of the repository.'
+          type: string
+          nullable: true
+        hasToken:
+          description: Whether a token is stored for the repository.
+          type: boolean
+    StorageSettings:
+      description: 'The storage settings of the tenant. Settings that were never saved read as `strategy: media`, `github: null` and `modifiedAt: null`.'
+      type: object
+      required:
+        - strategy
+        - github
+        - modifiedAt
+      properties:
+        strategy:
+          $ref: '#/components/schemas/StorageStrategy'
+          description: 'Strategy a new package gets when its create request has no `storage`.'
+        github:
+          description: 'The stored GitHub connection. It is `null` when none is stored.'
+          oneOf:
+            - $ref: '#/components/schemas/GitHubStorage'
+            - $ref: '#/components/schemas/NullValue'
+        modifiedAt:
+          description: 'Date and time when the settings were last saved. It is `null` when they were never saved.'
+          type: string
+          format: date-time
+          nullable: true
+      example:
+        strategy: github
+        github:
+          repository: acme/emporix-config
+          branch: main
+          basePath: deployment-center
+          hasToken: true
+        modifiedAt: '2026-12-01T10:15:00Z'
+    GitHubStorageWrite:
+      description: The GitHub repository the versions are stored in.
+      type: object
+      required:
+        - repository
+        - branch
+      properties:
+        repository:
+          description: 'Repository in the form `owner/name`.'
+          type: string
+          pattern: '^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$'
+        branch:
+          description: 'Branch the versions are committed to. It must be a branch name that git accepts.'
+          type: string
+          maxLength: 255
+        basePath:
+          description: 'Folder in the repository under which each package gets its own folder. A relative path without a leading `/`, without `..` and without empty segments. Absent, `null` or blank stores the packages at the root of the repository.'
+          type: string
+          nullable: true
+        token:
+          description: 'GitHub token with read and write access to the repository contents. Write-only. Absent or blank keeps the stored token, but only while `repository` stays the same; a new repository needs a token.'
+          type: string
+          format: password
+    StorageSettingsWrite:
+      description: Request body to save the storage settings.
+      type: object
+      required:
+        - strategy
+      properties:
+        strategy:
+          $ref: '#/components/schemas/StorageStrategy'
+          description: 'Strategy a new package gets when its create request has no `storage`. `github` needs a GitHub connection, sent in `github` or already stored.'
+        github:
+          description: 'The GitHub connection. Absent (or `null`) keeps the stored connection unchanged, so saving `strategy: media` never removes the connection that existing GitHub versions need.'
+          oneOf:
+            - $ref: '#/components/schemas/GitHubStorageWrite'
+            - $ref: '#/components/schemas/NullValue'
+    StorageConnectionCheckRequest:
+      description: 'What to check. `stored` tests the GitHub connection of the storage settings; `candidate` tests a repository, branch and token that are not saved yet.'
+      oneOf:
+        - $ref: '#/components/schemas/StoredStorageConnectionCheck'
+        - $ref: '#/components/schemas/CandidateStorageConnectionCheck'
+      discriminator:
+        propertyName: kind
+        mapping:
+          stored: '#/components/schemas/StoredStorageConnectionCheck'
+          candidate: '#/components/schemas/CandidateStorageConnectionCheck'
+    StoredStorageConnectionCheck:
+      description: Checks the GitHub connection of the storage settings with its stored token.
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          description: 'Variant selector. Always `stored`.'
+          type: string
+          enum:
+            - stored
+    CandidateStorageConnectionCheck:
+      description: Checks a repository, branch and token that are not saved yet.
+      type: object
+      required:
+        - kind
+        - repository
+        - branch
+      properties:
+        kind:
+          description: 'Variant selector. Always `candidate`.'
+          type: string
+          enum:
+            - candidate
+        repository:
+          description: 'Repository in the form `owner/name`.'
+          type: string
+          pattern: '^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$'
+        branch:
+          description: 'Branch to check. It must be a branch name that git accepts.'
+          type: string
+          maxLength: 255
+        token:
+          description: 'GitHub token to test. Write-only. Absent or blank uses the stored token, but only when `repository` is the stored repository; otherwise the check answers `no-credentials`.'
+          type: string
+          format: password
+    StorageConnectionCheckResult:
+      description: 'Result of a storage connection check. It never contains the token.'
+      type: object
+      required:
+        - ok
+      properties:
+        ok:
+          description: 'The token can read and write the repository, and the branch exists.'
+          type: boolean
+        reason:
+          description: 'Why the check failed. Absent when `ok` is true. `no-credentials`: no token was sent and none is stored for the repository. `rejected`: GitHub refused the token. `not-found`: the token sees no such repository. `branch-not-found`: the repository has no such branch. `no-write-access`: the token may read the repository but not write it. `network`: GitHub answered with another error or did not answer in time. Clients must tolerate new values.'
+          type: string
+          x-extensible-enum:
+            - no-credentials
+            - rejected
+            - not-found
+            - branch-not-found
+            - no-write-access
+            - network
+        detail:
+          description: 'Short explanation of the failure, for example the HTTP status GitHub answered. Never contains the token.'
+          type: string
+          maxLength: 200
+      example:
+        ok: false
+        reason: no-write-access
+        detail: The token may read acme/emporix-config but not write it.
   parameters:
     path_tenant:
       name: tenant
@@ -6859,6 +7339,24 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorMessage'
           examples:
+            Upstream failure:
+              value:
+                code: 502
+                status: Bad Gateway
+                message: A call to an upstream Emporix API failed.
+    502_resp_version_storage:
+      description: 'An upstream call failed. The type is `storage_unavailable` when the GitHub repository that stores the package''s versions refused the call or did not answer, or the tenant has no usable GitHub storage settings; the message names GitHub''s HTTP status and never the token.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
+          examples:
+            Storage unavailable:
+              value:
+                code: 502
+                status: Bad Gateway
+                type: storage_unavailable
+                message: GitHub answered 503.
             Upstream failure:
               value:
                 code: 502
