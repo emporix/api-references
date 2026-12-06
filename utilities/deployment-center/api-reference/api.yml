@@ -3,7 +3,7 @@ info:
   title: Deployment Center Service
   version: ''
   description: |-
-    The Emporix Deployment Center Service synchronizes configuration between tenants. It bundles custom entities, agents, cloud functions, hostings, indexes and value streams into versioned packages, and delivers a version to the steps of a workflow by push or by release.
+    The Emporix Deployment Center Service synchronizes configuration between tenants. It bundles custom entities, agents, cloud functions, hostings, indexes, value streams, and custom scopes, access controls and configuration groups into versioned packages, and delivers a version to the steps of a workflow by push or by release.
 
     Long-running work, such as building a version, previewing, pushing, releasing, rolling back and installing locally, runs as a job. Starting it answers `202` with a `Location` header, and you follow its progress through the job endpoints.
   contact:
@@ -3371,6 +3371,42 @@ paths:
                       breaking: null
                       dependencies: []
                       requiresAcknowledgement: true
+                Preview job items with IAM changes (6563e5d0c3d4e5f607182941):
+                  value:
+                    - kind: preview
+                      id: 'iam/group:order-managers'
+                      area: iam
+                      itemId: 'group:order-managers'
+                      name: Order managers
+                      action: delete
+                      typeId: null
+                      before:
+                        id: order-managers
+                        name:
+                          en: Order managers
+                      drift: null
+                      breaking:
+                        removed: []
+                        retyped: []
+                        reasons:
+                          - reason: group-has-users
+                            message: The group has 3 users on the target. Deleting it removes their assignments to it.
+                            userCount: 3
+                      dependencies: []
+                      requiresAcknowledgement: true
+                    - kind: preview
+                      id: 'iam/access-control:order-viewer'
+                      area: iam
+                      itemId: 'access-control:order-viewer'
+                      name: Order viewer
+                      action: skip
+                      typeId: null
+                      before: null
+                      drift: null
+                      breaking: null
+                      dependencies: []
+                      requiresAcknowledgement: false
+                      problem: 'It references what is neither in this install nor on the target: scope order.order_view_extra. Add it to the package or create it on the target first.'
                 Push job items (6563e5d0c3d4e5f607182937):
                   value:
                     - kind: applied
@@ -3738,7 +3774,7 @@ paths:
 
         Receives the archive of one version as `multipart/form-data` with a `metadata` part (JSON) and an `archive` part (binary). The upload is idempotent by SHA-256: the same hash is a no-op, and a different hash for an existing version is rejected with `409 VERSION_IMMUTABLE`.
 
-        The upload is rejected with `400` when the manifest version inside the archive differs from the version in the path, when the archive references an earlier version that is not uploaded yet, or when `archiveSha256` does not match the `archive` part. An `Idempotency-Key` header is accepted and is informational only: the SHA-256 comparison decides whether a repeated upload is a no-op.
+        The upload is rejected with `400` when the manifest version inside the archive differs from the version in the path, when the archive references an earlier version that is not uploaded yet, or when `archiveSha256` does not match the `archive` part. It is also rejected with `400` when the manifest holds items of a content area this Deployment Center does not know, for example a version with `iam` items sent to an older Deployment Center: `details` has one entry per such area, with field `manifest.areas.{area}` and type `unknown_area`, and nothing is stored. Upgrade the receiving Deployment Center before releasing to it. An unknown area without items is ignored. An `Idempotency-Key` header is accepted and is informational only: the SHA-256 comparison decides whether a repeated upload is a no-op.
 
         An `archive` part larger than the receiving limit is rejected with `413`. The limit is 50 MB by default and is set per environment.
 
@@ -3802,7 +3838,25 @@ paths:
                     releasedAt: '2026-11-12T15:00:00Z'
                     archiveSha256: '7d3e9a41c05b6f28e1a97b0c4d53f6e82a19c7b0d4e5f3a6182b9c0d71e4a5f3'
         '400':
-          $ref: '#/components/responses/400_resp_common'
+          description: 'The request failed validation, or the archive does not fit this Deployment Center. For an unknown content area, `details` lists each area with field `manifest.areas.{area}` and type `unknown_area`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+              examples:
+                Version mismatch:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: 'The manifest inside the archive is for version 3, not for version 2.'
+                Unknown area:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: 'The version holds items of areas this Deployment Center does not know: iam. Upgrade this Deployment Center before releasing to it.'
+                    details:
+                      - field: manifest.areas.iam
+                        type: unknown_area
         '401':
           $ref: '#/components/responses/401_resp_common'
         '403':
@@ -4452,8 +4506,7 @@ components:
               description: 'Ids of the items that must be acknowledged, each in the form `{area}/{itemId}`, for example `schemas/product-extra`. Set with `ACKNOWLEDGEMENT_REQUIRED`, and with `ENVIRONMENT_REQUIRED` (the cloud functions that need values).'
               type: array
               items:
-                type: string
-                pattern: '^(schemas|instances|indexes|agents|cloud-functions|hostings|vsm)/.+$'
+                $ref: '#/components/schemas/JobItemId'
             environment:
               description: 'Set with `ENVIRONMENT_REQUIRED`: each cloud function and the environment variables it needs a value for.'
               type: array
@@ -4667,7 +4720,7 @@ components:
           type: string
           format: password
     ConnectionCheckResult:
-      description: 'Result of a connection check. It never contains an access token. `missingScopes` lists scopes the target client lacks, for example the scope needed to release packages.'
+      description: 'Result of a connection check. It never contains an access token. `missingScopes` lists scopes the target client lacks, for example the scope needed to release packages. `missingAreaScopes` lists, per content area, the scopes the target client lacks for the items of that area.'
       type: object
       required:
         - ok
@@ -4694,10 +4747,32 @@ components:
           type: array
           items:
             type: string
+        missingAreaScopes:
+          description: 'Per content area, the scopes the target client lacks to read and write the items of that area, for example the `iam` scopes. Items of such an area can fail on a push or install while the other areas go on. Absent when none are missing, when the check failed, or when the target''s token lists no scopes.'
+          type: array
+          items:
+            type: object
+            required:
+              - area
+              - scopes
+            properties:
+              area:
+                $ref: '#/components/schemas/Area'
+                description: Content area that lacks scopes.
+              scopes:
+                description: Scopes the target client lacks for the area.
+                type: array
+                minItems: 1
+                items:
+                  type: string
       example:
         ok: true
         missingScopes:
           - deploymentcenter.package_manage
+        missingAreaScopes:
+          - area: iam
+            scopes:
+              - iam.assignment_manage
     WorkflowWrite:
       description: Request body to create or update a workflow.
       type: object
@@ -4955,9 +5030,9 @@ components:
           hasVsmClientId: false
           hasVsmClientSecret: false
     Area:
-      description: Content area of an item.
+      description: 'Content area of an item. `iam` holds the custom scopes, custom access controls and configuration groups of the tenant. More areas can be added later without a breaking change, so clients must tolerate unknown values. The service answers `400` for an area it does not know.'
       type: string
-      enum:
+      x-extensible-enum:
         - schemas
         - instances
         - indexes
@@ -4965,6 +5040,12 @@ components:
         - cloud-functions
         - hostings
         - vsm
+        - iam
+    JobItemId:
+      description: 'Id of an item across areas, in the form `{area}/{itemId}`, for example `schemas/product-extra`. In the `iam` area the item id keeps its kind prefix: `iam/scope:{scopeId}`, `iam/access-control:{id}` or `iam/group:{groupId}`.'
+      type: string
+      pattern: '^((schemas|instances|indexes|agents|cloud-functions|hostings|vsm)/.+|iam/(scope|access-control|group):.+)$'
+      example: 'iam/group:order-managers'
     ItemRef:
       description: Reference to one item of a content area.
       type: object
@@ -4976,7 +5057,7 @@ components:
           $ref: '#/components/schemas/Area'
           description: Content area of the item.
         itemId:
-          description: Id of the item inside its area.
+          description: 'Id of the item inside its area. An `iam` item keeps its kind prefix: `scope:{scopeId}`, `access-control:{id}` or `group:{groupId}`; its job id is `iam/{itemId}`, for example `iam/group:order-managers`.'
           type: string
     SelfPackageSource:
       description: The package is read from the operator tenant.
@@ -5116,7 +5197,7 @@ components:
           $ref: '#/components/schemas/Area'
           description: Content area of the item.
         itemId:
-          description: Id of the item inside its area.
+          description: 'Id of the item inside its area. An `iam` item keeps its kind prefix: `scope:{scopeId}`, `access-control:{id}` or `group:{groupId}`; its job id is `iam/{itemId}`, for example `iam/group:order-managers`.'
           type: string
         name:
           description: Display name of the item.
@@ -5158,7 +5239,7 @@ components:
           $ref: '#/components/schemas/Area'
           description: Content area of the item.
         itemId:
-          description: Id of the item inside its area.
+          description: 'Id of the item inside its area. An `iam` item keeps its kind prefix: `scope:{scopeId}`, `access-control:{id}` or `group:{groupId}`; its job id is `iam/{itemId}`, for example `iam/group:order-managers`.'
           type: string
         previous:
           description: Item content in the latest packaged version, null when the item is new. The server masks known secret fields in the returned content.
@@ -5360,7 +5441,7 @@ components:
           $ref: '#/components/schemas/Area'
           description: Content area of the item.
         itemId:
-          description: Id of the item inside its area.
+          description: 'Id of the item inside its area. An `iam` item keeps its kind prefix: `scope:{scopeId}`, `access-control:{id}` or `group:{groupId}`; its job id is `iam/{itemId}`, for example `iam/group:order-managers`.'
           type: string
         name:
           description: Display name of the item.
@@ -5399,14 +5480,12 @@ components:
           description: 'Restrict the run to these items, each in the form `{area}/{itemId}`, for example `schemas/product-extra`. Absent applies every item of the version.'
           type: array
           items:
-            type: string
-            pattern: '^(schemas|instances|indexes|agents|cloud-functions|hostings|vsm)/.+$'
+            $ref: '#/components/schemas/JobItemId'
         acknowledgedItemIds:
           description: 'Ids of items with target drift or a breaking change that the operator has confirmed, each in the form `{area}/{itemId}`, for example `schemas/product-extra`.'
           type: array
           items:
-            type: string
-            pattern: '^(schemas|instances|indexes|agents|cloud-functions|hostings|vsm)/.+$'
+            $ref: '#/components/schemas/JobItemId'
         environment:
           $ref: '#/components/schemas/EnvironmentValues'
       additionalProperties: false
@@ -5434,8 +5513,7 @@ components:
           description: 'Restrict the rollback to these items, each in the form `{area}/{itemId}`, for example `schemas/product-extra`. Absent rolls back every item of the installation. A rollback, partial or full, uses up the run''s backup: the items that were not selected cannot be rolled back afterwards; push again to change them.'
           type: array
           items:
-            type: string
-            pattern: '^(schemas|instances|indexes|agents|cloud-functions|hostings|vsm)/.+$'
+            $ref: '#/components/schemas/JobItemId'
     LocalInstallRequest:
       description: 'Request for a preview or a local install of an available package version. It has no `targetStepId`: the target is the tenant in the path.'
       type: object
@@ -5448,14 +5526,12 @@ components:
           description: 'Restrict the run to these items, each in the form `{area}/{itemId}`, for example `schemas/product-extra`. Absent applies every item of the version.'
           type: array
           items:
-            type: string
-            pattern: '^(schemas|instances|indexes|agents|cloud-functions|hostings|vsm)/.+$'
+            $ref: '#/components/schemas/JobItemId'
         acknowledgedItemIds:
           description: 'Ids of items with drift or a breaking change that the operator has confirmed, each in the form `{area}/{itemId}`, for example `schemas/product-extra`.'
           type: array
           items:
-            type: string
-            pattern: '^(schemas|instances|indexes|agents|cloud-functions|hostings|vsm)/.+$'
+            $ref: '#/components/schemas/JobItemId'
         environment:
           $ref: '#/components/schemas/EnvironmentValues'
       additionalProperties: false
@@ -6083,7 +6159,7 @@ components:
         - status
       properties:
         name:
-          description: 'Name of the phase. A push, release, local install or rollback uses `backup` (the rollback copy of the target), `definitions` (types and mixins), `records` (instances, indexes, agents, value streams), `archives` (code of cloud functions and hostings uploaded and their builds started; lists each of them in `items`), `awaiting-builds` (builds that ended), `vsm` (value streams, written once the code they call is live), `deletes` and `skipped` (unchanged items). Clients must tolerate new names.'
+          description: 'Name of the phase. A push, release, local install or rollback uses `backup` (the rollback copy of the target), `definitions` (types and mixins, then IAM custom scopes, access controls and configuration groups), `records` (instances, indexes, agents, value streams), `archives` (code of cloud functions and hostings uploaded and their builds started; lists each of them in `items`), `awaiting-builds` (builds that ended), `vsm` (value streams, written once the code they call is live), `deletes` (removed items, IAM groups, access controls and scopes included) and `skipped` (unchanged items). Clients must tolerate new names.'
           type: string
         status:
           description: 'State of the phase. A job that knows its phases up front lists them all from the start, the ones it has not reached as `pending`; a phase it returns to is one entry that runs again.'
@@ -6553,8 +6629,7 @@ components:
                 - plan
             id:
               description: 'Id of the item, in the form `{area}/{itemId}`, for example `schemas/product-extra`.'
-              type: string
-              pattern: '^(schemas|instances|indexes|agents|cloud-functions|hostings|vsm)/.+$'
+              $ref: '#/components/schemas/JobItemId'
       example:
         kind: plan
         id: schemas/product-extra
@@ -6592,9 +6667,15 @@ components:
             - exists
             - skip
     BreakingChange:
-      description: Changes in an item that can break existing data.
+      description: 'Changes in an item that can break existing data or access on the target. For a mixin: the fields it removes (`removed`) or gives another type (`retyped`). For an `iam` item: `reasons`, each a case that takes access away from users or removes something still in use; `removed` and `retyped` are then empty. An item with a breaking change must be acknowledged before it is pushed or installed.'
       type: object
       properties:
+        reasons:
+          description: 'Why an `iam` change can break access on the target. Absent when there are none, for example for a mixin.'
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/BreakingReason'
         removed:
           description: Names of the fields that were removed.
           type: array
@@ -6615,6 +6696,55 @@ components:
               to:
                 description: New type of the field.
                 type: string
+    BreakingReason:
+      description: |-
+        One case in which an `iam` change can break access on the target:
+
+        * `group-has-users`: the run deletes a configuration group that has, or may have, users on the target. `userCount` tells how many when they could be counted. Once the item is acknowledged, the push or install force deletes the group, which also removes the group's user assignments. A rollback never force deletes.
+        * `access-removed`: the run updates a group or an access control so that a group with users loses access, by removing an access control from the group or a scope from an access control the group holds. `items` lists what is removed, `userCount` the users of the affected groups.
+        * `still-referenced`: the run deletes a custom scope or access control that an item on the target outside this run still references (an access control that holds the scope, or a group that holds the access control). `items` lists the referencing items.
+
+        Clients must tolerate new reasons and can show `message` for a reason they do not know.
+      type: object
+      required:
+        - reason
+        - message
+      properties:
+        reason:
+          description: Machine-readable case of the breaking change.
+          type: string
+          x-extensible-enum:
+            - group-has-users
+            - access-removed
+            - still-referenced
+        message:
+          description: Human-readable explanation of the case, worded by the service.
+          type: string
+        userCount:
+          description: 'Number of affected users on the target: the users of the deleted group, or of the groups that lose access. Absent when they could not all be counted, and for `still-referenced`.'
+          type: integer
+          minimum: 1
+        items:
+          description: 'Items the reason names: what is removed for `access-removed`, the referencing items for `still-referenced`. Absent when there are none.'
+          type: array
+          items:
+            type: object
+            required:
+              - id
+            properties:
+              id:
+                description: 'Item id with its kind prefix, for example `access-control:order-manager`.'
+                type: string
+              name:
+                description: Display name of the item, when known.
+                type: string
+      example:
+        reason: access-removed
+        message: 'This update removes access control order-manager from a group that has 3 users on the target; they lose that access.'
+        userCount: 3
+        items:
+          - id: 'access-control:order-manager'
+            name: Order manager
     PreviewItem:
       description: Item of a preview job.
       type: object
@@ -6633,13 +6763,12 @@ components:
             - preview
         id:
           description: 'Id of the item, in the form `{area}/{itemId}`, for example `schemas/product-extra`.'
-          type: string
-          pattern: '^(schemas|instances|indexes|agents|cloud-functions|hostings|vsm)/.+$'
+          $ref: '#/components/schemas/JobItemId'
         area:
           $ref: '#/components/schemas/Area'
           description: Content area of the item.
         itemId:
-          description: Id of the item inside its area.
+          description: 'Id of the item inside its area. An `iam` item keeps its kind prefix: `scope:{scopeId}`, `access-control:{id}` or `group:{groupId}`; its job id is `iam/{itemId}`, for example `iam/group:order-managers`.'
           type: string
         name:
           description: Display name of the item.
@@ -6689,6 +6818,12 @@ components:
         requiresAcknowledgement:
           description: 'The item must be listed in `acknowledgedItemIds` to be pushed or installed.'
           type: boolean
+        problem:
+          description: 'Why the item cannot be installed, for example an `iam` item that references a scope or access control that is neither on the target nor in the run. A push or install fails the item with the same message, without writing it. Absent when the item can be installed.'
+          type: string
+        note:
+          description: 'Additional information about an item that can be installed. Absent when there is none.'
+          type: string
       example:
         kind: preview
         id: schemas/product-extra
@@ -6717,8 +6852,7 @@ components:
       properties:
         id:
           description: 'Id of the item, in the form `{area}/{itemId}`, for example `schemas/product-extra`.'
-          type: string
-          pattern: '^(schemas|instances|indexes|agents|cloud-functions|hostings|vsm)/.+$'
+          $ref: '#/components/schemas/JobItemId'
         area:
           $ref: '#/components/schemas/Area'
         name:
@@ -6779,13 +6913,12 @@ components:
             - applied
         id:
           description: 'Id of the item, in the form `{area}/{itemId}`, for example `schemas/product-extra`.'
-          type: string
-          pattern: '^(schemas|instances|indexes|agents|cloud-functions|hostings|vsm)/.+$'
+          $ref: '#/components/schemas/JobItemId'
         area:
           $ref: '#/components/schemas/Area'
           description: Content area of the item.
         itemId:
-          description: Id of the item inside its area.
+          description: 'Id of the item inside its area. An `iam` item keeps its kind prefix: `scope:{scopeId}`, `access-control:{id}` or `group:{groupId}`; its job id is `iam/{itemId}`, for example `iam/group:order-managers`.'
           type: string
         name:
           description: Display name of the item.
@@ -7183,7 +7316,7 @@ components:
       required: true
       schema:
         type: string
-      description: Id of the item inside its area.
+      description: 'Id of the item inside its area. An `iam` item keeps its kind prefix: `scope:{scopeId}`, `access-control:{id}` or `group:{groupId}`; URL-encode it in the path.'
     path_installationId:
       name: installationId
       in: path
