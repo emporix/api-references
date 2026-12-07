@@ -45,7 +45,103 @@ A `CONFIRMED` order now offers the `SHIPPED`, `COMPLETED`, and `DECLINED` transi
 There are no known problems.
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-07" tags="new-feature" %}
+
+## Customer Segment Service - product exclusion from a segment
+
+##### Overview
+
+Item assignments now store `mode` as `INCLUDE` or `EXCLUDE`. A product assigned with `EXCLUDE` does not match that segment, even when a category of the same segment contains the product. Omitting `mode` stores `INCLUDE`. The `customer-segment.item-assignment-created` and `customer-segment.item-assignment-updated` webhook events include `mode`.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Updating an item assignment](https://developer.emporix.io/api-references/api-guides/companies-and-customers/customer-segments/api-reference/items-assignments#put-customer-segment-tenant-segments-segmentid-items-type-itemid) | Accepts an optional `mode`. Stores `INCLUDE` when `mode` or the request body is omitted. Stores `EXCLUDE` for products only. Rejects a category assignment with `EXCLUDE`, and rejects an unsupported `mode` value. |
+| [Updating item assignments to a customer segment in bulk](https://developer.emporix.io/api-references/api-guides/companies-and-customers/customer-segments/api-reference/items-assignments#put-customer-segment-tenant-segments-segmentid-items-type-bulk) | Accepts `mode` on each item with the same rules as a single update. Returns HTTP 207 with a per-item 400 status for a category item with `EXCLUDE`, and still processes the other items. Rejects the whole request when `mode` is unsupported. |
+| [Retrieving all item assignments for a customer segment](https://developer.emporix.io/api-references/api-guides/companies-and-customers/customer-segments/api-reference/items-assignments#get-customer-segment-tenant-segments-segmentid-items) | Returns `mode` on each assignment. Filters stored values with `q`, for example `q=mode:EXCLUDE`. |
+| [Retrieving all item assignments for a customer segment](https://developer.emporix.io/api-references/api-guides/companies-and-customers/customer-segments/api-reference/items-assignments#post-customer-segment-tenant-segments-segmentid-items-search) | Returns `mode` on each assignment. Filters stored values with `q` in the request body, for example `{"q":"mode:EXCLUDE"}`. |
+| [Retrieving an item assignment](https://developer.emporix.io/api-references/api-guides/companies-and-customers/customer-segments/api-reference/items-assignments#get-customer-segment-tenant-segments-segmentid-items-type-itemid) | Returns `mode` on the assignment. |
+| [Retrieving all item assignments for all customer segments](https://developer.emporix.io/api-references/api-guides/companies-and-customers/customer-segments/api-reference/items-assignments#get-customer-segment-tenant-segments-items) | Returns `mode` on each assignment. Filters stored values with `q`, for example `q=mode:EXCLUDE`. |
+| [Checking which items belong to a segment](https://developer.emporix.io/api-references/api-guides/companies-and-customers/customer-segments/api-reference/segments#post-customer-segment-tenant-segments-match) | Omits a product that a segment excludes, including when a category of that segment contains the product. Still returns the product when another requested segment includes it. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
+{% update date="2026-12-04" tags="improvement" %}
+
+## Indexing Service - choice of products kept in search indexes
+
+##### Overview
+
+The new `indexing_indexedProducts` tenant configuration decides on which sites the Indexing Service checks a product before indexing it. On a checked site, a product that is unpublished, has no price, or is unavailable is left out. The configuration applies to every index provider, to webhooks, and to RAG indexing for AI agents. The value is a plain string:
+
+* `ALL` – no site is checked.
+* `DEFAULT_SITE` – every site except the tenant's default site is checked. The default site is the site marked as default in the site settings, or `main` when no site is marked.
+* `VISIBLE` – every site is checked.
+
+When the configuration is not set, BatteryIncluded uses `ALL`, and Algolia and RAG indexing use `DEFAULT_SITE`. Webhooks follow the default of your index provider, or use `DEFAULT_SITE` when your tenant has no index provider.
+
+This changes indexing for existing tenants in the following ways:
+
+* BatteryIncluded no longer leaves out any site for an unpublished, unpriced, or unavailable product. To leave such sites out, set `DEFAULT_SITE` or `VISIBLE`.
+* For Algolia, RAG indexing, and webhooks without BatteryIncluded, the default site is now the site that isn't checked. Before this change, it was the site with the `main` code. If your default site is `main`, nothing changes. Otherwise:
+  * The default site now keeps unpublished, unpriced, and unavailable products. For an unpublished product, webhooks send `index-item.updated` with `published` set to `false` for that site, instead of `index-item.deleted`.
+  * The `main` site is now checked and keeps only the products that pass. Webhooks send `index-item.deleted` for it.
+  * To check the default site again, set `VISIBLE`. No value restores the previous behavior.
+
+A new value takes effect within about 10 minutes and applies to each product on its next update or reindex. You can also change it in Management Dashboard, in **Settings** -> **System Preferences** -> **Products kept in search indexes**. For how to set it with the API, see [How to choose which products are indexed on each site](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/configuration/indexing-service/indexing#how-to-choose-which-products-are-indexed-on-each-site).
+
+##### Known problems
+
+There are no known problems.
+{% endupdate %}
+
+{% update date="2026-12-04" tags="new-feature" %}
+
+## Quote Service - quotes without prices and addresses, and negotiation by employees
+
+##### Overview
+
+An employee can now start a quote before all of its prices and addresses are known, and complete the quote step by step.
+
+A quote item can be created without a price. It has the `MISSING` price status in the response, and the quote has `incompletePricing` set to `true`. The totals of the quote then include only the items with a price. When `legalEntityId` is set, a quote can also be created without `billingAddressId` and `shippingAddressId`. Send both or neither. A quote without addresses is calculated as net only, without tax and gross values.
+
+A quote cannot be set to `OPEN` or `ACCEPTED` while it is incomplete. The request fails with the `400` status code and a new `errorCode` field in the response body: `QUOTE_ITEMS_WITHOUT_PRICE`, `QUOTE_ADDRESS_MISSING`, or `QUOTE_ITEMS_WITHOUT_TAX_CLASS`. To share an incomplete quote with the customer, an employee can move it to `IN_PROGRESS` and send it with the new [Sending a quote to the customer](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#post-quote-tenant-quotes-quoteid-send) endpoint.
+
+An employee can now change the status from `CREATING` or `OPEN` to `IN_PROGRESS` to start a negotiation round. The quote reason is optional for this change.
+
+The new `quote.quote_manage_external_prices` scope allows managing prices of the `EXTERNAL` type on quotes. The existing `cart.cart_manage_external_prices` scope still works.
+
+The changes are backward compatible. Quotes and API clients that always send prices and addresses are not affected.
+
+For details, see [Items without a price](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#items-without-a-price).
+
+##### New endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Sending a quote to the customer](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#post-quote-tenant-quotes-quoteid-send) | Sends a quote in the `IN_PROGRESS` status to the customer in the notification email, with the quote PDF attached. The quote does not change and can be incomplete. |
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Creating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#post-quote-tenant-quotes) | Accepts items without a price, and accepts a quote with `legalEntityId` but without `billingAddressId` and `shippingAddressId`. A price without `priceId` must have the `EXTERNAL` type and `totalNetValue`. Its `tax` object is optional. Prices of the `EXTERNAL` type require the `quote.quote_manage_external_prices` or the `cart.cart_manage_external_prices` scope. |
+| [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) | Lets an employee change the status from `CREATING` or `OPEN` to `IN_PROGRESS` with an optional reason. Rejects changing an incomplete quote to `OPEN` or `ACCEPTED` and returns an `errorCode`. Use the `replace` operation on `/items/{itemId}` to add the first price to an item. The `/items/{itemId}/price` path changes only `totalNetValue` of an existing price. Linking a legal entity without locations clears the addresses of the quote. |
+| [Retrieving quotes](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#get-quote-tenant-quotes) | Returns `incompletePricing` for the quote and `priceStatus` for each item. The `price` of an item and the `billingAddress` and `shippingAddress` of the quote are absent when they are not set. |
+| [Retrieving a single quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#get-quote-tenant-quotes-quoteid) | Returns `incompletePricing` for the quote and `priceStatus` for each item. The `price` of an item and the `billingAddress` and `shippingAddress` of the quote are absent when they are not set. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
+{% update date="2026-12-03" tags="improvement" %}
 
 ## Import Service - chosen records path for HTTP and XML streams
 
@@ -65,7 +161,7 @@ The Import Tool reads records from the path you choose for each stream. An HTTP 
 There are no known problems.
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="new-feature" %}
+{% update date="2026-12-03" tags="new-feature" %}
 
 ## Catalog, Brand, Label, and Schema Services - mixin support for catalogs, brands, and labels
 
@@ -105,7 +201,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="2026-12-02" tags="major-change" %}
+{% update date="2026-12-02" tags="deprecated" %}
 
 ## Approval Service - removal of deprecated fields
 
@@ -126,7 +222,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="2026-12-02" tags="major-change" %}
+{% update date="2026-12-02" tags="deprecated" %}
 
 ## Indexing Service and AI RAG Indexer Service - removal of deprecated endpoints and fields
 
