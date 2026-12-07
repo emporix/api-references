@@ -60,6 +60,7 @@ description: Webhook events related to the creation, update, and deletion of cus
   }
   "metadata": {},
   "mixins": "Map",
+  "mode": "String",
   "segmentId": "String",
   "tenant": "String",
   "type": "String"
@@ -80,6 +81,7 @@ description: Webhook events related to the creation, update, and deletion of cus
   }
   "metadata": {},
   "mixins": "Map",
+  "mode": "String",
   "segmentId": "String",
   "tenant": "String",
   "type": "String"
