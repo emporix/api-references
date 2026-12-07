@@ -350,7 +350,7 @@ In `SITE` scope, each new customer gets an owning site, stored in the `siteCode`
 
 Each account is a separate customer with its own customer number. In `SITE` scope, addresses, customer groups, segment assignments, legal entity assignments, consents, and the activation status belong to one account and are not shared with the same person's accounts on other sites.
 
-The requests in `SITE` scope name the site in the `siteCode` field or query parameter, with two exceptions. The password reset request uses the `site` field. Social login and token exchange requests usually take the site from their configuration entry. Use the site codes defined in the [Site Settings Service](../../configuration/site-settings-service/site-settings.md).
+The requests in `SITE` scope name the site in the `siteCode` field or query parameter, with two exceptions. The password reset request uses the `site` field. Social login and token exchange requests usually take the site from their configuration entry. Use the site codes defined in the [Site Settings Tutorial](../../configuration/site-settings-service/site-settings.md).
 
 The following steps show how to check the scope, sign up and log in a customer on a site, check the site of a token, use social login or token exchange, reset a password, and resend the activation link when the scope is `SITE`.
 

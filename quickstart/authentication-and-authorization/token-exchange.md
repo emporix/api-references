@@ -39,7 +39,7 @@ Call the Emporix Token Exchange endpoint using the `POST https://api.emporix.io/
 
 * `subjectAccessToken` - The token received from the external IDP.
 * `config` - The relevant configuration key; typically it corresponds to the site configuration (for example `Site_DE`).
-* `siteCode` - Optional. The site of the customer account, for tenants whose `customerAccountScope` is `SITE` and whose configuration entry serves several sites. When the entry of each site has `site_code`, omit this parameter. For more information, see [Site-scoped customer accounts](#site-scoped-customer-accounts).
+* `siteCode` - The site of the customer account when the tenant's `customerAccountScope` is `SITE`. Required when the selected configuration entry has no `site_code`, for example an entry that serves several sites. Otherwise, omit it. For more information, see [Site-scoped customer accounts](#site-scoped-customer-accounts).
 
 {% endstep %}
 

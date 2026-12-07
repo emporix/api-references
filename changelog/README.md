@@ -81,7 +81,7 @@ There are no known problems.
 
 ##### Overview
 
-Carts now stay on the owning site of their customer. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is `SITE` have an owning site. Carts of customers without an owning site get the tenant's default site when `siteCode` is omitted.
+Carts now stay on the owning site of their customer. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. Carts of customers without an owning site get the tenant's default site when `siteCode` is omitted.
 
 Endpoints that work on a single cart return `403` when the cart is on a site other than the site of the customer's access token. This check does not apply to callers with the `cart.cart_manage` scope.
 
@@ -122,7 +122,7 @@ There are no known problems.
 
 ##### Overview
 
-Orders now stay on the owning site of their customer, and customers see only orders on the site of their access token. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is `SITE` have an owning site.
+Orders now stay on the owning site of their customer, and customers see only orders on the site of their access token. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site.
 
 The release brings the following changes:
 
@@ -156,7 +156,7 @@ There are no known problems.
 
 ##### Overview
 
-The checkout now checks the site of the customer's access token, and the guest email check follows the tenant's `customerAccountScope` configuration. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is `SITE` have an owning site.
+The checkout now checks the site of the customer's access token, and the guest email check follows the tenant's `customerAccountScope` configuration. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site.
 
 For how a customer gets an owning site, see [How to manage site-scoped customer accounts](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts).
 
@@ -178,7 +178,7 @@ There are no known problems.
 
 ##### Overview
 
-Quotes now respect the owning site of their customer, and the customer lookup by email address follows the tenant's `customerAccountScope` configuration. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is `SITE` have an owning site. A customer with an owning site can be the customer of a quote only for that site. A customer without an owning site can be the customer of a quote for any site.
+Quotes now respect the owning site of their customer, and the customer lookup by email address follows the tenant's `customerAccountScope` configuration. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. A customer with an owning site can be the customer of a quote only for that site. A customer without an owning site can be the customer of a quote for any site.
 
 For how a customer gets an owning site, see [How to manage site-scoped customer accounts](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts).
 
@@ -201,7 +201,7 @@ There are no known problems.
 
 ##### Overview
 
-Session contexts of a customer with an owning site now stay on that site. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is `SITE` have an owning site. Anonymous sessions and sessions of customers without an owning site are not affected.
+Session contexts of a customer with an owning site now stay on that site. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. Anonymous sessions and sessions of customers without an owning site are not affected.
 
 For how a customer gets an owning site, see [How to manage site-scoped customer accounts](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts).
 
@@ -224,7 +224,7 @@ There are no known problems.
 
 ##### Overview
 
-Customer segments now accept only customers that belong to the segment's site. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is `SITE` have an owning site. Customers without an owning site, and segments without a site, are not restricted.
+Customer segments now accept only customers that belong to the segment's site. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. Customers without an owning site, and segments without a site, are not restricted.
 
 For how a customer gets an owning site, see [How to manage site-scoped customer accounts](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts).
 
