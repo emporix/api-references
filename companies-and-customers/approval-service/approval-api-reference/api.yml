@@ -1095,6 +1095,7 @@ components:
                 - /approverComment
                 - /resource/deliveryWindow*
           type: string
+          description: Path of the field to change. To change `/status`, use `replace` and pass the new status in `value`.
         value:
           anyOf:
             - $ref: '#/components/schemas/approvalStatus'
