@@ -4,7 +4,7 @@ info:
   version: ''
   description: |
     The Customer Management service allows you to manage customers in your system.
-    
+
     **Key Features**:
       * Upsert support that enables seamless updates and inserts.
   contact:
@@ -963,23 +963,25 @@ components:
           type: string
           description: The unique identifier of the legal entity registration.
     restrictions:
-      title: Restriction
+      title: Restrictions
       type: array
-      maximum: 1
+      maxItems: 1
       nullable: true
-      description: List of restrictions which determine who can view or manage the Legal Entity.
+      description: |
+        Access control identifier that determines which employees can view or manage the legal entity. The list holds at most one value.
+
+        **Value at creation**: The legal entity gets the value sent in the request. The service does not set the restriction from a site code, even if `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`. A legal entity created during B2B customer sign-up gets the restriction of the customer who signed up.
+
+        **Changing the value**: Only a caller with the `customermanagement.legalentity_manage` scope can set or change the restriction. An update replaces the whole legal entity, so send the restriction again with every update.
+
+        **Restriction-limited access**: A restriction-limited scope, such as `customermanagement.legalentity_manage--DE#AT`, gives access only to legal entities whose restriction is one of the values in the scope suffix. The service does not return other legal entities, including legal entities without a restriction, and responds with `404` when you retrieve or update one of them. A caller with such a scope must set the restriction to one of these values.
+
+        **Validation**: The value must be one of the restrictions configured for the tenant.
+
+        For more information, see [Site Permissions](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/authentication-and-authorization/authorization/site-permissions).
       items:
         type: string
-        description: |
-          Access control identifier that determines who can view or manage the Legal Entity.
-          
-          **Purpose**: Restricts Legal Entity visibility based on scope permissions. Only users/applications 
-          with matching restrictions scopes can access Legal Entities with a specific restrictions value.
-          
-          **Access Control**:
-          - *Reading*: Users can only query and view Legal Entities whose `restrictions` value matches one of their authorized restrictions.
-          
-          **Validation**: The value must exist in the tenant's configured list of valid restrictions.
+        description: Restriction value, for example a site code.
         example: "DE"
     legalEntityCreate:
       title: Legal Entity create payload
@@ -2030,7 +2032,7 @@ components:
       in: query
       name: sort
       required: false
-      description: "Fields to sort the response data by following order of the parameters from left to right. Can contain multiple fields in format:\_field name:sort direction\_separated by a comma. The colon with\_sort direction\_parameter is redundant and descending order is taken only if it is equal to\_desc\_or\_DESC. Ascending order is considered in any other case."
+      description: "Fields to sort the response data by following order of the parameters from left to right. Can contain multiple fields in format: field name:sort direction separated by a comma. The colon with sort direction parameter is redundant and descending order is taken only if it is equal to desc or DESC. Ascending order is considered in any other case."
       schema:
         type: string
         example: 'name,metadata.createdAt:desc'

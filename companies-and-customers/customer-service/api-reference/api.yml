@@ -125,7 +125,7 @@ paths:
                   type: string
                   description:  |
                     A standard query parameter is used to search for specific values. 
-                    
+
                     See: [Standard Practices - Query parameter](https://developer.emporix.io/api-documentation/standard-practices/q-param)
             examples:
               search for products:
@@ -778,7 +778,7 @@ paths:
 
         If `emailReminderDate` is omitted, the service defaults to 7 days before `retentionEndDate`, or to tomorrow when that default would fall on or before today.
         If `emailNotificationsEnabled` is omitted, the service defaults to `true`. When `false`, customers do not receive any emails regarding the migration.
-        
+
         If emails should include links to the storefront (password reset or login page), or a non-standard email template is required, please contact Emporix support.
       security:
         - OAuth2:
@@ -1076,17 +1076,22 @@ components:
       type: string
       nullable: true
       description: |
-        Access control identifier that determines who can view or manage the customer.
-        
-        **Purpose**: Restricts customer visibility based on scope permissions. Only users/applications 
-        with matching restriction scopes can access customers with a specific restriction value.
-        
-        **Access Control**:
-        - *Reading*: Users can only query and view customers with the `restriction` value that matches one of their authorized restrictions.
-        
-        **Validation**: The value must exist in the tenant's configured list of valid restrictions.
-        
-        **Site Synchronization**: If the `restriction` property is not set with tenant configuration property `enableSyncBetweenRestrictionsAndSiteCodes` set to `true`, the `restriction` field automatically syncs with `preferredSite` property.
+        Access control identifier that determines which employees can view or manage the customer. The restriction does not limit the sites on which the customer can shop.
+
+        **Value at creation**: The service sets the restriction in the following order:
+        1. The value sent in the request
+        2. The customer's `preferredSite`, if `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`
+        3. No restriction
+
+        Customer sign-up ignores a restriction sent in the request. Customers created through social login or token exchange get no restriction. The restriction does not change when the `preferredSite` changes later.
+
+        **Changing the value**: Only a caller with the `customer.customer_manage` scope can set or change the restriction. A customer cannot set or change it.
+
+        **Restriction-limited access**: A restriction-limited scope, such as `customer.customer_manage--DE#AT`, gives access only to customers whose restriction is one of the values in the scope suffix. The service does not return other customers, including customers without a restriction, and responds with `404` when you retrieve or update one of them. A caller with such a scope must set the restriction to one of these values.
+
+        **Validation**: The value must be one of the restrictions configured for the tenant.
+
+        For more information, see [Site Permissions](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/authentication-and-authorization/authorization/site-permissions).
       example: "DE"
     CustomerCreateDto:
       type: object
