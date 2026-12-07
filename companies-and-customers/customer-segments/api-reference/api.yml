@@ -1082,7 +1082,7 @@ paths:
         - Items Assignments
       description: |
 
-        Retrieves all item assignments for all customer segments. Each assignment includes `mode`. Filters stored values with the `q` parameter, for example `q=mode:EXCLUDE`.
+        Retrieves all item assignments for all customer segments. Each assignment includes `mode`. Filters stored values with the `q` parameter, for example `q=mode:EXCLUDE`. An assignment stored without `mode` is returned as `INCLUDE`, but does not match `q=mode:INCLUDE`.
       security:
         - CustomerAccessToken: []
         - OAuth2:
@@ -1126,7 +1126,7 @@ paths:
         - Items Assignments
       description: |
 
-        Retrieves all item assignments for a given customer segment. Each assignment includes `mode`. Filters stored values with the `q` parameter, for example `q=mode:EXCLUDE`.
+        Retrieves all item assignments for a given customer segment. Each assignment includes `mode`. Filters stored values with the `q` parameter, for example `q=mode:EXCLUDE`. An assignment stored without `mode` is returned as `INCLUDE`, but does not match `q=mode:INCLUDE`.
       security:
         - CustomerAccessToken: []
         - OAuth2:
@@ -1168,7 +1168,7 @@ paths:
         - Items Assignments
       description: |
 
-        Retrieves all item assignments for a given customer segment. Each assignment includes `mode`. Filters stored values with `q` in the request body, for example `{"q":"mode:EXCLUDE"}`.
+        Retrieves all item assignments for a given customer segment. Each assignment includes `mode`. Filters stored values with `q` in the request body, for example `{"q":"mode:EXCLUDE"}`. An assignment stored without `mode` is returned as `INCLUDE`, but does not match `mode:INCLUDE`.
       security:
         - CustomerAccessToken: []
         - OAuth2:
@@ -1493,12 +1493,13 @@ components:
           type: array
           items:
             type: string
-        site:
+        siteCode:
           type: string
+          description: Code of the site to check the items for.
       required:
         - items
         - segmentIds
-        - site
+        - siteCode
     CustomerAssignmentUpsert:
       type: object
       description: |
@@ -1651,6 +1652,7 @@ components:
               type: string
               description: |
                 Assignment mode returned for every item assignment. Possible values are `INCLUDE` and `EXCLUDE`.
+                When `mode` was omitted on create or update, or the assignment was stored without it, `INCLUDE` is returned.
               enum:
                 - INCLUDE
                 - EXCLUDE

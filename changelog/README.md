@@ -31,7 +31,7 @@ layout:
 
 ##### Overview
 
-Item assignments now store `mode` as `INCLUDE` or `EXCLUDE`. A product assigned with `EXCLUDE` does not match that segment, even when a category of the same segment contains the product. Omitting `mode` stores `INCLUDE`.
+Item assignments now store `mode` as `INCLUDE` or `EXCLUDE`. A product assigned with `EXCLUDE` does not match that segment, even when a category of the same segment contains the product. Omitting `mode` stores `INCLUDE`. The `customer-segment.item-assignment-created` and `customer-segment.item-assignment-updated` webhook events include `mode`.
 
 ##### Updated endpoints
 
