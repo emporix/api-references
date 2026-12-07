@@ -246,7 +246,7 @@ The `legalEntityId` parameter is optional. Use it when you want to associate the
 
 Token validation allows you to verify whether a token is still valid and retrieve information about the token, such as expiration time, scopes, and associated session details. Validate tokens before making authenticated requests to ensure the token hasn't expired or been revoked. This helps prevent authentication errors and allows you to proactively refresh tokens before they expire.
 
-Send a request to the [Validate a token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#get-customer-tenant-validateauthtoken) endpoint.
+Send a request to the [Validating a token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#get-customer-tenant-validateauthtoken) endpoint.
 
 {% hint style="warning" %}
 Authorize the request with the customer access token.
@@ -414,7 +414,7 @@ curl -i -X POST \
   }'
 ```
 
-The site becomes the customer's owning site. The same email address can sign up again on another site, which creates a separate customer account.
+The site becomes the customer's owning site. The same email address can sign up again on another site, which creates a separate customer account. As in `TENANT` scope, a new account is inactive until it is activated, unless double opt-in is used. Each account is activated separately, so activate the account on every site where the customer signs up. For the steps, see [Activating customer account as an employee](#activating-customer-account-as-an-employee).
 
 The request returns an error in the following cases:
 
@@ -453,7 +453,7 @@ The request returns `401` when `siteCode` is missing, or when the email address 
 {% step %}
 ##### Checking the site of a customer token
 
-To see which site a customer access token belongs to, send a request to the [Validate a token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#get-customer-tenant-validateauthtoken) endpoint. Authorize the request with the customer access token.
+To see which site a customer access token belongs to, send a request to the [Validating a token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#get-customer-tenant-validateauthtoken) endpoint. Authorize the request with the customer access token.
 
 ```bash
 curl -i -X GET \

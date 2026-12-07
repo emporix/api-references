@@ -98,8 +98,6 @@ curl -i -X POST
 
 {% hint style="info" %}
 A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` configuration is set to `SITE` get an owning site, which cannot be changed. To learn how a customer gets an owning site, see the [Customer Service (Customer Managed) Tutorial](../../companies-and-customers/customer-management/customer-management-tutorial.md#how-to-manage-site-scoped-customer-accounts).
-
-After login, updates to the session context of a customer with an owning site keep it on that site. A `siteCode` other than the owning site returns `400`, and the session context is not changed. This applies to [Partially updating own session context](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/session-context/api-reference/own-session-management#patch-session-context-tenant-me-context) and to [Updating a session context](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/session-context/api-reference/session-management#put-session-context-tenant-context-sessionid). For the second endpoint, the `customerId` in the request body is checked, and a missing or blank `siteCode` is set to the owning site. Anonymous sessions and customers without an owning site are not affected.
 {% endhint %}
 
 ### Retrieve a session context by using a session Id
@@ -212,6 +210,10 @@ For example, it's raining in the user's location, so the list of suggested produ
 
 {% hint style="warning" %}
 You can also implement a mechanism allowing users to manage and modify their own sessions and session contexts by calling the [Adding a new attribute to a session context](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/session-context/api-reference/session-context-modification#post-session-context-tenant-context-sessionid-attributes) endpoint on the storefront.
+{% endhint %}
+
+{% hint style="info" %}
+Updates to the session context of a customer with an owning site keep it on that site. A customer has an owning site when the customer's `siteCode` is set, as described in [Create a customer session](#create-a-customer-session). A `siteCode` other than the owning site returns `400`, and the session context is not changed. This applies to [Partially updating own session context](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/session-context/api-reference/own-session-management#patch-session-context-tenant-me-context) and to [Updating a session context](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/session-context/api-reference/session-management#put-session-context-tenant-context-sessionid). For the second endpoint, the `customerId` in the request body is checked, and a missing or blank `siteCode` is set to the owning site. Anonymous sessions and customers without an owning site are not affected.
 {% endhint %}
 
 In the following example, we add an attribute by sending a request to the [Adding a new attribute to a session context](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/session-context/api-reference/session-context-modification#post-session-context-tenant-context-sessionid-attributes) endpoint with the `sessioncontext.context_manage` scope (with underscore in `session_context`).

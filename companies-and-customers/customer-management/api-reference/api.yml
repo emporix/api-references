@@ -456,7 +456,7 @@ paths:
     get:
       tags:
         - Authentication and authorization
-      summary: Validate a token
+      summary: Validating a token
       description: "Checks whether a token is valid. If the token is invalid, it returns a 401 status code. If the token is valid, it provides the token details, including `siteCode`, the site of the customer's access token."
       operationId: GET-customer-validate-token
       parameters:
