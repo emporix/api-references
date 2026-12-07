@@ -2580,7 +2580,7 @@ components:
         provider:
           allOf:
             - $ref: '#/components/schemas/RagLlmProvider'
-          description: For this type, it should be set to 'emporix_openai'.
+          description: For this type, it must be set to 'emporix_openai'.
       required:
         - provider
     OpenAiRagEmporixEmbeddingNativeToolConfig:
@@ -2589,7 +2589,7 @@ components:
         provider:
           allOf:
             - $ref: '#/components/schemas/RagLlmProvider'
-          description: For this type, it should be set to 'openai'.
+          description: For this type, it must be set to 'openai'.
         model:
           type: string
           description: OpenAI LLM model to be used for generating embeddings for indexed products and user's input query.
@@ -2624,7 +2624,7 @@ components:
         provider:
           allOf:
             - $ref: '#/components/schemas/RagLlmProvider'
-          description: For this type, it should be set to 'self_hosted_ollama'.
+          description: For this type, it must be set to 'self_hosted_ollama'.
         model:
           type: string
           description: Ollama LLM model to be used for generating embeddings for indexed products and user's input query.

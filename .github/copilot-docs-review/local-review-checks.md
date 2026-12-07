@@ -130,7 +130,7 @@ Changelog **not** required for:
 
 A new enum value always needs an entry, even when nothing else changes: clients generated from the spec can reject a response that contains a value they do not know.
 
-**Flag as missing changelog:** a PR changes any API spec file but does not add a corresponding `{% update %}` block in `changelog/README.md`.
+**Flag as missing changelog:** a PR changes an API spec file in a way the list above does not exempt, or adds an enum value, but does not add a corresponding `{% update %}` block in `changelog/README.md`.
 
 ## Repo-specific fit checks
 

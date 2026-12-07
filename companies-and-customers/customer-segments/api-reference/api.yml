@@ -1670,6 +1670,9 @@ components:
         id:
           type: string
           description: Unique identifier of an existing category.
+        parentId:
+          type: string
+          description: Identifier of the parent category. Present on subcategories.
         code:
           type: string
           description: Unique code of an existing category.
@@ -1714,9 +1717,9 @@ components:
           description: Indicates if the category is assigned to any segment.
         subcategories:
           type: array
+          description: Subcategories of this category.
           items:
-            type: object
-            description: Subcategories of this category.
+            $ref: '#/components/schemas/CategoryTreeNode'
       required:
         - id
         - code
