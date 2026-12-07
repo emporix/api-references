@@ -2493,9 +2493,9 @@ components:
           description: |-
             Gross price (if the `includesTax` field is set to `true`) or net price (if the `includesTax` field is set to `false`).
 
-            This field should contain by a number where the cent part is separated by a dot sign - such as `12.99`.
+            Use a dot as the decimal separator, for example `12.99`.
 
-            **Note**: The cent part of the price is not limited to two digits. You can specify the price with any precision.
+            **Note**: The price isn't limited to two decimal places. In responses, price values are rounded half up to 15 decimal places.
       required:
         - priceValue
     tierValueRetrieval:
@@ -2507,7 +2507,10 @@ components:
           description: An identifier of a tier. The ID is required only if the `priceModelId` is provided. If the price model is the default, the tier value is automatically assigned according to the default price model.
         priceValue:
           type: number
-          description: Gross price (if the `includesTax` field is set to `true`) or net price (if the `includesTax` field is set to `false`).
+          description: |-
+            Gross price (if the `includesTax` field is set to `true`) or net price (if the `includesTax` field is set to `false`).
+
+            The value is rounded half up to 15 decimal places.
       required:
         - priceValue
     priceModelDefinitionCreation:
@@ -2756,19 +2759,19 @@ components:
           description: |-
             Represents an original value without any discounts for a single unit of the requested item (PRODUCT or SKU). The value is a gross price (if includesTax is true) or net price (if includesTax is false).
 
-            It's worth to mention that the cent part is not limited just to two digits. For example, if the price is for one piece of screw, it could look like this: 0.0000317
+            The value isn't limited to two decimal places. For example, the price of a single screw can be `0.0000317`. The value is rounded half up to 15 decimal places.
         effectiveValue:
           type: number
           description: |-
             Represents a value with a discount (if applicable) for a single unit of the requested item (PRODUCT or SKU). The value is a gross price (if includesTax is true) or net price (if includesTax is false).
 
-            It's worth to mention that the cent part is not limited just to two digits. For example, if the price is for one piece of screw, it could look like this: 0.0000317
+            The value isn't limited to two decimal places. For example, the price of a single screw can be `0.0000317`. The value is rounded half up to 15 decimal places.
         totalValue:
           type: number
           description: |-
             Represents a total value with a discount (if applicable) for all units of the requested item (PRODUCT or SKU). The value is a gross price (if includesTax is true) or net price (if includesTax is false).
 
-            It's worth to mention that the cent part is not limited just to two digits. For example, if the price is for one piece of screw, it could look like this: 0.0000317
+            The value isn't limited to two decimal places. For example, the price of a single screw can be `0.0000317`. The value is rounded half up to 15 decimal places.
         quantity:
           $ref: '#/components/schemas/measurementUnit'
         salePrice:
@@ -3020,9 +3023,9 @@ components:
                   priceValue:
                     type: number
                     description: |-
-                      This field should contain a net price given by a number where the cent part is separated by a dot sign - such as `12.99`.
+                      Net price. Use a dot as the decimal separator, for example `12.99`.
 
-                      **Note**: The cent part of the price is not limited to two digits. You can specify the price with any precision.
+                      **Note**: The price isn't limited to two decimal places. In responses, price values are rounded half up to 15 decimal places.
     priceListPriceCreation:
       title: priceListPriceCreation
       allOf:
