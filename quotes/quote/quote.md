@@ -23,10 +23,6 @@ layout:
 
 The Quote Service allows you to send email notifications to customers every time a new quote is created or updated by the customers themselves or by an employee on their behalf.
 
-{% hint style="danger" %}
-The Emporix API Quote Service is only available to tenants that use the Price v2 API Service.
-{% endhint %}
-
 ## Quote statuses
 
 The Quote Service supports the following status values:

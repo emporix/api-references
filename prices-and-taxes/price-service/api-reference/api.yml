@@ -606,7 +606,10 @@ paths:
             - price.price_manage
       responses:
         '200':
-          description: OK
+          description: |-
+            The prices were successfully matched.
+
+            Returns one matched price for each requested item that has a price. Items without a matching price are not included.
           content:
             application/json:
               schema:
@@ -744,7 +747,10 @@ paths:
         The list of items is also needed as body parameter (similar to the other endpoint).
       responses:
         '200':
-          description: The prices were successfully matched.
+          description: |-
+            The prices were successfully matched.
+
+            Returns one matched price for each requested item that has a price. Items without a matching price are not included.
           content:
             application/json:
               schema:
