@@ -16,8 +16,7 @@ The Order Service is divided into two categories based on who manages the orders
 
 ## Order statuses
 
-The Order Service supports the following status values:
-These statuses are aligned with the Management Dashboard Orders guide.
+The Order Service supports the following status values. They are aligned with the Management Dashboard Orders guide.
 
 | Status         | Description                            | Set By            | When Used                                                      |
 | -------------- | -------------------------------------- | ----------------- | -------------------------------------------------------------- |
@@ -28,16 +27,19 @@ These statuses are aligned with the Management Dashboard Orders guide.
 | `COMPLETED`    | Order request is finalized and realized| System/Employee   | Order lifecycle is finished successfully                       |
 | `DECLINED`     | Order could not be realized or canceled| Customer/Employee | Order is canceled by customer or declined during processing    |
 
-Possible status transitions:
+### Status transitions
 
-* `IN_CHECKOUT` -> `CREATED`
-* `IN_CHECKOUT` -> `DECLINED`
-* `CREATED` -> `CONFIRMED`
-* `CREATED` -> `DECLINED`
-* `CONFIRMED` -> `SHIPPED`
-* `CONFIRMED` -> `COMPLETED`
-* `CONFIRMED` -> `DECLINED`
-* `SHIPPED` -> `COMPLETED`
+When you change the order status with the Updating order status endpoint ([employee](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#post-order-v2-tenant-salesorders-orderid-transitions) or [customer](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-customer-managed#post-order-v2-tenant-orders-orderid-transitions) version), the Order Service accepts only the transitions available for the order's current status. Employees and customers can use different transitions:
+
+| Current status          | Employee transitions                 | Customer transitions |
+| ----------------------- | ------------------------------------ | -------------------- |
+| `IN_CHECKOUT`           | `CREATED`, `DECLINED`                | None                 |
+| `CREATED`               | `CONFIRMED`, `DECLINED`              | `DECLINED`           |
+| `CONFIRMED`             | `SHIPPED`, `COMPLETED`, `DECLINED`   | `DECLINED`           |
+| `SHIPPED`               | `COMPLETED`                          | None                 |
+| `COMPLETED`, `DECLINED` | None                                 | None                 |
+
+If you send the order's current status, the order doesn't change. If you send a status that isn't an available transition, the request is refused with `403`. To check which transitions an order offers, see [Check the status transitions](order.md#check-the-status-transitions).
 
 {% hint style="info" %}
 The initial order status depends on the checkout flow. Standard checkout orders are typically created with `CREATED`, while invoice or payment flows can start in `IN_CHECKOUT`.
@@ -47,9 +49,9 @@ To audit all status changes for an order, use the historical transitions endpoin
 
 ### Add shipment data to an order
 
-A `CONFIRMED` order offers the `SHIPPED`, `COMPLETED`, and `DECLINED` transitions whether or not it has shipment data. You can change the status to `SHIPPED` without adding shipments first.
+You can change a `CONFIRMED` order to `SHIPPED` without adding shipments first.
 
-Shipment details are optional. Add them when you know the carrier, tracking number, or shipping and expected delivery dates, so that the order keeps the shipping details for your fulfillment processes. You can add them before or after you change the status, as described in [Change the order status](order.md#change-the-order-status). To check which transitions an order offers, see [Check the status transitions](order.md#check-the-status-transitions).
+Shipment details are optional. Add them when you know the carrier, tracking number, or shipping and expected delivery dates, so that carriers and tracking numbers stay available for fulfillment. You can add them before or after you change the status, as described in [Change the order status](order.md#change-the-order-status).
 
 To add shipment details, use [Updating an order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#put-order-v2-tenant-salesorders-orderid) or [Partially updating an order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#patch-order-v2-tenant-salesorders-orderid). Each shipment requires `shippedDate` and `carrier`.
 
@@ -315,19 +317,17 @@ curl 'https://api.emporix.io/order-v2/{tenant}/orders' \
 {% step %}
 ##### Change the order status
 
-* As a merchant, when the order has been prepared and dispatched, change the order status to `SHIPPED`. Send the request to the [Partially updating an order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#patch-order-v2-tenant-salesorders-orderid) endpoint.
+* As a merchant, when a `CONFIRMED` order has been prepared and dispatched, change the order status to `SHIPPED`. Send the request to the [Updating order status](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#post-order-v2-tenant-salesorders-orderid-transitions) endpoint. The endpoint accepts only the transitions available for the order's current status, so an order in the `CREATED` status must be `CONFIRMED` first. A `CONFIRMED` order can change to `SHIPPED` whether or not it has shipment data.
 
 ```bash
-curl --location --request PATCH 'https://api.emporix.io/order-v2/{tenant}/salesorders/{orderId}?recalculate=false' \
-  --header 'Content-Type: application/json' \
-  --header 'Accept: application/json' \
+curl -L --request POST \
+  'https://api.emporix.io/order-v2/{tenant}/salesorders/{orderId}/transitions' \
   --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
-  --data '{
-  "status": "SHIPPED"
-  }'
+  --header 'Content-Type: application/json' \
+  --data '{"status": "SHIPPED"}'
 ```
 
-* As a customer, you can only change the order status from `CREATED` to `DECLINED` if for any reason you need to cancel the order. To decline the order, send the request to the [Updating order status](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-customer-managed#post-order-v2-tenant-orders-orderid-transitions) endpoint.
+* As a customer, you can only change the order status from `CREATED` or `CONFIRMED` to `DECLINED` if for any reason you need to cancel the order. To decline the order, send the request to the [Updating order status](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-customer-managed#post-order-v2-tenant-orders-orderid-transitions) endpoint.
 
 **Standard (customer access token):**
 
