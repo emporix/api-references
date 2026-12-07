@@ -3023,7 +3023,7 @@ components:
                   priceValue:
                     type: number
                     description: |-
-                      Net price. Use a dot as the decimal separator, for example `12.99`.
+                      Gross price (if the `includesTax` field of the price model is set to `true`) or net price (if it's set to `false`). Use a dot as the decimal separator, for example `12.99`.
 
                       **Note**: The price isn't limited to two decimal places. In responses, price values are rounded half up to 15 decimal places.
     priceListPriceCreation:
