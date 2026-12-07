@@ -317,7 +317,7 @@ curl 'https://api.emporix.io/order-v2/{tenant}/orders' \
 {% step %}
 ##### Change the order status
 
-* As a merchant, when a `CONFIRMED` order has been prepared and dispatched, change the order status to `SHIPPED`. Send the request to the [Updating order status](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#post-order-v2-tenant-salesorders-orderid-transitions) endpoint. The endpoint accepts only the transitions available for the order's current status, so an order in the `CREATED` status must be `CONFIRMED` first. Shipment details are optional, see [Add shipment data to an order](order.md#add-shipment-data-to-an-order).
+* As a merchant, when a `CONFIRMED` order has been prepared and dispatched, change the order status to `SHIPPED`. Send the request to the [Updating order status](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#post-order-v2-tenant-salesorders-orderid-transitions) endpoint. The endpoint requires the `order.order_update` scope and accepts only the transitions available for the order's current status. An order in the `CREATED` status must be `CONFIRMED` first: send the same request with `"status": "CONFIRMED"`, then with `"status": "SHIPPED"`. Shipment details are optional, see [Add shipment data to an order](order.md#add-shipment-data-to-an-order).
 
 ```bash
 curl -L --request POST \
