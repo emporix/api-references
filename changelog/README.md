@@ -46,7 +46,7 @@ The import limits now include the monthly import limit and say whether the Impor
 There are no known problems.
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="new-feature" %}
+{% update date="2026-12-07" tags="new-feature" %}
 
 ## Customer Segment Service - product exclusion from a segment
 
