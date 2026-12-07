@@ -29,7 +29,7 @@ paths:
 
         Searches documents of one type. The `search.search_read` scope is required.
 
-        For a direct search, the body names an index and supplies queries, a filter, or both. A list of queries matches when any query matches. An `and` group matches when every query matches. An `or` group matches when any query matches. Filters narrow the matches. The response is a JSON array of matching documents. When `fields` is omitted, each document also includes `_score`.
+        For a direct search, the body names an index and supplies queries, a filter, or both. `queries` is an `and` group, an `or` group, or one query. An `and` group matches when every query matches. An `or` group matches when any query matches. The API also accepts an array of queries as shorthand for an `or` group. Filters narrow the matches. The response is a JSON array of matching documents. When `fields` is omitted, each document also includes `_score`.
 
         When the body contains `searchQueryId`, the request runs a saved search. `query` is required. The saved search supplies the index, the filters, and the query shape. `query` replaces the text of every search term. A saved search that contains only filters keeps those filters.
 
