@@ -710,7 +710,7 @@ paths:
       description: |
         Updates the status of a specific order. To be used by customers on the storefront.
 
-        **Note**: Customers can only change the order status from `CREATED` or `CONFIRMED` to `DECLINED`.
+        **Note**: Customers can change the order status only from `CREATED` or `CONFIRMED` to `DECLINED`.
 
         **Authentication:** Standard is customer token. Alternatively, use access token (client credentials) with `saas-token` header. Scope `order.order_updateascustomer` applies when using client credentials.
       security:
