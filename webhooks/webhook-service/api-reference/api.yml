@@ -1433,11 +1433,18 @@ components:
         * `SVIX_SHARED` – `svix_shared`
         * `HTTP` – `http`
     WebhookConfigUpdate:
+      type: object
       description: Webhook configuration. The value of `provider` determines the type of `configuration`.
-      oneOf:
-        - $ref: '#/components/schemas/SvixSharedWebhookConfigUpdate'
-        - $ref: '#/components/schemas/SvixWebhookConfigUpdate'
-        - $ref: '#/components/schemas/HttpWebhookConfigUpdate'
+      properties:
+        active:
+          type: boolean
+          description: Indicates whether a given configuration is active. Only one configuration can be active at a time.
+        provider:
+          allOf:
+            - $ref: '#/components/schemas/Provider'
+          description: Indicates which provider should be used. Determines the type of `configuration`.
+      required:
+        - provider
       discriminator:
         propertyName: provider
         mapping:
@@ -1446,37 +1453,42 @@ components:
           HTTP: '#/components/schemas/HttpWebhookConfigUpdate'
     SvixSharedWebhookConfigUpdate:
       allOf:
-        - $ref: '#/components/schemas/AbstractWebhookConfig'
+        - $ref: '#/components/schemas/WebhookConfigUpdate'
         - type: object
-          required:
-            - provider
           properties:
             configuration:
               $ref: '#/components/schemas/EmptyConfiguration'
     SvixWebhookConfigUpdate:
       allOf:
-        - $ref: '#/components/schemas/AbstractWebhookConfig'
+        - $ref: '#/components/schemas/WebhookConfigUpdate'
         - type: object
-          required:
-            - provider
           properties:
             configuration:
               $ref: '#/components/schemas/SvixConfig'
     HttpWebhookConfigUpdate:
       allOf:
-        - $ref: '#/components/schemas/AbstractWebhookConfig'
+        - $ref: '#/components/schemas/WebhookConfigUpdate'
         - type: object
-          required:
-            - provider
           properties:
             configuration:
               $ref: '#/components/schemas/HttpConfig'
     WebhookConfigCreation:
+      type: object
       description: Webhook configuration to create. The value of `provider` determines the type of `configuration`.
-      oneOf:
-        - $ref: '#/components/schemas/SvixSharedWebhookConfigCreation'
-        - $ref: '#/components/schemas/SvixWebhookConfigCreation'
-        - $ref: '#/components/schemas/HttpWebhookConfigCreation'
+      properties:
+        active:
+          type: boolean
+          description: Indicates whether a given configuration is active. Only one configuration can be active at a time.
+        provider:
+          allOf:
+            - $ref: '#/components/schemas/Provider'
+          description: Indicates which provider should be used. Determines the type of `configuration`.
+        code:
+          allOf:
+            - $ref: '#/components/schemas/ConfigCode'
+      required:
+        - provider
+        - code
       discriminator:
         propertyName: provider
         mapping:
@@ -1485,23 +1497,25 @@ components:
           HTTP: '#/components/schemas/HttpWebhookConfigCreation'
     SvixSharedWebhookConfigCreation:
       allOf:
-        - $ref: '#/components/schemas/SvixSharedWebhookConfigUpdate'
-        - $ref: '#/components/schemas/WebhookConfigCodeCreation'
+        - $ref: '#/components/schemas/WebhookConfigCreation'
+        - type: object
+          properties:
+            configuration:
+              $ref: '#/components/schemas/EmptyConfiguration'
     SvixWebhookConfigCreation:
       allOf:
-        - $ref: '#/components/schemas/SvixWebhookConfigUpdate'
-        - $ref: '#/components/schemas/WebhookConfigCodeCreation'
+        - $ref: '#/components/schemas/WebhookConfigCreation'
+        - type: object
+          properties:
+            configuration:
+              $ref: '#/components/schemas/SvixConfig'
     HttpWebhookConfigCreation:
       allOf:
-        - $ref: '#/components/schemas/HttpWebhookConfigUpdate'
-        - $ref: '#/components/schemas/WebhookConfigCodeCreation'
-    WebhookConfigCodeCreation:
-      type: object
-      required:
-        - code
-      properties:
-        code:
-          $ref: '#/components/schemas/ConfigCode'
+        - $ref: '#/components/schemas/WebhookConfigCreation'
+        - type: object
+          properties:
+            configuration:
+              $ref: '#/components/schemas/HttpConfig'
     WebhookEvent:
       title: Webhook event
       type: object
