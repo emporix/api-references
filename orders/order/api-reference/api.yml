@@ -801,17 +801,20 @@ components:
       type: string
       nullable: true
       description: |
-        Access control identifier that determines who can view or manage the order.
+        Access control identifier that determines which employees can view or manage the order.
 
-        **Purpose**: Restricts order visibility based on scope permissions. Only users/applications 
-        with matching restriction scopes can access orders with a specific restriction value.
+        **Value at creation**: An order placed through the Checkout Service gets the restriction of its cart. If the cart has no restriction, the order gets its `siteCode` when `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`. The service does not use a restriction sent in the checkout request. For an order created directly through the Order Service, the service sets the restriction in the following order:
+        1. The value sent in the request
+        2. The order's `siteCode`, if `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`
+        3. No restriction
 
-        **Access Control**:
-        - *Reading*: Users can only query and view orders with the `restriction` value that matches one of their authorized restrictions.
+        **Changing the value**: Only a caller with the `order.order_update` scope can change the restriction. A customer cannot change it. Changing the order's `siteCode` does not change the restriction.
 
-        **Validation**: The value must exist in the tenant's configured list of valid restrictions.
+        **Restriction-limited access**: A restriction-limited scope, such as `order.order_read--DE#AT`, gives access only to orders whose restriction is one of the values in the scope suffix. The service does not return other orders, including orders without a restriction, and responds with `404` when you retrieve or update one of them. A caller with a restriction-limited `order.order_create` or `order.order_update` scope must set the restriction to one of these values.
 
-        **Site Synchronization**: If the `restriction` property is not set with tenant configuration property `enableSyncBetweenRestrictionsAndSiteCodes` set to `true`, the `restriction` field automatically syncs with `siteCode` property.
+        **Validation**: The value must be one of the restrictions configured for the tenant.
+
+        For more information, see [Site Permissions](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/authentication-and-authorization/authorization/site-permissions).
       example: "DE"
     localizedValue:
       description: Localized value which can have different structure which depends on provided `Content-Language` header.
@@ -2396,32 +2399,35 @@ components:
                   type: string
                   description: The common tax code of the line item and all applicable fees. If at least one fee does not have a defined tax code, the common tax code cannot be determined, and the field is empty.
                 taxAggregate:
+                  type: object
                   properties:
                     lines:
-                      allOf:
-                        - $ref: '#/components/schemas/calculatedPrice'
-                        - type: object
-                          description: A list of tax values grouped by `taxCode` and `taxRate`. It includes the sum of `item[].calculatedPrice.discountedPrice` or `item[].calculatedPrice.price`, `item[].calculatedPrice.fees[].discountedPrice` or `item[].calculatedPrice.fees[].price`, `calculatedPrice.totalShipping` and `calculatedPrice.paymentFees`. If any of these values have the same `taxRate` but different `taxCode`, they are listed separately. The aggregation also includes items that do not have a `taxRate` or `taxCode` defined.
-                          properties:
-                            netValue:
-                              type: number
-                              format: double
-                              description: Net value of the tax, value without tax.
-                            grossValue:
-                              type: number
-                              format: double
-                              description: Gross value of the tax, value with tax.
-                            taxValue:
-                              type: number
-                              format: double
-                              description: Tax value of the tax, it's the actual amount of tax that has to be paid.
-                            taxCode:
-                              type: string
-                              description: Tax code applied to the tax, a tax code is a country's set of tax rules.
-                            taxRate:
-                              type: number
-                              format: double
-                              description: Tax rate applied to the tax, it's the percentage at which an individual or business is taxed.
+                      type: array
+                      description: A list of tax values grouped by `taxCode` and `taxRate`. It includes the sum of `item[].calculatedPrice.discountedPrice` or `item[].calculatedPrice.price`, `item[].calculatedPrice.fees[].discountedPrice` or `item[].calculatedPrice.fees[].price`, `calculatedPrice.totalShipping` and `calculatedPrice.paymentFees`. If any of these values have the same `taxRate` but different `taxCode`, they are listed separately. The aggregation also includes items that do not have a `taxRate` or `taxCode` defined.
+                      items:
+                        allOf:
+                          - $ref: '#/components/schemas/calculatedPrice'
+                          - type: object
+                            properties:
+                              netValue:
+                                type: number
+                                format: double
+                                description: Net value of the tax, value without tax.
+                              grossValue:
+                                type: number
+                                format: double
+                                description: Gross value of the tax, value with tax.
+                              taxValue:
+                                type: number
+                                format: double
+                                description: Tax value of the tax, it's the actual amount of tax that has to be paid.
+                              taxCode:
+                                type: string
+                                description: Tax code applied to the tax, a tax code is a country's set of tax rules.
+                              taxRate:
+                                type: number
+                                format: double
+                                description: Tax rate applied to the tax, it's the percentage at which an individual or business is taxed.
     calculatedPrice:
       type: object
       properties:
