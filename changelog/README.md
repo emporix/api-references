@@ -31,7 +31,7 @@ layout:
 
 ##### Overview
 
-Correction of the API specification (api.yml) to accurately reflect the existing response structure for single-ID and multiple-ID requests. No changes were made to the service implementation or runtime behaviour.
+Update of the API specification (api.yml) to reflect the existing response structure for single-ID and multiple-ID requests. No changes were made to the service implementation or runtime behaviour.
 
 ##### Updated endpoints
 
