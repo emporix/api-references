@@ -25,26 +25,6 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="minor-change" %}
-
-## Payment Gateway Service - corrected response for retrieving a single payment mode
-
-##### Overview
-
-Update of the API specification (api.yml) to reflect the existing response structure for single-ID and multiple-ID requests. No changes were made to the service implementation or runtime behaviour.
-
-##### Updated endpoints
-
-| Endpoint | Description |
-| --- | --- |
-| [Retrieving a single payment mode](https://developer.emporix.io/api-references/api-guides/checkout/payment-gateway/api-reference/payment-mode-frontend#get-payment-gateway-tenant-paymentmodes-frontend-id) | `GET /payment-gateway/{tenant}/paymentmodes/frontend/{id}`. The `200` response is shown as a single payment mode object instead of an array. |
-
-##### Known problems
-
-There are no known problems.
-
-{% endupdate %}
-
 {% update date="2026-12-07" tags="new-feature" %}
 
 ## Customer Segment Service - product exclusion from a segment
