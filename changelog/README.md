@@ -24,7 +24,7 @@ layout:
 # 2026
 
 {% updates format="full" %}
-{% update date="RELEASE_DATE" tags="new-feature" %}
+{% update date="2026-12-08" tags="new-feature" %}
 
 ## Customer Service - site-scoped customer accounts
 
@@ -74,7 +74,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-08" tags="improvement" %}
 
 ## Cart Service - support for site-scoped customer accounts
 
@@ -115,7 +115,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="improvement, minor-change" %}
+{% update date="2026-12-08" tags="improvement, minor-change" %}
 
 ## Order Service - support for site-scoped customer accounts
 
@@ -149,7 +149,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-08" tags="improvement" %}
 
 ## Checkout Service - support for site-scoped customer accounts
 
@@ -171,7 +171,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-08" tags="improvement" %}
 
 ## Quote Service - support for site-scoped customer accounts
 
@@ -194,7 +194,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-08" tags="improvement" %}
 
 ## Session Context Service - support for site-scoped customer accounts
 
@@ -217,7 +217,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-08" tags="improvement" %}
 
 ## Customer Segment Service - support for site-scoped customer accounts
 
