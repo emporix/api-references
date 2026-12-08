@@ -25,6 +25,32 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Customer Service - read-only mixin properties
+
+##### Overview
+
+The Customer Service now enforces `readOnly` on mixin properties of customers and customer addresses. Customers, and B2B company admins without `customer.customer_manage`, cannot set or change a read-only property. Such a request fails with `400` and a message that lists the read-only paths. Sending the stored value unchanged is accepted. Other services do not enforce `readOnly`. For details, see [Read-only mixin attributes](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/standard-practices/mixins#read-only-mixin-attributes).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Creating a new customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-signup) | Rejects a value for a read-only mixin property in `customerDetails.mixins` or `customerAddress.mixins`. |
+| [Updating a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/account-and-profile#patch-customer-tenant-me) | Rejects a change to a read-only mixin property of the logged-in customer. |
+| [Adding a customer address](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/addresses#post-customer-tenant-me-addresses) | Rejects a value for a read-only mixin property of the new address. |
+| [Updating a customer address](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/addresses#patch-customer-tenant-me-addresses-addressid) | Rejects a change to a read-only mixin property of the address. |
+| [Creating a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#post-customer-tenant-customers) | Rejects a value for a read-only mixin property when the caller has `customer.customer_manage_own` without `customer.customer_manage`, for example a B2B company admin. |
+| [Upserting a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#put-customer-tenant-customers-customernumber) | Rejects a change to a read-only mixin property when the caller has `customer.customer_manage_own` without `customer.customer_manage`. |
+| [Updating a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#patch-customer-tenant-customers-customernumber) | Rejects a change to a read-only mixin property when the caller has `customer.customer_manage_own` without `customer.customer_manage`. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-07" tags="new-feature" %}
 
 ## Customer Segment Service - product exclusion from a segment

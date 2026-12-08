@@ -196,6 +196,36 @@ Mixin schemas can mark `TEXT` attributes as localized. With the tenant configura
 
 For the workflow, localization rules, and migration notes, see [How to use localized OBJECT mixin attributes](../utilities/schema/schema.md#how-to-use-localized-object-mixin-attributes). For first-class localized fields such as product `name`, see [Translations](translations.md).
 
+## Read-only mixin attributes
+
+Mark a mixin attribute as read-only when customers must see the value but not change it, for example a customer number that your ERP system assigns. When you create the schema with the [Creating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas) endpoint, set the attribute's `metadata.readOnly` to `true`. The generated JSON schema then contains `"readOnly": true` for that property. In a JSON schema that you host yourself, add `"readOnly": true` to the property. In Management Dashboard, enable **ReadOnly** for the field (see [Mixin Schemas](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/management-dashboard/settings/mixin-schemas#defining-a-schema-manually)).
+
+{% hint style="warning" %}
+Only the Customer Service enforces `readOnly`, and only for mixins of customers and customer addresses. For other resources, such as products, orders, carts, quotes, or custom entities, the API does not check the flag. Management Dashboard shows such a field as non-editable, but anyone who can update the resource can still change the field through the API. Do not rely on `readOnly` to protect data outside customers and customer addresses.
+{% endhint %}
+
+Whether the Customer Service enforces `readOnly` depends on the caller:
+
+* Customers – a sign-up request cannot set a read-only property, and a request with a customer access token cannot set or change one in the customer's profile or addresses.
+* B2B company admins – a request with `customer.customer_manage_own` and without `customer.customer_manage` cannot set or change a read-only property of another customer in the same company.
+* Merchants and integrations – a request with `customer.customer_manage`, or with the deprecated `customer.customer_create` or `customer.customer_update` scope, can set and change read-only properties without restriction.
+
+A rejected request returns `400` with a message that lists the paths of the read-only properties, for example `Mixin properties are read-only and cannot be changed: mixins.erp.sapNumber`. Nothing is stored. Sending the stored value back unchanged is accepted, so a storefront can save the whole profile it retrieved. Removing a read-only value or setting it to `null` counts as a change. A read-only object or array is protected as a whole, including its nested fields and elements.
+
+When a customer or an address is updated, the check uses the schema https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/ stored on it as well as the https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/ sent in `metadata.mixins`. On updates, leaving out `metadata.mixins`, or pointing it at a schema that does not mark the property as read-only, does not lift the restriction.
+
+For a restricted caller, a request is also rejected with `400` when a mixin schema cannot be loaded or is too complex to check (`Mixin schema cannot be loaded: {url}`), or when the check does not finish in time (`Mixin properties could not be checked for read-only changes in time`).
+
+The following endpoints check read-only mixin properties:
+
+* [Creating a new customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-signup) – sign-up
+* [Updating a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/account-and-profile#patch-customer-tenant-me) – the logged-in customer's profile
+* [Adding a customer address](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/addresses#post-customer-tenant-me-addresses) – a new address of the logged-in customer
+* [Updating a customer address](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/addresses#patch-customer-tenant-me-addresses-addressid) – an address of the logged-in customer
+* [Creating a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#post-customer-tenant-customers) – B2B company admins only
+* [Upserting a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#put-customer-tenant-customers-customernumber) – B2B company admins only
+* [Updating a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#patch-customer-tenant-customers-customernumber) – B2B company admins only
+
 ## Updating and removing mixins
 
 How you update or remove mixins depends on the API.
