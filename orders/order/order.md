@@ -23,7 +23,7 @@ The Order Service supports the following status values. They are aligned with th
 | `CREATED`      | New order that has been placed         | System/Customer   | Initial state after order creation                             |
 | `IN_CHECKOUT`  | Awaiting invoice payment               | System            | Payment flow is in progress and the order is not paid yet      |
 | `CONFIRMED`    | Paid order ready for fulfillment       | System/Employee   | Payment is confirmed and the order can be processed            |
-| `SHIPPED`      | Order has been dispatched              | Employee/Merchant | Fulfillment is complete and the shipment was sent to customer  |
+| `SHIPPED`      | Order has been dispatched              | Employee/Merchant | Shipment is complete and the order was sent to the customer    |
 | `COMPLETED`    | Order request is finalized and realized| System/Employee   | Order lifecycle is finished successfully                       |
 | `DECLINED`     | Order could not be realized or canceled| Customer/Employee | Order is canceled by customer or declined during processing    |
 
