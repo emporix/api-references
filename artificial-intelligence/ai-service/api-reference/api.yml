@@ -2574,89 +2574,114 @@ components:
     RagLlmProvider:
       type: string
       enum: [ emporix_openai, openai, self_hosted_ollama ]
-    EmporixOpenAiRagEmporixEmbeddingNativeToolConfig:
+    RagEmporixEmbeddingConfigRequest:
       type: object
+      description: 'Embedding model used for indexed entities and the user''s query. The value of `provider` determines which other properties apply: `emporix_openai` needs none; `openai` requires `model`, `dimensions` and `token`; `self_hosted_ollama` requires `model`, `dimensions`, `url` and `token`.'
       properties:
         provider:
           allOf:
             - $ref: '#/components/schemas/RagLlmProvider'
-          description: For this type, it must be set to 'emporix_openai'.
-      required:
-        - provider
-    OpenAiRagEmporixEmbeddingNativeToolConfig:
-      type: object
-      properties:
-        provider:
-          allOf:
-            - $ref: '#/components/schemas/RagLlmProvider'
-          description: For this type, it must be set to 'openai'.
+          description: Provider of the embedding model.
         model:
           type: string
-          description: OpenAI LLM model to be used for generating embeddings for indexed products and user's input query.
+          description: Embedding model to use. An OpenAI model for `openai`, an Ollama model for `self_hosted_ollama`. Required for those providers.
         dimensions:
           type: integer
-          description: Number of dimensions of embedding.
-          minimum: 128
-          maximum: 4096
-      required:
-        - provider
-        - model
-        - dimensions
-    OpenAiRagEmporixEmbeddingNativeToolConfigRequest:
-      allOf:
-        - $ref: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfig'
-        - type: object
-          properties:
-            token:
-              $ref: '#/components/schemas/IdWrapperRequest'
-          required:
-            - token
-    OpenAiRagEmporixEmbeddingNativeToolConfigResponse:
-      allOf:
-        - $ref: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfig'
-        - type: object
-          properties:
-            token:
-              $ref: '#/components/schemas/ExpandableTokenResponse'
-    SelfHostedOllamaRagEmporixEmbeddingNativeToolConfig:
-      type: object
-      properties:
-        provider:
-          allOf:
-            - $ref: '#/components/schemas/RagLlmProvider'
-          description: For this type, it must be set to 'self_hosted_ollama'.
-        model:
-          type: string
-          description: Ollama LLM model to be used for generating embeddings for indexed products and user's input query.
-        dimensions:
-          type: integer
-          description: Number of dimensions of embedding.
+          description: Number of dimensions of embedding. Required when `provider` is `openai` or `self_hosted_ollama`.
           minimum: 128
           maximum: 4096
         url:
           type: string
-          description: Base URL where Ollama is hosted.
+          description: Base URL where Ollama is hosted. Required when `provider` is `self_hosted_ollama`.
+        token:
+          allOf:
+            - $ref: '#/components/schemas/IdWrapperRequest'
+          description: Token that holds the API key. Required when `provider` is `openai` or `self_hosted_ollama`.
       required:
         - provider
-        - model
-        - dimensions
-        - url
-    SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigRequest:
+      discriminator:
+        propertyName: provider
+        mapping:
+          emporix_openai: '#/components/schemas/EmporixOpenAiRagEmporixEmbeddingNativeToolConfigRequest'
+          openai: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfigRequest'
+          self_hosted_ollama: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigRequest'
+    EmporixOpenAiRagEmporixEmbeddingNativeToolConfigRequest:
+      description: Embedding configuration when `provider` is `emporix_openai`. Emporix-provided OpenAI embeddings. No other property is needed.
       allOf:
-        - $ref: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfig'
+        - $ref: '#/components/schemas/RagEmporixEmbeddingConfigRequest'
         - type: object
-          properties:
-            token:
-              $ref: '#/components/schemas/IdWrapperRequest'
+    OpenAiRagEmporixEmbeddingNativeToolConfigRequest:
+      description: Embedding configuration when `provider` is `openai`. OpenAI embeddings with your own API key in `token`.
+      allOf:
+        - $ref: '#/components/schemas/RagEmporixEmbeddingConfigRequest'
+        - type: object
           required:
+            - model
+            - dimensions
             - token
-    SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigResponse:
+    SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigRequest:
+      description: Embedding configuration when `provider` is `self_hosted_ollama`. Embeddings from your own Ollama instance at `url`.
       allOf:
-        - $ref: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfig'
+        - $ref: '#/components/schemas/RagEmporixEmbeddingConfigRequest'
         - type: object
-          properties:
-            token:
-              $ref: '#/components/schemas/ExpandableTokenResponse'
+          required:
+            - model
+            - dimensions
+            - url
+            - token
+    RagEmporixEmbeddingConfigResponse:
+      type: object
+      description: 'Embedding model used for indexed entities and the user''s query. The value of `provider` determines which other properties apply: `emporix_openai` returns none; `openai` returns `model` and `dimensions`; `self_hosted_ollama` returns `model`, `dimensions` and `url`. Both can also return `token`.'
+      properties:
+        provider:
+          allOf:
+            - $ref: '#/components/schemas/RagLlmProvider'
+          description: Provider of the embedding model.
+        model:
+          type: string
+          description: Embedding model to use. An OpenAI model for `openai`, an Ollama model for `self_hosted_ollama`. Required for those providers.
+        dimensions:
+          type: integer
+          description: Number of dimensions of embedding. Required when `provider` is `openai` or `self_hosted_ollama`.
+          minimum: 128
+          maximum: 4096
+        url:
+          type: string
+          description: Base URL where Ollama is hosted. Required when `provider` is `self_hosted_ollama`.
+        token:
+          allOf:
+            - $ref: '#/components/schemas/ExpandableTokenResponse'
+          description: Token that holds the API key. Present when `provider` is `openai` or `self_hosted_ollama`.
+      required:
+        - provider
+      discriminator:
+        propertyName: provider
+        mapping:
+          emporix_openai: '#/components/schemas/EmporixOpenAiRagEmporixEmbeddingNativeToolConfigResponse'
+          openai: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfigResponse'
+          self_hosted_ollama: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigResponse'
+    EmporixOpenAiRagEmporixEmbeddingNativeToolConfigResponse:
+      description: Embedding configuration when `provider` is `emporix_openai`. Emporix-provided OpenAI embeddings. No other property is needed.
+      allOf:
+        - $ref: '#/components/schemas/RagEmporixEmbeddingConfigResponse'
+        - type: object
+    OpenAiRagEmporixEmbeddingNativeToolConfigResponse:
+      description: Embedding configuration when `provider` is `openai`. OpenAI embeddings with your own API key in `token`.
+      allOf:
+        - $ref: '#/components/schemas/RagEmporixEmbeddingConfigResponse'
+        - type: object
+          required:
+            - model
+            - dimensions
+    SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigResponse:
+      description: Embedding configuration when `provider` is `self_hosted_ollama`. Embeddings from your own Ollama instance at `url`.
+      allOf:
+        - $ref: '#/components/schemas/RagEmporixEmbeddingConfigResponse'
+        - type: object
+          required:
+            - model
+            - dimensions
+            - url
     RagEmporixNativeToolConfig:
       type: object
       properties:
@@ -2710,16 +2735,7 @@ components:
         - type: object
           properties:
             embeddingConfig:
-              oneOf:
-                - $ref: '#/components/schemas/EmporixOpenAiRagEmporixEmbeddingNativeToolConfig'
-                - $ref: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfigRequest'
-                - $ref: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigRequest'
-              discriminator:
-                propertyName: provider
-                mapping:
-                  emporix_openai: '#/components/schemas/EmporixOpenAiRagEmporixEmbeddingNativeToolConfig'
-                  openai: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfigRequest'
-                  self_hosted_ollama: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigRequest'
+              $ref: '#/components/schemas/RagEmporixEmbeddingConfigRequest'
           required:
             - embeddingConfig
     RagEmporixNativeToolConfigResponse:
@@ -2728,16 +2744,7 @@ components:
         - type: object
           properties:
             embeddingConfig:
-              oneOf:
-                - $ref: '#/components/schemas/EmporixOpenAiRagEmporixEmbeddingNativeToolConfig'
-                - $ref: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfigResponse'
-                - $ref: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigResponse'
-              discriminator:
-                propertyName: provider
-                mapping:
-                  emporix_openai: '#/components/schemas/EmporixOpenAiRagEmporixEmbeddingNativeToolConfig'
-                  openai: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfigResponse'
-                  self_hosted_ollama: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigResponse'
+              $ref: '#/components/schemas/RagEmporixEmbeddingConfigResponse'
 
     SlackAllowedOperations:
       type: string
@@ -3452,19 +3459,155 @@ components:
             reasoning_effort: medium
       required:
         - model
-    EmporixLlm:
+    LlmProvider:
+      type: string
+      description: |-
+        Type of the LLM provider:
+
+        * `emporix_openai` – OpenAI token provided by Emporix. The token usage is limited.
+        * `openai`, `google`, `anthropic` – your own API key, sent in `token`.
+        * `self_hosted_ollama`, `self_hosted_vllm` – your own LLM endpoint, set in `selfHostedParams`.
+      enum:
+        - emporix_openai
+        - openai
+        - google
+        - anthropic
+        - self_hosted_ollama
+        - self_hosted_vllm
+      example: emporix_openai
+    LlmBaseProvider:
+      type: string
+      description: Optional. Indicates which cloud LLM provider API the self-hosted endpoint is compatible with (OPENAI, GOOGLE, or ANTHROPIC). Applies when `provider` is `self_hosted_ollama` or `self_hosted_vllm`. Used to select the correct request/response conventions for that backend. Ignored for other providers.
+      enum: [ ANTHROPIC, GOOGLE, OPENAI ]
+      example: OPENAI
+    LlmConfigRequest:
+      type: object
+      description: 'LLM used by the agent. The value of `provider` determines which other properties apply: `openai`, `google` and `anthropic` require `token`; `self_hosted_ollama` and `self_hosted_vllm` require `selfHostedParams` and may set `baseProvider`.'
       allOf:
         - $ref: '#/components/schemas/BaseLlm'
+      properties:
+        provider:
+          $ref: '#/components/schemas/LlmProvider'
+        token:
+          allOf:
+            - $ref: '#/components/schemas/IdWrapperRequest'
+          description: Token that holds the API key. Required when `provider` is `openai`, `google`, or `anthropic`.
+        selfHostedParams:
+          allOf:
+            - $ref: '#/components/schemas/SelfHostedParamsRequest'
+          description: Connection to the self-hosted LLM. Required when `provider` is `self_hosted_ollama` or `self_hosted_vllm`.
+        baseProvider:
+          $ref: '#/components/schemas/LlmBaseProvider'
+      required:
+        - provider
+      discriminator:
+        propertyName: provider
+        mapping:
+          emporix_openai: '#/components/schemas/EmporixOpenAiLlmRequest'
+          openai: '#/components/schemas/OpenAiLlmRequest'
+          google: '#/components/schemas/GoogleLlmRequest'
+          anthropic: '#/components/schemas/AnthropicLlmRequest'
+          self_hosted_ollama: '#/components/schemas/SelfHostedOllamaLlmRequest'
+          self_hosted_vllm: '#/components/schemas/SelfHostedVllmLlmRequest'
+    EmporixOpenAiLlmRequest:
+      description: LLM configuration when `provider` is `emporix_openai`. Emporix-provided OpenAI token. The token usage is limited. `token` is not used.
+      allOf:
+        - $ref: '#/components/schemas/LlmConfigRequest'
         - type: object
-          properties:
-            provider:
-              type: string
-              description: Type of the LLM Provider. The `emporix_openai` allows using the OpenAI token provided by Emporix. The token usage is limited. When using this provider `apiKey` property can be omitted.
-              enum: [ emporix_openai ]
-              example: emporix_openai
+    OpenAiLlmRequest:
+      description: LLM configuration when `provider` is `openai`. OpenAI with your own API key in `token`.
+      allOf:
+        - $ref: '#/components/schemas/LlmConfigRequest'
+        - type: object
           required:
-            - provider
-
+            - token
+    GoogleLlmRequest:
+      description: LLM configuration when `provider` is `google`. Google with your own API key in `token`.
+      allOf:
+        - $ref: '#/components/schemas/LlmConfigRequest'
+        - type: object
+          required:
+            - token
+    AnthropicLlmRequest:
+      description: LLM configuration when `provider` is `anthropic`. Anthropic with your own API key in `token`.
+      allOf:
+        - $ref: '#/components/schemas/LlmConfigRequest'
+        - type: object
+          required:
+            - token
+    SelfHostedOllamaLlmRequest:
+      description: LLM configuration when `provider` is `self_hosted_ollama`. Your own Ollama endpoint, set in `selfHostedParams`.
+      allOf:
+        - $ref: '#/components/schemas/LlmConfigRequest'
+        - type: object
+          required:
+            - selfHostedParams
+    SelfHostedVllmLlmRequest:
+      description: LLM configuration when `provider` is `self_hosted_vllm`. Your own vLLM endpoint, set in `selfHostedParams`.
+      allOf:
+        - $ref: '#/components/schemas/LlmConfigRequest'
+        - type: object
+          required:
+            - selfHostedParams
+    LlmConfigResponse:
+      type: object
+      description: 'LLM used by the agent. The value of `provider` determines which other properties apply: `token` is present for `openai`, `google` and `anthropic`; `selfHostedParams` and `baseProvider` for `self_hosted_ollama` and `self_hosted_vllm`.'
+      allOf:
+        - $ref: '#/components/schemas/BaseLlm'
+      properties:
+        provider:
+          $ref: '#/components/schemas/LlmProvider'
+        token:
+          allOf:
+            - $ref: '#/components/schemas/ExpandableTokenResponse'
+          description: Token that holds the API key. Present when `provider` is `openai`, `google`, or `anthropic`.
+        selfHostedParams:
+          allOf:
+            - $ref: '#/components/schemas/SelfHostedParamsResponse'
+          description: Connection to the self-hosted LLM. Present when `provider` is `self_hosted_ollama` or `self_hosted_vllm`.
+        baseProvider:
+          $ref: '#/components/schemas/LlmBaseProvider'
+      required:
+        - provider
+      discriminator:
+        propertyName: provider
+        mapping:
+          emporix_openai: '#/components/schemas/EmporixOpenAiLlmResponse'
+          openai: '#/components/schemas/OpenAiLlmResponse'
+          google: '#/components/schemas/GoogleLlmResponse'
+          anthropic: '#/components/schemas/AnthropicLlmResponse'
+          self_hosted_ollama: '#/components/schemas/SelfHostedOllamaLlmResponse'
+          self_hosted_vllm: '#/components/schemas/SelfHostedVllmLlmResponse'
+    EmporixOpenAiLlmResponse:
+      description: LLM configuration when `provider` is `emporix_openai`. Emporix-provided OpenAI token. The token usage is limited. `token` is not used.
+      allOf:
+        - $ref: '#/components/schemas/LlmConfigResponse'
+        - type: object
+    OpenAiLlmResponse:
+      description: LLM configuration when `provider` is `openai`. OpenAI with your own API key in `token`.
+      allOf:
+        - $ref: '#/components/schemas/LlmConfigResponse'
+        - type: object
+    GoogleLlmResponse:
+      description: LLM configuration when `provider` is `google`. Google with your own API key in `token`.
+      allOf:
+        - $ref: '#/components/schemas/LlmConfigResponse'
+        - type: object
+    AnthropicLlmResponse:
+      description: LLM configuration when `provider` is `anthropic`. Anthropic with your own API key in `token`.
+      allOf:
+        - $ref: '#/components/schemas/LlmConfigResponse'
+        - type: object
+    SelfHostedOllamaLlmResponse:
+      description: LLM configuration when `provider` is `self_hosted_ollama`. Your own Ollama endpoint, set in `selfHostedParams`.
+      allOf:
+        - $ref: '#/components/schemas/LlmConfigResponse'
+        - type: object
+    SelfHostedVllmLlmResponse:
+      description: LLM configuration when `provider` is `self_hosted_vllm`. Your own vLLM endpoint, set in `selfHostedParams`.
+      allOf:
+        - $ref: '#/components/schemas/LlmConfigResponse'
+        - type: object
     SelfHostedParams:
       type: object
       properties:
@@ -3509,41 +3652,6 @@ components:
               $ref: '#/components/schemas/ExpandableTokenResponse'
             oauth:
               $ref: '#/components/schemas/ExpandableOAuthResponse'
-    SelfHostedLlm:
-      allOf:
-        - $ref: '#/components/schemas/BaseLlm'
-        - type: object
-          properties:
-            provider:
-              type: string
-              description: Type of the LLM Provider. The self-hosted LLM allows you to provide your own LLMs. When using this providers, the `selfHostedParams.url` property cannot be omitted.
-              enum: [ self_hosted_ollama, self_hosted_vllm ]
-              example: self_hosted_ollama
-            baseProvider:
-              type: string
-              description: Optional. Indicates which cloud LLM provider API the self-hosted endpoint is compatible with (OPENAI, GOOGLE, or ANTHROPIC). Applies when provider is self_hosted_ollama or self_hosted_vllm. Used to select the correct request/response conventions for that backend. Ignored for non–self-hosted providers.
-              enum: [ ANTHROPIC, GOOGLE, OPENAI ]
-              example: OPENAI
-          required:
-            - provider
-    SelfHostedLlmRequest:
-      title: Self-hosted LLM request
-      allOf:
-        - $ref: '#/components/schemas/SelfHostedLlm'
-        - type: object
-          properties:
-            selfHostedParams:
-              $ref: '#/components/schemas/SelfHostedParamsRequest'
-          required:
-            - selfHostedParams
-    SelfHostedLlmResponse:
-      title: Self-hosted LLM response
-      allOf:
-        - $ref: '#/components/schemas/SelfHostedLlm'
-        - type: object
-          properties:
-            selfHostedParams:
-              $ref: '#/components/schemas/SelfHostedParamsResponse'
     ApiKeyLlmProvider:
       type: string
       description: Type of the LLM Provider. The supported providers allows you to provide your own API key. When using this providers, the `apiKey` property cannot be omitted.
@@ -3587,34 +3695,6 @@ components:
       required:
         - provider
         - models
-    ApiKeyLlm:
-      allOf:
-        - $ref: '#/components/schemas/BaseLlm'
-        - type: object
-          properties:
-            provider:
-              $ref: '#/components/schemas/ApiKeyLlmProvider'
-          required:
-            - provider
-    ApiKeyLlmRequest:
-      title: API key LLM request
-      allOf:
-        - $ref: '#/components/schemas/ApiKeyLlm'
-        - type: object
-          properties:
-            token:
-              $ref: '#/components/schemas/IdWrapperRequest'
-          required:
-            - token
-    ApiKeyLlmResponse:
-      title: API key LLM response
-      allOf:
-        - $ref: '#/components/schemas/ApiKeyLlm'
-        - type: object
-          properties:
-            token:
-              $ref: '#/components/schemas/ExpandableTokenResponse'
-
     ## OAuth:
     OAuth:
       type: object
@@ -3746,12 +3826,8 @@ components:
         - endpoint
         - slack
         - teams
-      description: Type of the trigger. When `slack` or `teams` is selected, the agent must have exactly one matching enabled Slack or Teams native tool assigned.
-    CommerceEventsTriggerType:
-      type: string
-      enum:
         - commerce_events
-      description: Type of the trigger.
+      description: Type of the trigger. When `slack` or `teams` is selected, the agent must have exactly one matching enabled Slack or Teams native tool assigned. `commerce_events` starts the agent when a matching Commerce Event occurs.
     CommerceEventTriggerFilterLogicalOperator:
       type: string
       enum:
@@ -3884,60 +3960,70 @@ components:
           - left: payload.order.tags
             op: $notEmpty
     AgentTrigger:
-      oneOf:
-        - $ref: '#/components/schemas/StandardAgentTrigger'
-        - $ref: '#/components/schemas/CommerceEventsAgentTrigger'
-      discriminator:
-        propertyName: type
-        mapping:
-          endpoint: '#/components/schemas/StandardAgentTrigger'
-          slack: '#/components/schemas/StandardAgentTrigger'
-          teams: '#/components/schemas/StandardAgentTrigger'
-          commerce_events: '#/components/schemas/CommerceEventsAgentTrigger'
-    StandardAgentTrigger:
-      title: Standard trigger
       type: object
-      description: Trigger that starts the agent from an endpoint call, Slack, or MS Teams.
+      description: 'Trigger that starts the agent. The value of `type` determines whether `config` is needed: it is required when `type` is `commerce_events` and not used for the other types.'
       properties:
         type:
           $ref: '#/components/schemas/TriggerType'
-      required:
-        - type
-    CommerceEventsAgentTrigger:
-      type: object
-      description: Trigger that starts the agent when a matching Commerce Event occurs.
-      properties:
-        type:
-          $ref: '#/components/schemas/CommerceEventsTriggerType'
         config:
-          type: object
-          description: Additional configuration for the trigger.
-          properties:
-            events:
-              type: string
-              description: List of events that trigger the agent.
-            filter:
-              $ref: '#/components/schemas/CommerceEventTriggerFilter'
-            eventScopes:
-              type: array
-              description: >-
-                Optional IAM scopes used to obtain an Emporix token when the agent
-                runs from a Commerce Event. When omitted or empty, the agent does
-                not receive `emporix-token`. Each value must be a scope the caller
-                is allowed to grant.
-              items:
-                type: string
-              uniqueItems: true
-              example:
-                - order.order_read
-                - product.product_read
-          required:
-            - events
+          allOf:
+            - $ref: '#/components/schemas/CommerceEventsTriggerConfig'
+          description: Additional configuration for the trigger. Required when `type` is `commerce_events`.
       required:
         - type
-        - config
-
-
+      discriminator:
+        propertyName: type
+        mapping:
+          endpoint: '#/components/schemas/EndpointAgentTrigger'
+          slack: '#/components/schemas/SlackAgentTrigger'
+          teams: '#/components/schemas/TeamsAgentTrigger'
+          commerce_events: '#/components/schemas/CommerceEventsAgentTrigger'
+    EndpointAgentTrigger:
+      description: Trigger that starts the agent from an endpoint call.
+      allOf:
+        - $ref: '#/components/schemas/AgentTrigger'
+        - type: object
+    SlackAgentTrigger:
+      description: Trigger that starts the agent from Slack. The agent must have exactly one enabled Slack native tool assigned.
+      allOf:
+        - $ref: '#/components/schemas/AgentTrigger'
+        - type: object
+    TeamsAgentTrigger:
+      description: Trigger that starts the agent from MS Teams. The agent must have exactly one enabled Teams native tool assigned.
+      allOf:
+        - $ref: '#/components/schemas/AgentTrigger'
+        - type: object
+    CommerceEventsAgentTrigger:
+      description: Trigger that starts the agent when a matching Commerce Event occurs.
+      allOf:
+        - $ref: '#/components/schemas/AgentTrigger'
+        - type: object
+          required:
+            - config
+    CommerceEventsTriggerConfig:
+      type: object
+      description: Configuration of a `commerce_events` trigger. Required when `type` is `commerce_events`.
+      properties:
+        events:
+          type: string
+          description: List of events that trigger the agent.
+        filter:
+          $ref: '#/components/schemas/CommerceEventTriggerFilter'
+        eventScopes:
+          type: array
+          description: >-
+            Optional IAM scopes used to obtain an Emporix token when the agent
+            runs from a Commerce Event. When omitted or empty, the agent does
+            not receive `emporix-token`. Each value must be a scope the caller
+            is allowed to grant.
+          items:
+            type: string
+          uniqueItems: true
+          example:
+            - order.order_read
+            - product.product_read
+      required:
+        - events
     HandOff:
       type: boolean
       deprecated: true
@@ -4058,19 +4144,7 @@ components:
                 $ref: '#/components/schemas/NativeToolReferenceRequest'
               description: Native tools assigned to the agent, optionally with per-agent `allowedOperations` overrides.
             llmConfig:
-              oneOf:
-                - $ref: '#/components/schemas/EmporixLlm'
-                - $ref: '#/components/schemas/ApiKeyLlmRequest'
-                - $ref: '#/components/schemas/SelfHostedLlmRequest'
-              discriminator:
-                propertyName: provider
-                mapping:
-                  emporix_openai: '#/components/schemas/EmporixLlm'
-                  openai: '#/components/schemas/ApiKeyLlmRequest'
-                  google: '#/components/schemas/ApiKeyLlmRequest'
-                  anthropic: '#/components/schemas/ApiKeyLlmRequest'
-                  self_hosted_ollama: '#/components/schemas/SelfHostedLlmRequest'
-                  self_hosted_vllm: '#/components/schemas/SelfHostedLlmRequest'
+              $ref: '#/components/schemas/LlmConfigRequest'
             mcpServers:
               $ref: '#/components/schemas/AgentMcpServersRequest'
             metadata:
@@ -4099,19 +4173,7 @@ components:
             nativeTools:
               $ref: '#/components/schemas/AgentNativeToolsResponse'
             llmConfig:
-              oneOf:
-                - $ref: '#/components/schemas/EmporixLlm'
-                - $ref: '#/components/schemas/ApiKeyLlmResponse'
-                - $ref: '#/components/schemas/SelfHostedLlmResponse'
-              discriminator:
-                propertyName: provider
-                mapping:
-                  emporix_openai: '#/components/schemas/EmporixLlm'
-                  openai: '#/components/schemas/ApiKeyLlmResponse'
-                  google: '#/components/schemas/ApiKeyLlmResponse'
-                  anthropic: '#/components/schemas/ApiKeyLlmResponse'
-                  self_hosted_ollama: '#/components/schemas/SelfHostedLlmResponse'
-                  self_hosted_vllm: '#/components/schemas/SelfHostedLlmResponse'
+              $ref: '#/components/schemas/LlmConfigResponse'
             mcpServers:
               $ref: '#/components/schemas/AgentMcpServersResponse'
             handOff:
@@ -4146,19 +4208,7 @@ components:
             nativeTools:
               $ref: '#/components/schemas/AgentNativeToolsResponse'
             llmConfig:
-              oneOf:
-                - $ref: '#/components/schemas/EmporixLlm'
-                - $ref: '#/components/schemas/ApiKeyLlmResponse'
-                - $ref: '#/components/schemas/SelfHostedLlmResponse'
-              discriminator:
-                propertyName: provider
-                mapping:
-                  emporix_openai: '#/components/schemas/EmporixLlm'
-                  openai: '#/components/schemas/ApiKeyLlmResponse'
-                  google: '#/components/schemas/ApiKeyLlmResponse'
-                  anthropic: '#/components/schemas/ApiKeyLlmResponse'
-                  self_hosted_ollama: '#/components/schemas/SelfHostedLlmResponse'
-                  self_hosted_vllm: '#/components/schemas/SelfHostedLlmResponse'
+              $ref: '#/components/schemas/LlmConfigResponse'
             mcpServers:
               $ref: '#/components/schemas/AgentMcpServersResponse'
             metadata:
@@ -4442,82 +4492,62 @@ components:
         metadata:
           $ref: '#/components/schemas/ProvenanceMetadata'
     ChatArtifact:
-      description: Metadata for one generated image or file.
-      oneOf:
-        - $ref: '#/components/schemas/ChatArtifactReady'
-        - $ref: '#/components/schemas/ChatArtifactFailed'
+      type: object
+      description: Metadata for one generated image or file. The value of `status` determines whether `artifactId` or `errorCode` is present.
+      properties:
+        status:
+          $ref: '#/components/schemas/ChatArtifactStatus'
+        artifactId:
+          type: string
+          description: Media asset id. Present when `status` is `ready`.
+        kind:
+          $ref: '#/components/schemas/ChatArtifactKind'
+        filename:
+          type: string
+          description: File name.
+        mimeType:
+          type: string
+          description: Media type of the file.
+        size:
+          type: integer
+          description: Size in bytes.
+        errorCode:
+          type: string
+          description: Failure code. Present when `status` is `failed`.
+        generationId:
+          type: string
+          description: Generation identifier.
+      required:
+        - kind
+        - filename
+        - mimeType
+        - size
+        - status
       discriminator:
         propertyName: status
         mapping:
           ready: '#/components/schemas/ChatArtifactReady'
           failed: '#/components/schemas/ChatArtifactFailed'
     ChatArtifactReady:
-      type: object
       description: A generated file whose bytes are stored. `artifactId` is present.
-      required:
-        - artifactId
-        - kind
-        - filename
-        - mimeType
-        - size
-        - status
-      properties:
-        artifactId:
-          type: string
-          description: Media asset id.
-        kind:
-          type: string
-          enum: [image, file]
-          description: Generated content type.
-        filename:
-          type: string
-          description: File name.
-        mimeType:
-          type: string
-          description: Media type of the file.
-        size:
-          type: integer
-          description: Size in bytes.
-        status:
-          type: string
-          enum: [ready]
-          description: '`ready`.'
-        generationId:
-          type: string
-          description: Generation identifier.
+      allOf:
+        - $ref: '#/components/schemas/ChatArtifact'
+        - type: object
+          required:
+            - artifactId
     ChatArtifactFailed:
-      type: object
       description: A generated file that was not stored.
-      required:
-        - kind
-        - filename
-        - mimeType
-        - size
-        - status
-      properties:
-        kind:
-          type: string
-          enum: [image, file]
-          description: Generated content type.
-        filename:
-          type: string
-          description: File name.
-        mimeType:
-          type: string
-          description: Media type of the file.
-        size:
-          type: integer
-          description: Size in bytes.
-        status:
-          type: string
-          enum: [failed]
-          description: '`failed`.'
-        errorCode:
-          type: string
-          description: Failure code.
-        generationId:
-          type: string
-          description: Generation identifier.
+      allOf:
+        - $ref: '#/components/schemas/ChatArtifact'
+        - type: object
+    ChatArtifactStatus:
+      type: string
+      enum: [ready, failed]
+      description: Whether the generated file was stored (`ready`) or not (`failed`).
+    ChatArtifactKind:
+      type: string
+      enum: [image, file]
+      description: Generated content type.
     ProvenanceMixins:
       type: object
       description: |-
