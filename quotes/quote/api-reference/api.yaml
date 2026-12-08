@@ -2603,6 +2603,8 @@ components:
         itemId:
           type: string
           description: ID of the item.
+      required:
+        - itemId
     QuoteUpdateRequest:
       type: array
       description: Quote update operation list.
@@ -2620,29 +2622,21 @@ components:
         path:
           type: string
           description: |-
-            JSON Pointer path of the quote field to update. The `/companyName` value is deprecated; use `/legalEntityId` instead.
-          enum:
-            - /status
-            - /validTo
-            - /comment
-            - /billingAddressId
-            - /shippingAddressId
-            - /companyName
-            - /legalEntityId
-            - /customerId
-            - /shipping
-            - /restriction
-            - /customerReference
-            - /customerComment
-            - /items
-            - '/items/{itemId}'
-            - '/items/{itemId}/price'
-            - '/items/{itemId}/mixins/{mixinsPath}'
-            - '/items/{itemId}/metadata/mixins/{mixinsPath}'
-            - '/items/{itemId}/product/mixins/{mixinsPath}'
-            - '/items/{itemId}/product/metadata/mixins/{mixinsPath}'
-            - '/mixins/{mixinsPath}'
-            - '/metadata/{mixinsPath}'
+            JSON Pointer path of the quote field to update. In the forms below, replace `{itemId}` with the ID of a quote item and `{mixinsPath}` with the path inside the mixins, for example `/items/2298854309b06d4c6d3cf1zfe/price` or `/metadata/mixins/newAttributes`. Supported forms:
+
+            * `/status`, `/validTo`, `/comment`, `/billingAddressId`, `/shippingAddressId`, `/companyName`, `/legalEntityId`, `/customerId`, `/shipping`, `/restriction`, `/customerReference`, `/customerComment`
+            * `/items`
+            * `/items/{itemId}`
+            * `/items/{itemId}/price`
+            * `/items/{itemId}/mixins/{mixinsPath}`
+            * `/items/{itemId}/metadata/mixins/{mixinsPath}`
+            * `/items/{itemId}/product/mixins/{mixinsPath}`
+            * `/items/{itemId}/product/metadata/mixins/{mixinsPath}`
+            * `/mixins/{mixinsPath}`
+            * `/metadata/mixins/{mixinsPath}`
+
+            The `/companyName` value is deprecated; use `/legalEntityId` instead.
+          example: /items/2298854309b06d4c6d3cf1zfe/price
         value:
           $ref: '#/components/schemas/QuoteUpdateValues'
       required:
@@ -2680,31 +2674,22 @@ components:
             - CREATE
           type: string
         path:
-          description: Path that indicates on which element the update has been executed.
-          enum:
-            - /quote
-            - /status
-            - /validTo
-            - /comment
-            - /billingAddressId
-            - /shippingAddressId
-            - /companyName
-            - /legalEntityId
-            - /customerId
-            - /shipping
-            - /restriction
-            - /customerReference
-            - /customerComment
-            - /items
-            - '/items/{itemId}'
-            - '/items/{itemId}/price'
-            - '/items/{itemId}/mixins/{mixinsPath}'
-            - '/items/{itemId}/metadata/mixins/{mixinsPath}'
-            - '/items/{itemId}/product/mixins/{mixinsPath}'
-            - '/items/{itemId}/product/metadata/mixins/{mixinsPath}'
-            - '/mixins/{mixinsPath}'
-            - '/metadata/{mixinsPath}'
           type: string
+          description: |-
+            Path that indicates on which element the update has been executed. Contains the real item ID and mixins path, as sent in the update, for example `/items/2298854309b06d4c6d3cf1zfe/price`. Possible forms:
+
+            * `/quote`
+            * `/status`, `/validTo`, `/comment`, `/billingAddressId`, `/shippingAddressId`, `/companyName`, `/legalEntityId`, `/customerId`, `/shipping`, `/restriction`, `/customerReference`, `/customerComment`
+            * `/items`
+            * `/items/{itemId}`
+            * `/items/{itemId}/price`
+            * `/items/{itemId}/mixins/{mixinsPath}`
+            * `/items/{itemId}/metadata/mixins/{mixinsPath}`
+            * `/items/{itemId}/product/mixins/{mixinsPath}`
+            * `/items/{itemId}/product/metadata/mixins/{mixinsPath}`
+            * `/mixins/{mixinsPath}`
+            * `/metadata/mixins/{mixinsPath}`
+          example: /items/2298854309b06d4c6d3cf1zfe/price
         newValue:
           allOf:
             - $ref: '#/components/schemas/QuoteUpdateValues'
