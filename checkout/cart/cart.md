@@ -57,6 +57,12 @@ curl -i -X POST
     "sessionValidated": true
   }'
 ```
+
+{% hint style="info" %}
+A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` configuration is set to `SITE` get an owning site, which cannot be changed. To learn how a customer gets an owning site, see the [Customer Service (Customer Managed) Tutorial](../../companies-and-customers/customer-management/customer-management-tutorial.md#how-to-manage-site-scoped-customer-accounts).
+
+Every cart belongs to a site. The cart's customer is the logged-in customer, or the customer from `customerId` when you use the `cart.cart_manage` scope. If that customer has an owning site, an omitted or empty `siteCode` is set to the owning site, and a `siteCode` of another site returns `400`. If there is no customer, or the customer has no owning site, an omitted `siteCode` is set to the tenant's default site.
+{% endhint %}
 {% endstep %}
 {% endstepper %}
 
@@ -556,6 +562,10 @@ curl -i -X POST \
   ]
 }'
 ```
+
+{% hint style="info" %}
+If the customer's access token has a site, the customer cart and every anonymous cart must be on that site. Otherwise, the endpoint returns `403`. This check does not apply to callers with the `cart.cart_manage` scope. In every case, the merged cart keeps the site of the customer cart.
+{% endhint %}
 {% endstep %}
 {% endstepper %}
 
