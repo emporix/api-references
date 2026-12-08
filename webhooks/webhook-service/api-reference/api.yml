@@ -1432,6 +1432,17 @@ components:
         * `SVIX` – `svix`
         * `SVIX_SHARED` – `svix_shared`
         * `HTTP` – `http`
+    WebhookProviderConfiguration:
+      description: |-
+        Configuration for the chosen `provider`:
+
+        * `SVIX_SHARED` – empty object
+        * `SVIX` – Svix configuration
+        * `HTTP` – HTTP configuration
+      anyOf:
+        - $ref: '#/components/schemas/EmptyConfiguration'
+        - $ref: '#/components/schemas/SvixConfig'
+        - $ref: '#/components/schemas/HttpConfig'
     WebhookConfigUpdate:
       type: object
       description: Webhook configuration. The value of `provider` determines the type of `configuration`.
@@ -1443,6 +1454,8 @@ components:
           allOf:
             - $ref: '#/components/schemas/Provider'
           description: Indicates which provider should be used. Determines the type of `configuration`.
+        configuration:
+          $ref: '#/components/schemas/WebhookProviderConfiguration'
       required:
         - provider
       discriminator:
@@ -1486,6 +1499,8 @@ components:
         code:
           allOf:
             - $ref: '#/components/schemas/ConfigCode'
+        configuration:
+          $ref: '#/components/schemas/WebhookProviderConfiguration'
       required:
         - provider
         - code
