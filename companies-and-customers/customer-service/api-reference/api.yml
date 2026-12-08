@@ -80,6 +80,8 @@ paths:
           $ref: '#/components/responses/409_conflict'
       description: |-
         Creates a new customer.
+
+        **Read-only mixin properties**: A caller whose token has `customer.customer_manage_own` but neither `customer.customer_manage` nor the deprecated `customer.customer_create`, for example a B2B company admin, cannot set a mixin property that is marked `readOnly` in its mixin schema. The request is rejected with `400` and a message that lists the paths of the read-only properties, for example `Mixin properties are read-only and cannot be changed: mixins.erp.sapNumber`. Callers with `customer.customer_manage` or the deprecated `customer.customer_create` are not restricted.
       operationId: POST-customer-tenant-create-customer
       requestBody:
         content:
@@ -195,6 +197,8 @@ paths:
           $ref: '#/components/responses/409_conflict'
       description: |
         Updates a specified customer profile or creates a new one if it doesn't exist yet.
+
+        **Read-only mixin properties**: A caller whose token has `customer.customer_manage_own` but neither `customer.customer_manage` nor the deprecated `customer.customer_update`, for example a B2B company admin, cannot set or change a mixin property that is marked `readOnly` in its mixin schema. The request is rejected with `400` and a message that lists the paths of the read-only properties, for example `Mixin properties are read-only and cannot be changed: mixins.erp.sapNumber`. Sending the stored value unchanged is accepted. Leaving out `metadata.mixins` does not skip the check, and a request that points `metadata.mixins` at a schema that no longer marks a stored property as read-only is rejected as well. Callers with `customer.customer_manage` or the deprecated `customer.customer_update` are not restricted.
       operationId: PUT-customer-tenant-update-customer
       requestBody:
         content:
@@ -233,6 +237,8 @@ paths:
           $ref: '#/components/responses/404_customer'
       description: |
         Updates a specified customer profile.
+
+        **Read-only mixin properties**: A caller whose token has `customer.customer_manage_own` but neither `customer.customer_manage` nor the deprecated `customer.customer_update`, for example a B2B company admin, cannot set or change a mixin property that is marked `readOnly` in its mixin schema. The request is rejected with `400` and a message that lists the paths of the read-only properties, for example `Mixin properties are read-only and cannot be changed: mixins.erp.sapNumber`. Sending the stored value unchanged is accepted. Leaving out `metadata.mixins` does not skip the check, and a request that points `metadata.mixins` at a schema that no longer marks a stored property as read-only is rejected as well. Callers with `customer.customer_manage` or the deprecated `customer.customer_update` are not restricted.
       operationId: PATCH-customer-tenant-update-customer
       requestBody:
         content:

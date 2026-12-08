@@ -189,6 +189,8 @@ paths:
         Creates a new customer account.
 
         **Note**: The request needs to be authorized with an anonymous access token.
+
+        **Read-only mixin properties**: You cannot set a mixin property that is marked `readOnly` in its mixin schema, either in `customerDetails.mixins` or in `customerAddress.mixins`. The request is rejected with `400` and a message that lists the paths of the read-only properties, for example `Mixin properties are read-only and cannot be changed: mixins.erp.sapNumber`. No customer and no account are created.
       operationId: POST-customer-create-customer-account
       requestBody:
         content:
@@ -610,6 +612,8 @@ paths:
         Updates a customer profile.
 
         **Note**: The request needs to be authorized with a customer access token.
+
+        **Read-only mixin properties**: You cannot set or change a mixin property that is marked `readOnly` in its mixin schema. The request is rejected with `400` and a message that lists the paths of the read-only properties, for example `Mixin properties are read-only and cannot be changed: mixins.erp.sapNumber`. Nothing is stored. Sending the stored value unchanged is accepted, so you can send back the whole profile as you retrieved it. Leaving out `metadata.mixins` does not skip the check. A request that points `metadata.mixins` at a schema that no longer marks a stored property as read-only is rejected as well.
       operationId: PATCH-customer-update-customer
       requestBody:
         content:
@@ -729,6 +733,8 @@ paths:
         Adds an address to a customer profile.
 
         **Note**: The request needs to be authorized with a customer access token.
+
+        **Read-only mixin properties**: You cannot set a mixin property that is marked `readOnly` in its mixin schema. The request is rejected with `400` and a message that lists the paths of the read-only properties, for example `Mixin properties are read-only and cannot be changed: mixins.erp.sapNumber`. The address is not created.
       operationId: POST-customer-add-address
       requestBody:
         content:
@@ -828,6 +834,8 @@ paths:
         Updates a specified customer address.
 
         **Note**: The request needs to be authorized with a customer access token.
+
+        **Read-only mixin properties**: You cannot set or change a mixin property that is marked `readOnly` in its mixin schema. The request is rejected with `400` and a message that lists the paths of the read-only properties, for example `Mixin properties are read-only and cannot be changed: mixins.erp.sapNumber`. Nothing is stored. Sending the stored value unchanged is accepted, so you can send back the whole address as you retrieved it. Leaving out `metadata.mixins` does not skip the check. A request that points `metadata.mixins` at a schema that no longer marks a stored property as read-only is rejected as well.
       operationId: PATCH-customer-update-customer-address
       requestBody:
         content:
