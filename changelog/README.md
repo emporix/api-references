@@ -31,7 +31,7 @@ layout:
 
 ##### Overview
 
-The Customer Service now enforces `readOnly` on mixin properties of customers and customer addresses. Customers, and B2B company admins without `customer.customer_manage`, cannot set or change a read-only property. Such a request fails with `400` and a message that lists the read-only paths. Sending the stored value unchanged is accepted. Other services do not enforce `readOnly`. For details, see [Read-only mixin attributes](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/standard-practices/mixins#read-only-mixin-attributes).
+The Customer Service protects mixin properties that are marked `readOnly` in the mixin schemas of customers and customer addresses. Customers, and B2B company admins without `customer.customer_manage`, cannot set or change a read-only property, and a request that tries to do so is rejected as a whole. Sending the stored value unchanged is accepted, so a storefront can save a whole profile or address as it retrieved it. Merchants and integrations with `customer.customer_manage` can still set and change read-only properties. Other services do not check `readOnly`. For details, see [Read-only mixin attributes](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/standard-practices/mixins#read-only-mixin-attributes).
 
 ##### Updated endpoints
 
