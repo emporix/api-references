@@ -2572,7 +2572,7 @@ components:
           description: The end date of the sale price.
         enabled:
           type: boolean
-          description: Marks the enabled sale price. Only one price should be marked.
+          description: Marks the enabled sale price. At most one sale price can be enabled.
     productCustomAttributes:
       type: object
       description: Mixins of the `productCustomAttributes`.

@@ -3433,32 +3433,6 @@ components:
         $ref: '#/components/schemas/AgentMcpServerResponse'
 
     # LLM Config:
-    BaseLlm:
-      type: object
-      properties:
-        model:
-          type: string
-          description: The exact name of the model.
-          example: gpt-4.1-mini
-        temperature:
-          type: number
-          format: float
-          description: Value between 0.1 and 1.0 (inclusive), in steps of 0.1. The lower value the more creative (but less stable) the model is.
-          enum: [ 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 ]
-          example: 0.7
-        maxTokens:
-          type: integer
-          description: The limit of tokens which agent can burn during one request session.
-          example: 1000
-        additionalParams:
-          type: object
-          additionalProperties: true
-          description: |
-            Optional JSON object of extra model parameters. Use it to pass provider-specific options, for example reasoning settings.
-          example:
-            reasoning_effort: medium
-      required:
-        - model
     LlmProvider:
       type: string
       description: |-
@@ -3483,9 +3457,28 @@ components:
     LlmConfigRequest:
       type: object
       description: 'LLM used by the agent. The value of `provider` determines which other properties apply: `openai`, `google` and `anthropic` require `token`; `self_hosted_ollama` and `self_hosted_vllm` require `selfHostedParams` and may set `baseProvider`.'
-      allOf:
-        - $ref: '#/components/schemas/BaseLlm'
       properties:
+        model:
+          type: string
+          description: The exact name of the model.
+          example: gpt-4.1-mini
+        temperature:
+          type: number
+          format: float
+          description: Value between 0.1 and 1.0 (inclusive), in steps of 0.1. The lower value the more creative (but less stable) the model is.
+          enum: [ 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 ]
+          example: 0.7
+        maxTokens:
+          type: integer
+          description: The limit of tokens which agent can burn during one request session.
+          example: 1000
+        additionalParams:
+          type: object
+          additionalProperties: true
+          description: |
+            Optional JSON object of extra model parameters. Use it to pass provider-specific options, for example reasoning settings.
+          example:
+            reasoning_effort: medium
         provider:
           $ref: '#/components/schemas/LlmProvider'
         token:
@@ -3499,6 +3492,7 @@ components:
         baseProvider:
           $ref: '#/components/schemas/LlmBaseProvider'
       required:
+        - model
         - provider
       discriminator:
         propertyName: provider
@@ -3552,9 +3546,28 @@ components:
     LlmConfigResponse:
       type: object
       description: 'LLM used by the agent. The value of `provider` determines which other properties apply: `token` is present for `openai`, `google` and `anthropic`; `selfHostedParams` and `baseProvider` for `self_hosted_ollama` and `self_hosted_vllm`.'
-      allOf:
-        - $ref: '#/components/schemas/BaseLlm'
       properties:
+        model:
+          type: string
+          description: The exact name of the model.
+          example: gpt-4.1-mini
+        temperature:
+          type: number
+          format: float
+          description: Value between 0.1 and 1.0 (inclusive), in steps of 0.1. The lower value the more creative (but less stable) the model is.
+          enum: [ 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 ]
+          example: 0.7
+        maxTokens:
+          type: integer
+          description: The limit of tokens which agent can burn during one request session.
+          example: 1000
+        additionalParams:
+          type: object
+          additionalProperties: true
+          description: |
+            Optional JSON object of extra model parameters. Use it to pass provider-specific options, for example reasoning settings.
+          example:
+            reasoning_effort: medium
         provider:
           $ref: '#/components/schemas/LlmProvider'
         token:
@@ -3568,6 +3581,7 @@ components:
         baseProvider:
           $ref: '#/components/schemas/LlmBaseProvider'
       required:
+        - model
         - provider
       discriminator:
         propertyName: provider

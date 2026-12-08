@@ -2746,7 +2746,7 @@ components:
         code:
           minimum: 100
           maximum: 599
-          description: 'original HTTP error code, should be consistent with the response HTTP code'
+          description: HTTP status code of the result for this item. It can differ from the status code of the whole response.
           type: integer
         status:
           description: original HTTP error status name
@@ -3081,7 +3081,7 @@ components:
         status:
           minimum: 100
           maximum: 599
-          description: 'original HTTP error code, should be consistent with the response HTTP code'
+          description: HTTP status code of the result for this item. It can differ from the status code of the whole response.
           type: integer
         type:
           pattern: '[a-z]+[a-z_]*[a-z]+'
