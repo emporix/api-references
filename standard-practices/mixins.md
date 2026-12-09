@@ -198,29 +198,22 @@ For the workflow, localization rules, and migration notes, see [How to use local
 
 ## Read-only mixin attributes
 
-Mark a mixin attribute as read-only when its value should stay as you set it, for example a customer number that your ERP system assigns or a customer classification that you maintain in your back office. When you create the schema with the [Creating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas) endpoint, set the attribute's `metadata.readOnly` to `true`. The generated JSON schema then contains `"readOnly": true` for that property. If you host your own JSON schema, add `"readOnly": true` to the property.
+Mark a mixin attribute as read-only when its value should stay as you set it, for example a customer number that your ERP system assigns or a customer classification that you maintain in your back office. When you create the schema with the [Creating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas) endpoint, set the attribute's `metadata.readOnly` to `true`. If you host your own JSON schema, add `"readOnly": true` to the property.
 
-{% hint style="warning" %}
-Management Dashboard shows a read-only attribute as a non-editable field. Through the API, a read-only attribute can still be set and changed, with the exception of mixins of customers and customer addresses.
-{% endhint %}
+Management Dashboard shows a read-only attribute as non-editable, but its value can still be changed through the API. The exception are mixins of customers and customer addresses.
 
 ### Read-only attributes of customers
 
-For mixins of customers and customer addresses, the Customer Service protects read-only attributes depending on who sends the request:
+For customers and customer addresses, read-only attributes are protected depending on who sends the request:
 
-* Customers can see read-only attributes, but cannot set them when they sign up and cannot change them in their profile or addresses.
-* B2B company admins cannot set or change read-only attributes of the customers they manage in their company.
-* Merchants, back-office systems, and integrations with the `customer.customer_manage` scope can set and change read-only attributes without restriction.
+* Customers can see read-only attributes, but cannot set or change them, neither when they sign up nor in their profile or addresses.
+* B2B company admins cannot set or change read-only attributes of the customers they manage.
+* Merchants and integrations with the `customer.customer_manage` scope can set and change read-only attributes.
 
-A request that tries to set or change a read-only attribute is rejected as a whole, and nothing is saved. A request can still contain a read-only attribute, as long as its value is the same as the stored one. This way, when a customer edits other fields, a storefront can send the whole profile or address, including its read-only attributes, without having to remove them from the request first. The protection also covers the following cases:
-
-* A read-only value cannot be removed or set to `null`.
-* A read-only object or array is protected as a whole, including its nested fields and elements.
-* The check takes into account the mixin schemas that the customer or address already uses, so leaving out `metadata.mixins` or pointing it at another schema does not lift the restriction.
+A read-only value cannot be changed, removed, or set to `null`, and a read-only object or array is protected as a whole. If a request breaks this rule, the whole update is rejected. A request can still contain a read-only attribute with its stored value, so a storefront can send back the whole profile or address as it retrieved it.
 
 {% hint style="warning" %}
-* Show read-only attributes as non-editable fields in your storefront. Customers cannot change these values, so if your storefront lets them edit such a field, their update of the profile or address cannot be saved.
-* For other resources, such as products, orders, carts, quotes, or custom entities, the read-only setting applies to Management Dashboard only, and the API accepts changes to the attribute from anyone who is allowed to update the resource. To keep such values under your control, manage who can update the resource through access permissions.
+In your storefront, display read-only attributes as non-editable fields. If customers can enter a new value in such a field, saving their profile or address fails, together with any other changes they made.
 {% endhint %}
 
 The following endpoints protect read-only attributes of customers:

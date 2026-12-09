@@ -190,7 +190,7 @@ paths:
 
         **Note**: The request needs to be authorized with an anonymous access token.
 
-        **Read-only mixin properties**: You cannot set a mixin property that is marked `readOnly` in its mixin schema, either in `customerDetails.mixins` or in `customerAddress.mixins`. If the request contains such a value, no customer and no account are created.
+        **Restrictions**: Customers cannot set mixin properties that are marked as `readOnly` in their mixin schema, either in `customerDetails.mixins` or in `customerAddress.mixins`. If the request contains a value for a read-only property, the sign-up is rejected and no customer account is created.
       operationId: POST-customer-create-customer-account
       requestBody:
         content:
@@ -613,7 +613,12 @@ paths:
 
         **Note**: The request needs to be authorized with a customer access token.
 
-        **Read-only mixin properties**: You cannot set or change a mixin property that is marked `readOnly` in its mixin schema. If the request changes such a property, nothing is stored. Sending the stored value unchanged is accepted, so you can send back the whole profile as you retrieved it. Leaving out `metadata.mixins` or pointing it at a different schema does not lift the restriction.
+        **Restrictions**: The following restrictions apply when customers update their own profile:
+
+        * Customers cannot set or change mixin properties that are marked as `readOnly` in their mixin schema. The request can still contain such a property with its stored value, so you can send back the whole profile as you retrieved it.
+        * Customers cannot remove `contactEmail` once it is set, but they can change it to another address.
+
+        If the request breaks any of these restrictions, the whole update is rejected.
       operationId: PATCH-customer-update-customer
       requestBody:
         content:
@@ -734,7 +739,7 @@ paths:
 
         **Note**: The request needs to be authorized with a customer access token.
 
-        **Read-only mixin properties**: You cannot set a mixin property that is marked `readOnly` in its mixin schema. If the request contains such a value, the address is not created.
+        **Restrictions**: Customers cannot set mixin properties that are marked as `readOnly` in their mixin schema. If the request contains a value for a read-only property, the address is not created.
       operationId: POST-customer-add-address
       requestBody:
         content:
@@ -835,7 +840,7 @@ paths:
 
         **Note**: The request needs to be authorized with a customer access token.
 
-        **Read-only mixin properties**: You cannot set or change a mixin property that is marked `readOnly` in its mixin schema. If the request changes such a property, nothing is stored. Sending the stored value unchanged is accepted, so you can send back the whole address as you retrieved it. Leaving out `metadata.mixins` or pointing it at a different schema does not lift the restriction.
+        **Restrictions**: Customers cannot set or change mixin properties that are marked as `readOnly` in their mixin schema. The request can still contain such a property with its stored value, so you can send back the whole address as you retrieved it. If the request changes a read-only property, the whole update is rejected.
       operationId: PATCH-customer-update-customer-address
       requestBody:
         content:
