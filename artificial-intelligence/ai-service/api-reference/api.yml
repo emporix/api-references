@@ -895,6 +895,7 @@ paths:
         Updates or creates a specified agent by replacing all of its existing data with data from the request body.
         If the `metadata.version` is provided then optimistic locking is enabled and version must match the version in the database.
         A successful update increments `metadata.version` and stores the previous configuration. A request that sends a stale `metadata.version` returns `409`.
+        A request whose `llmConfig.additionalParams` contains a key that the selected provider does not accept returns `400`. For the accepted keys, see the `llmConfig.additionalParams` field.
       security:
         - OAuth2:
             - ai.agent_manage
@@ -925,6 +926,7 @@ paths:
           - `remove` (removing an item from the items list)
           - `replace` (replacing an item with given ID with new definition)
         A successful update increments `metadata.version` and stores the previous configuration. A request that sends a stale `metadata.version` returns `409`.
+        If the updated agent's `llmConfig.additionalParams` contains a key that its provider does not accept, the request returns `400`. This also applies when the update changes another field of an agent that already stores such a key. For the accepted keys, see the `llmConfig.additionalParams` field.
       security:
         - OAuth2:
             - ai.agent_manage
@@ -2017,6 +2019,8 @@ paths:
           $ref: '#/components/responses/403_resp_common'
       description: |-
         Imports the agents from the base64 encoded data.
+
+        An agent whose `llmConfig.additionalParams` contains a key that its provider does not accept is not imported. Its entry in the import result has the `FAILED` state and an `IMPORT_FAILED` detail that names the keys that are not accepted. The other entities are imported as usual.
       security:
         - OAuth2:
             - ai.agent_manage
@@ -3475,8 +3479,19 @@ components:
         additionalParams:
           type: object
           additionalProperties: true
-          description: |
+          description: |-
             Optional JSON object of extra model parameters. Use it to pass provider-specific options, for example reasoning settings.
+
+            The following top-level keys are accepted for each provider:
+
+            * `openai`, `emporix_openai` – `temperature`, `top_p`, `max_tokens`, `max_completion_tokens`, `frequency_penalty`, `presence_penalty`, `seed`, `stop`, `logit_bias`, `logprobs`, `top_logprobs`, `reasoning`, `reasoning_effort`, `verbosity`, `truncation`, `store`, `include`
+            * `anthropic` – `temperature`, `top_p`, `top_k`, `max_tokens`, `stop_sequences`, `thinking`, `effort`, `betas`, `inference_geo`
+            * `google` – `temperature`, `top_p`, `top_k`, `max_output_tokens`, `max_tokens`, `frequency_penalty`, `presence_penalty`, `seed`, `stop`, `safety_settings`, `thinking_budget`, `thinking_level`, `thinking_config`, `include_thoughts`, `media_resolution`
+            * `self_hosted_ollama`, `self_hosted_vllm` – any key
+
+            Only top-level keys are checked. Keys nested inside an accepted key, for example inside `thinking`, `thinking_config`, or `reasoning`, are passed to the model as provided.
+
+            A request that contains any other top-level key returns `400`. The error details name the `llmConfig.additionalParams` field, the keys that the provider does not accept, and the keys that it accepts.
           example:
             reasoning_effort: medium
         provider:
@@ -3564,8 +3579,10 @@ components:
         additionalParams:
           type: object
           additionalProperties: true
-          description: |
-            Optional JSON object of extra model parameters. Use it to pass provider-specific options, for example reasoning settings.
+          description: |-
+            Extra model parameters stored for the agent, for example reasoning settings.
+
+            A stored agent can contain keys that its provider does not accept, for example keys saved before the accepted keys were limited per provider. These keys are ignored when the agent runs. An update that keeps these keys returns `400`. To update the agent, remove the keys from `additionalParams` in the same request.
           example:
             reasoning_effort: medium
         provider:
