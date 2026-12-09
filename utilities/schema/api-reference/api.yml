@@ -2855,7 +2855,7 @@ components:
       properties:
         id:
           type: string
-          description: ID of the processed custom instance. Returned when the ID is known for the item.
+          description: ID of the processed custom instance. Returned for items that were processed successfully, not for failed items.
         index:
           type: integer
           description: Index of the processed item, matching the item position in request body.

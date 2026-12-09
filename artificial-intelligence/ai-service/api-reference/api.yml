@@ -3465,7 +3465,7 @@ components:
         temperature:
           type: number
           format: float
-          description: Value between 0.0 and 1.0 (inclusive), in steps of 0.1. The lower the value, the more deterministic and stable the output; the higher the value, the more creative and varied it is.
+          description: Value between 0.0 and 1.0 (inclusive), in steps of 0.1. The lower the value, the more deterministic and stable the output; the higher the value, the more creative and varied it is. When omitted, the default of the model provider applies.
           enum: [ 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 ]
           example: 0.7
         maxTokens:
@@ -3554,7 +3554,7 @@ components:
         temperature:
           type: number
           format: float
-          description: Value between 0.0 and 1.0 (inclusive), in steps of 0.1. The lower the value, the more deterministic and stable the output; the higher the value, the more creative and varied it is.
+          description: Value between 0.0 and 1.0 (inclusive), in steps of 0.1. The lower the value, the more deterministic and stable the output; the higher the value, the more creative and varied it is. When omitted, the default of the model provider applies.
           enum: [ 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 ]
           example: 0.7
         maxTokens:
@@ -4020,13 +4020,13 @@ components:
       properties:
         events:
           type: array
-          description: List of Commerce Events that trigger the agent. At least one event is required.
+          description: List of Commerce Events that trigger the agent. At least one event is required. Use the event names returned by the Listing commerce events endpoint (`GET /ai-service/{tenant}/agentic/commerce-events`); other values are rejected with `400`.
           minItems: 1
           uniqueItems: true
           items:
             type: string
           example:
-            - order.order-created
+            - product.product-created
         filter:
           $ref: '#/components/schemas/CommerceEventTriggerFilter'
         eventScopes:
