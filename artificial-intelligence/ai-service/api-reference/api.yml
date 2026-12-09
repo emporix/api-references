@@ -895,7 +895,6 @@ paths:
         Updates or creates a specified agent by replacing all of its existing data with data from the request body.
         If the `metadata.version` is provided then optimistic locking is enabled and version must match the version in the database.
         A successful update increments `metadata.version` and stores the previous configuration. A request that sends a stale `metadata.version` returns `409`.
-        A request whose `llmConfig.additionalParams` contains a key that the selected provider does not accept returns `400`. For the accepted keys, see the `llmConfig.additionalParams` field.
       security:
         - OAuth2:
             - ai.agent_manage
@@ -926,7 +925,6 @@ paths:
           - `remove` (removing an item from the items list)
           - `replace` (replacing an item with given ID with new definition)
         A successful update increments `metadata.version` and stores the previous configuration. A request that sends a stale `metadata.version` returns `409`.
-        If the updated agent's `llmConfig.additionalParams` contains a key that its provider does not accept, the request returns `400`. This also applies when the update changes another field of an agent that already stores such a key. For the accepted keys, see the `llmConfig.additionalParams` field.
       security:
         - OAuth2:
             - ai.agent_manage
@@ -2019,8 +2017,6 @@ paths:
           $ref: '#/components/responses/403_resp_common'
       description: |-
         Imports the agents from the base64 encoded data.
-
-        An agent whose `llmConfig.additionalParams` contains a key that its provider does not accept is not imported. Its entry in the import result has the `FAILED` state and an `IMPORT_FAILED` detail that names the keys that are not accepted. The other entities are imported as usual.
       security:
         - OAuth2:
             - ai.agent_manage
