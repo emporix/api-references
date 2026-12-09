@@ -244,7 +244,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-09" tags="improvement" %}
 
 ## Order Service - status transitions of confirmed orders
 
