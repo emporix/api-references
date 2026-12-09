@@ -198,9 +198,7 @@ For the workflow, localization rules, and migration notes, see [How to use local
 
 ## Read-only mixin attributes
 
-Mark a mixin attribute as read-only when its value should stay as you set it, for example a customer number that your ERP system assigns or a customer classification that you maintain in your back office. When you create the schema with the [Creating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas) endpoint, set the attribute's `metadata.readOnly` to `true`. If you host your own JSON schema, add `"readOnly": true` to the property.
-
-Management Dashboard shows a read-only attribute as non-editable, but its value can still be changed through the API. The exception are mixins of customers and customer addresses: customers cannot change read-only attributes in their own profile or addresses. For details, see the [Customer Service (customer-managed) API reference](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference).
+If you mark a mixin attribute as read-only, its value can still be set and changed through the API. Management Dashboard uses the flag to show the attribute as a non-editable field, so its value cannot be modified there.
 
 ## Updating and removing mixins
 

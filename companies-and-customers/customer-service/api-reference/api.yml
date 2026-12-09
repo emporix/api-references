@@ -81,7 +81,7 @@ paths:
       description: |-
         Creates a new customer.
 
-        **Read-only mixin properties**: A caller whose token has `customer.customer_manage_own` but neither `customer.customer_manage` nor the deprecated `customer.customer_create`, for example a B2B company admin, cannot set a mixin property that is marked `readOnly` in its mixin schema. Callers with `customer.customer_manage` or the deprecated `customer.customer_create` are not restricted.
+        **Read-only mixin properties**: A caller whose token has `customer.customer_manage_own` but not `customer.customer_manage`, for example a B2B company admin, cannot set a mixin property that is marked `readOnly` in its mixin schema. Callers with `customer.customer_manage` are not restricted.
       operationId: POST-customer-tenant-create-customer
       requestBody:
         content:
@@ -198,7 +198,7 @@ paths:
       description: |
         Updates a specified customer profile or creates a new one if it doesn't exist yet.
 
-        **Read-only mixin properties**: A caller whose token has `customer.customer_manage_own` but neither `customer.customer_manage` nor the deprecated `customer.customer_update`, for example a B2B company admin, cannot set or change a mixin property that is marked `readOnly` in its mixin schema. Sending the stored value unchanged is accepted. Callers with `customer.customer_manage` or the deprecated `customer.customer_update` are not restricted.
+        **Read-only mixin properties**: A caller whose token has `customer.customer_manage_own` but not `customer.customer_manage`, for example a B2B company admin, cannot set or change a mixin property that is marked `readOnly` in its mixin schema. Sending the stored value unchanged is accepted. Callers with `customer.customer_manage` are not restricted.
       operationId: PUT-customer-tenant-update-customer
       requestBody:
         content:
@@ -238,7 +238,7 @@ paths:
       description: |
         Updates a specified customer profile.
 
-        **Read-only mixin properties**: A caller whose token has `customer.customer_manage_own` but neither `customer.customer_manage` nor the deprecated `customer.customer_update`, for example a B2B company admin, cannot set or change a mixin property that is marked `readOnly` in its mixin schema. Sending the stored value unchanged is accepted. Callers with `customer.customer_manage` or the deprecated `customer.customer_update` are not restricted.
+        **Read-only mixin properties**: A caller whose token has `customer.customer_manage_own` but not `customer.customer_manage`, for example a B2B company admin, cannot set or change a mixin property that is marked `readOnly` in its mixin schema. Sending the stored value unchanged is accepted. Callers with `customer.customer_manage` are not restricted.
       operationId: PATCH-customer-tenant-update-customer
       requestBody:
         content:
