@@ -200,28 +200,7 @@ For the workflow, localization rules, and migration notes, see [How to use local
 
 Mark a mixin attribute as read-only when its value should stay as you set it, for example a customer number that your ERP system assigns or a customer classification that you maintain in your back office. When you create the schema with the [Creating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas) endpoint, set the attribute's `metadata.readOnly` to `true`. If you host your own JSON schema, add `"readOnly": true` to the property.
 
-Management Dashboard shows a read-only attribute as non-editable, but its value can still be changed through the API. The exception are mixins of customers and customer addresses.
-
-### Read-only attributes of customers
-
-For customers and customer addresses, read-only attributes are protected depending on who sends the request:
-
-* Customers can see read-only attributes, but cannot set or change them, neither when they sign up nor in their profile or addresses.
-* B2B company admins cannot set or change read-only attributes of the customers they manage.
-* Merchants and integrations with the `customer.customer_manage` scope can set and change read-only attributes.
-
-A read-only value cannot be changed, removed, or set to `null`, and a read-only object or array is protected as a whole. If a request breaks this rule, the whole update is rejected. A request can still contain a read-only attribute with its stored value, so a storefront can send back the whole profile or address as it retrieved it.
-
-{% hint style="warning" %}
-In your storefront, display read-only attributes as non-editable fields. If customers can enter a new value in such a field, saving their profile or address fails, together with any other changes they made.
-{% endhint %}
-
-The following endpoints protect read-only attributes of customers:
-
-* [Creating a new customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-signup) – customer sign-up
-* [Updating a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/account-and-profile#patch-customer-tenant-me) – the logged-in customer's profile
-* [Adding a customer address](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/addresses#post-customer-tenant-me-addresses) and [Updating a customer address](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/addresses#patch-customer-tenant-me-addresses-addressid) – the logged-in customer's addresses
-* [Creating a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#post-customer-tenant-customers), [Upserting a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#put-customer-tenant-customers-customernumber), and [Updating a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#patch-customer-tenant-customers-customernumber) – customers managed by a B2B company admin
+Management Dashboard shows a read-only attribute as non-editable, but its value can still be changed through the API. The exception are mixins of customers and customer addresses: customers cannot change read-only attributes in their own profile or addresses. For details, see the [Customer Service (customer-managed) API reference](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference).
 
 ## Updating and removing mixins
 
