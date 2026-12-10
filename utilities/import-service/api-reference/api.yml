@@ -2167,6 +2167,7 @@ components:
 
               A stream needs either `recordsPath` or `recordsAtRoot`. The stream fails with the error code
               `CONFIGURATION` in the following cases:
+
               * the stream has neither property
               * the stream has a `recordsPath`, and the file is a list, JSON Lines, or several JSON values one
                 after another
