@@ -220,9 +220,11 @@ paths:
     post:
       summary: Uploading a file for a stream to import
       description: |-
-        Queues a CSV or XML file for a file-based stream to import on its next run. The file must be in the
-        format of the stream's connection. A file compressed as `.gz` or `.zip` is also accepted. Nothing is
-        imported by this request.
+        Queues a CSV, XML, or JSON file for a file-based stream to import on its next run. A JSON file holds
+        one JSON document, or one JSON object per line (JSON Lines). The file must be in the format of the
+        stream's connection. The upload does not check the content: a run that reads a file whose content is
+        plainly another format fails the stream with the error code `CONFIGURATION`, and `message` names both
+        formats. A file compressed as `.gz` or `.zip` is also accepted. Nothing is imported by this request.
 
         The file is stored, and its content hash recorded, so the same bytes are never imported twice: a
         file this stream has already imported is refused rather than queued again. A file that previously
@@ -1768,7 +1770,8 @@ components:
             * `PROCESSED` – read to completion. Set only once its records have been written, so a run that
               fails part-way leaves the file importable.
             * `FAILED` – the stream that read the file finished `FAILED`. The file could not be read
-              (malformed CSV or XML, truncated, wrong charset), or the import failed for another reason,
+              (malformed CSV, XML, or JSON, content in another format than the connection reads, truncated,
+              wrong charset), or the import failed for another reason,
               such as the target being unavailable. Such a file can be queued again with the content the
               service holds, or uploaded again. Records that fail individually do not
               put a file here: a stream that finishes with record failures still marks its file imported.
@@ -2148,6 +2151,32 @@ components:
               (`AllowanceCharge[]`). Namespace prefixes are dropped. A record with more elements and
               attributes than `maxColumns` allows fails alone with the error code `REJECTED_BY_SOURCE`,
               and the rest of the file is imported.
+            * For a file source whose connection reads JSON: `nullLiterals`, `trimValues`, `compression`, and
+              `maxColumns`, which also apply to CSV and XML, and the following properties, which say where the
+              records are in the file. For JSON, `maxColumns` bounds the values of one record.
+              * `recordsPath` – the dotted path to the list whose entries are the records, written as for a
+                JSON response from an HTTP source, for example `data.orders` for
+                `{"data": {"orders": [{"orderId": "1001"}]}}`. A leading `$.` is ignored. A path that leads to an object reads
+                that object as one record.
+              * `recordsAtRoot` – `true` when the records are the file itself: a file that is a list gives one
+                record per entry, a file that is one object gives one record, and a JSON Lines file gives one
+                record per line. A JSON Lines file is recognised from its content and needs no other setting.
+                It is not stored together with `recordsPath`.
+
+              A stream needs one of the two. The stream fails with the error code `CONFIGURATION` when it has
+              neither, when it has a `recordsPath` and the file is a list or JSON Lines, or when the path matches
+              nothing in a file that holds another list. In the last case, `message` names the list in the
+              file. If the file holds no list, it yields no records.
+
+              Each record's fields are named like the fields of a JSON response from an HTTP source: nested keys
+              by their dotted path (`customer.address.city`), lists under their name followed by `[]`
+              (`tags[]`), and the fields of the objects in a list under the list's name followed by `[]`
+              (`lines[].sku`). Records are JSON objects: a list whose entries are all plain values fails the
+              stream with the error code `CONFIGURATION`. Each of the following fails alone with the error code
+              `REJECTED_BY_SOURCE`, and the rest of the file is imported:
+              * an entry of the list that is not a JSON object
+              * a JSON Lines line that is not valid JSON or not a JSON object
+              * a record with more values than `maxColumns` allows
             * For an HTTP source: `pagination`, `queryParams`, `bodyTemplate`, and `format` (`JSON` or
               `XML`), and the following properties, which say where the records are in the response:
               * `recordsPath` – the dotted path to the list whose entries are the records, for example
@@ -2214,6 +2243,33 @@ components:
             Whether to refuse to start a run when a pinned mixin's current version has moved past the
             pinned one, before any record is read. Opt-in, and bypassed by triggering a run with `force`.
           example: false
+        jsonColumns:
+          type: array
+          items:
+            type: string
+          description: |-
+            The source fields whose text holds JSON and is read as fields, for any source type: a CSV column, an
+            XML element, a string field of a JSON file or an HTTP response, or a Celonis column. A field inside
+            the objects of a list is named with the list, for example `lines[].payload`.
+
+            Each listed field is read like a JSON file, and its contents become fields named after it: an
+            `attributes` column that holds `{"color": "red", "variants": [{"sku": "A-1"}]}` gives
+            `attributes.color` and `attributes.variants[].sku`. These fields can be mapped, and a single value
+            among them can be the key. The field's own text stays a field, and a field the record already has
+            keeps its value over an expanded field of the same name. A blank value, `null`, or a single JSON
+            value such as `5` or `"red"` adds no fields.
+
+            A record fails alone with the error code `REJECTED_BY_SOURCE`, and the rest of the source is
+            imported, when one of its listed fields holds invalid JSON or more than one JSON value, holds more
+            than 10,000,000 characters, or nests deeper than 200 levels, or when its listed fields together add
+            more than 10,000 values. A row of a `TOMBSTONE` deletion record that fails this way deletes nothing
+            and fails with the same error code.
+
+            The list is saved and published with the stream's mappings in the mapping editor, not by a stream
+            update. This property holds the list of the draft mappings. A run uses the list published with the
+            mappings it runs, and a dry run of the draft mappings uses this list.
+          example:
+            - attributes
         dependsOn:
           type: array
           items:
@@ -2779,8 +2835,11 @@ components:
             * `UPSERT` – the target rejected the write.
             * `CONFIGURATION` – something to change in the import's own configuration, not a fault: a
               missing base URL, refused credentials, an unknown path, a stream that names no parent, an XML
-              records path that matches nothing while another element repeats, or an XML file that is not well-formed. For a malformed file,
-              `message` names the file, the line, and the column.
+              records path that matches nothing while another element repeats, a JSON records path that matches
+              nothing while the file holds another list, a JSON file stream with neither `recordsPath` nor
+              `recordsAtRoot`, a file whose content is plainly another format than the connection reads, or an
+              XML or JSON file that is not well-formed. For a malformed file, `message` names the file, the line,
+              and the column.
             * `EXTERNAL_SYSTEM` – another system answered with an error, for example the source returning
               5xx or a source-side extraction failure.
             * `MERGE`, `PATCH_EMBED` – a composite merge or an embed patch onto the parent failed.
@@ -2788,9 +2847,13 @@ components:
             * `MARKER_DELETE`, `TOMBSTONE_DELETE`, `TOMBSTONE_NO_KEY` – a delete detected by a status
               marker or a tombstone record could not be applied.
             * `REJECTED_BY_SOURCE` – the source rejected a single record because of its data, for example a
-              delimited-file row whose array has more elements than `sourceDataset.arrays.maxElements`, or an
-              XML record with more elements and attributes than `sourceDataset.maxColumns` allows. That record is not
-              imported, but the other records are; `message` names what exceeded the limit.
+              delimited-file row whose array has more elements than `sourceDataset.arrays.maxElements`, an
+              XML record with more elements and attributes, or a JSON record with more values, than
+              `sourceDataset.maxColumns` allows, a JSON Lines line
+              that is not valid JSON, or a record whose field listed in `jsonColumns` holds invalid JSON or
+              exceeds its limits. That record is not imported, but the other records are; `message` names the
+              line, the field, or what exceeded the limit. A row of a `TOMBSTONE` deletion record rejected this
+              way deletes nothing.
             * `FAN_OUT_REMOVE` – a `FAN_OUT` stream could not remove the objects its parent record no longer
               lists. The next run that carries those records tries again.
             * `STREAM_ERROR` – the stream failed as a whole; the record-level detail is in `message`.
