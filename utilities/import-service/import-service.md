@@ -186,7 +186,7 @@ curl -i -X POST \
   -F 'file=@./vendors-2026-10-23.csv'
 ```
 
-An XML file is uploaded the same way, for example `-F 'file=@./vendors-2026-10-23.xml'`. The stream reads it with the records path stored on the stream, so every file is cut into records the same way. A JSON file is also uploaded the same way, for example `-F 'file=@./vendors-2026-10-23.json'`. It can hold one JSON document or one JSON object per line (JSON Lines). The stream reads it with the records path stored on the stream, or reads the file itself as the records.
+An XML or JSON file is uploaded the same way, for example `-F 'file=@./vendors-2026-10-23.xml'` or `-F 'file=@./vendors-2026-10-23.json'`. A JSON file can hold one JSON document or one JSON object per line (JSON Lines). The stream reads the file with the records path stored on the stream, so every file is cut into records the same way. A JSON stream with `recordsAtRoot` reads the file itself as the records instead.
 
 On success, save the returned file `id`. You need it to reorder, remove, or queue the file again. The request is refused with `409` while the stream's job has a run in flight if the upload would replace bytes the stream already holds. A file the stream has not seen before is accepted at any time.
 
