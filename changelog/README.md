@@ -24,6 +24,34 @@ layout:
 # 2026
 
 {% updates format="full" %}
+{% update date="RELEASE_DATE" tags="new-feature, improvement" %}
+
+## Import Service - JSON files and JSON in source fields
+
+##### Overview
+
+A file-based stream can now import JSON files as well as CSV and XML files. A JSON file holds one JSON document or one JSON object per line (JSON Lines). The service recognises the layout from the content. The stream's `sourceDataset` holds either `recordsPath`, the dotted path to the list whose entries are the records (for example `data.orders`), or `recordsAtRoot: true` when the records are the file itself. With `recordsAtRoot`, a list gives one record per entry, a single object gives one record, and a JSON Lines file gives one record per line. Fields are named as in a JSON response from an HTTP source, for example `customer.address.city`, `tags[]`, and `lines[].sku`.
+
+A run now refuses a file whose content is plainly in a format other than the one the connection reads, for example a JSON file queued for a CSV stream, and fails the stream with the error code `CONFIGURATION`. A JSON stream also fails with `CONFIGURATION` when it has no records path or `recordsAtRoot`, when its records path matches nothing while the file holds another list, or when a JSON document is not well-formed. A JSON Lines line that is not valid JSON, and a record with more values than `maxColumns` allows, each fail alone with `REJECTED_BY_SOURCE`, and the rest of the file is imported.
+
+A stream can also read JSON held as text in a source field, such as a CSV column, an XML element, or a string field of an HTTP response. The new `jsonColumns` property lists those fields, and their contents become fields of their own: an `attributes` column holding `{"color": "red"}` gives `attributes.color`. The list is saved and published with the stream's mappings, and a run uses the published list. A record fails alone with `REJECTED_BY_SOURCE` when a listed field holds invalid JSON or the listed fields exceed their size or value limits. A row of a `TOMBSTONE` stream's deletion record that fails this way deletes nothing.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Uploading a file for a stream to import](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/files#post-importtool-tenant-streams-streamid-files) | Accepts a JSON or JSON Lines file, also compressed as `.gz` or `.zip`, for a stream whose connection reads JSON. |
+| [Retrieving all streams of a configuration](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-configs-configid-streams) | Returns `recordsPath` or `recordsAtRoot` in the `sourceDataset` of a JSON file stream, and the new `jsonColumns` property, the list saved with the stream's draft mappings. |
+| [Retrieving a stream](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-streams-id) | Returns `recordsPath` or `recordsAtRoot` in the `sourceDataset` of a JSON file stream, and the new `jsonColumns` property, the list saved with the stream's draft mappings. |
+| [Retrieving a stream's files](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/files#get-importtool-tenant-streams-streamid-files) | Returns the status `FAILED` for a file whose content is in a format other than the one the connection reads. |
+| [Retrieving run errors](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#get-importtool-tenant-runs-runid-errors) | Returns `CONFIGURATION` for a file in the wrong format or a JSON file the stream cannot read, and `REJECTED_BY_SOURCE` for a JSON record or JSON field that cannot be read. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-09" tags="improvement" %}
 
 ## Order Service - status transitions of confirmed orders
