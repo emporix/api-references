@@ -333,7 +333,7 @@ A configuration has at most one run executing and at most one run queued. While 
 
 If the tenant already has `maxConcurrentImports` runs executing, the new run stays queued until one finishes instead of returning `429 Too Many Requests`. Read the limit from the [Retrieving import limits](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/license#get-importtool-tenant-license) endpoint.
 
-A real run returns `429 Too Many Requests` only when the tenant has used up its monthly import limit (`maxEntitiesPerMonth`): the records real runs created or updated in Emporix this calendar month (UTC). A dry run is still accepted. The same endpoint returns the month's usage in `monthlyUsage`, including `resetsAt`, the time the limit starts again.
+A real run returns `429 Too Many Requests` only when the tenant has used up its monthly import limit (`maxEntitiesPerMonth`): the records real runs created or updated in Emporix this calendar month (UTC). A dry run is still accepted. Check the [Retrieving import limits](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/license#get-importtool-tenant-license) endpoint for the month's usage in `monthlyUsage`, including `resetsAt`, the time the limit starts again.
 
 If `enabled` is `false` in that response, the Import Service is switched off for the tenant: every other request returns `403 Forbidden` with a `details` entry whose `field` is `importToolDisabled`, and no scheduled run starts. Contact Emporix Support to switch it on.
 
