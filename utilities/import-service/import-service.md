@@ -335,7 +335,7 @@ If the tenant already has `maxConcurrentImports` runs executing, the new run sta
 
 A real run returns `429 Too Many Requests` only when the tenant has used up its monthly import limit (`maxEntitiesPerMonth`), which caps how many records real runs can create or update in Emporix per calendar month (UTC). A retry is rejected the same way. A dry run is still accepted, and so is a run that deletes records. Check the [Retrieving import limits](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/license#get-importtool-tenant-license) endpoint for the month's usage in `monthlyUsage`, including `resetsAt`, the time the limit starts again.
 
-If `enabled` is `false` in that response, the Import Service is switched off for the tenant. Every other request then returns `403 Forbidden` with a `details` entry whose `field` is `importToolDisabled`, and no scheduled run starts.
+If `enabled` is `false` in that response, the Import Service is switched off for the tenant: other requests return `403 Forbidden` and no scheduled run starts.
 
 On success, the response includes the run `id`, `status`, `mode`, and counters such as `recordsRead`, `created`, `updated`, `skipped`, `failed`, and `deleted`. Save the run `id` for monitoring and troubleshooting. The trigger response does not include `mappingVersions`; those versions are fixed when the run starts executing and appear when you retrieve the run. After the run finishes, use the retrieved counters to reconcile the outcome as described in [How to monitor an import run](#how-to-monitor-an-import-run).
 

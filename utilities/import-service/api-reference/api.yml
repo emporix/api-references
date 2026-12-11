@@ -1596,12 +1596,8 @@ paths:
         with the `PARTIAL` status. A run that was queued before the limit was used up and starts afterwards
         finishes with the `ABORTED` status. `monthlyUsage.resetsAt` says when the next month's limit starts.
 
-        When `enabled` is `false`, the Import Service is switched off for the tenant. Every other endpoint
-        then returns a `403 Forbidden` response whose `details` entry has the `field` `importToolDisabled`,
-        and no scheduled run starts. This endpoint still answers, so a client can tell why.
-
-        Contact [Emporix Support](mailto:support@emporix.com) to have a limit raised or the Import Service
-        switched on.
+        When `enabled` is `false`, the Import Service is switched off for the tenant. This endpoint still
+        answers, so a client can tell why other requests return `403 Forbidden`.
       operationId: GET-importtool-license
       tags:
         - License
@@ -3297,9 +3293,8 @@ components:
         enabled:
           type: boolean
           description: >-
-            Whether the Import Service is switched on for the tenant. When `false`, every other endpoint returns a
-            `403 Forbidden` response whose `details` entry has the `field` `importToolDisabled`, and no scheduled
-            run starts. Contact Emporix Support to switch it on.
+            Whether the Import Service is switched on for the tenant. When `false`, every other endpoint returns
+            `403 Forbidden` and no scheduled run starts.
           example: true
     ImportStatsSummary:
       title: Statistics summary
@@ -3711,7 +3706,7 @@ components:
       description: >-
         Given authorization scopes are not sufficient and do not match scopes required by the endpoint, or the
         Import Service is switched off for the tenant. In the second case, the `details` entry has the `field`
-        `importToolDisabled`. Only Emporix Support can switch the Import Service on.
+        `importToolDisabled`.
       content:
         application/json:
           schema:
@@ -3889,7 +3884,7 @@ components:
         resourceId: null
         status: Forbidden
         code: 403
-        message: The Import Tool is not enabled for this tenant. Contact Emporix support to enable it.
+        message: The Import Tool is not enabled for this tenant.
         details:
           - message: The Import Tool is switched off for this tenant.
             field: importToolDisabled

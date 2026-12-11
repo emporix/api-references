@@ -30,7 +30,7 @@ layout:
 
 ##### Overview
 
-The import limits now include the monthly import limit and say whether the Import Service is switched on for the tenant. `maxEntitiesPerMonth` limits how many records real runs create or update in Emporix per calendar month (UTC), and `monthlyUsage` shows this month's usage and when the limit starts again. When the limit is used up, the service rejects a real run or a retry with `429 Too Many Requests`. A dry run and a run that deletes records are still accepted. When `enabled` is `false`, the Import Service is switched off for the tenant, and every other endpoint returns `403 Forbidden` with a `details` entry whose `field` is `importToolDisabled`.
+The import limits now include the monthly import limit and say whether the Import Service is switched on for the tenant. `maxEntitiesPerMonth` limits how many records real runs create or update in Emporix per calendar month (UTC), and `monthlyUsage` shows this month's usage and when the limit starts again. When the limit is used up, the service rejects a real run or a retry with `429 Too Many Requests`. A dry run and a run that deletes records are still accepted. When `enabled` is `false`, the Import Service is switched off for the tenant and every other endpoint returns `403 Forbidden`.
 
 ##### Updated endpoints
 
