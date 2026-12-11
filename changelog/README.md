@@ -48,7 +48,7 @@ There are no known problems.
 
 {% update date="2026-12-11" tags="new-feature" %}
 
-## Import Service - customer and Client Management targets
+## Import Service - customer and client management targets
 
 ##### Overview
 
