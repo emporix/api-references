@@ -80,6 +80,7 @@ The Configuration Service supports various configuration keys for different purp
 | `customer.changeemail.redirecturl` | URL to redirect customers when changing their email address | no |
 | `customer.deletion.redirecturl` | URL to redirect customers after account deletion | no |
 | `customer.passwordreset.redirecturl` | URL of the page for resetting the customer's password | yes |
+| `customerAccountScope` | Whether one email address identifies one customer in the whole tenant (`TENANT`, default) or one customer per site (`SITE`). For details, see [Customer account scope](#customer-account-scope). | yes |
 | `customerActiveOnCreation` | Whether newly created customers are set as active by default | yes |
 | `customerOnHoldOnCreation` | Whether newly created customers are set on hold by default | yes |
 | `enableCouponCodeCaseSensitivity` | Whether coupon codes can be saved in both upper and lower case | yes |
@@ -106,6 +107,62 @@ The Configuration Service supports various configuration keys for different purp
 | `storefront.htmlPage` | Default HTML page for your storefront | no |
 | `taxConfiguration` | Tax classes and rates configuration | no |
 | `unitConf` | Unit conversion configurations | no |
+
+### Customer account scope
+
+The `customerAccountScope` key decides how customer accounts are identified:
+
+* `TENANT` – one email address identifies one customer account in the whole tenant.
+* `SITE` – one email address can have a separate customer account on each site. Each new customer gets an assigned site, which cannot be changed.
+
+Every tenant has the key, set to `TENANT` unless changed. With any other value, customer account requests such as signup, login, password reset, and customer creation return `400`. A changed value can take up to one hour to take effect.
+
+In the Management Dashboard, the setting is called **Customer account scope**.
+
+{% hint style="danger" %}
+Switch the scope only on a tenant without live customers, for example a test or development tenant. On a tenant that already has customers, the switch can stop them from logging in.
+
+* After a switch to `SITE`, customers without an assigned site can no longer log in.
+* After a switch back to `TENANT`, customers with an assigned site can no longer log in.
+
+Before you switch to `SITE`, also make sure that every storefront and integration that signs up or logs in customers sends the site in its requests.
+{% endhint %}
+
+If the `emailCustomerLanguageSupport` configuration is enabled, customer emails use the preferred language of the customer found within the scope. In `SITE` scope, this is the customer on the email's site. In `TENANT` scope, this is the customer without an assigned site.
+
+For the signup and login flow in `SITE` scope, see [How to manage site-scoped customer accounts](../../companies-and-customers/customer-management/customer-management-tutorial.md#how-to-manage-site-scoped-customer-accounts). To change the scope, see the example in [How to update a tenant configuration](#how-to-update-a-tenant-configuration).
+
+### Site-specific values
+
+Some keys used in emails can have a separate value for each site. To set one, create a key named `{key}.{siteCode}`, for example `customer.passwordreset.redirecturl.main`. For an email that belongs to a site, Emporix reads `{key}.{siteCode}` first. If that key does not exist, Emporix uses `{key}`.
+
+The following keys accept a site-specific value:
+
+* `customer.passwordreset.redirecturl` – the reset link in the password reset email. The site is the customer's assigned site or, for a customer without one, the `site` sent in the password reset request.
+* `customer.changeemail.redirecturl` – the confirmation link in the emails sent for an email address change. The site is the customer's assigned site.
+* `customer.login.url` and `customer.passwordreset.url` – the links in the password migration emails. The site is the customer's assigned site.
+* `storefront.host`, `storefront.subdirectory`, and `storefront.htmlPage` – the storefront links in emails that belong to a site, for example the order confirmation or the password reset email.
+* `customerOptIn` – the account activation link of a customer with an assigned site. Only the `redirectUrl` of `customerOptIn.{siteCode}` is used. All other double opt-in settings come from `customerOptIn`.
+
+**Example:** Setting a password reset redirect URL for the `main` site
+
+Send the request to the [Creating configurations](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#post-configuration-tenant-configurations) endpoint.
+
+```bash
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
+  --data '[
+    {
+      "key": "customer.passwordreset.redirecturl.main",
+      "secured": false,
+      "value": "https://main.tenant.com/password-reset?token=",
+      "version": 1
+    }
+  ]'
+```
 
 ## Managing tenant configurations 
 
@@ -303,6 +360,26 @@ curl -L
     "version": 1
   }'
 ```
+
+**Example:** Switching the customer account scope to `SITE`
+
+```bash
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/customerAccountScope' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "key": "customerAccountScope",
+    "secured": false,
+    "value": "SITE",
+    "version": 1
+  }'
+```
+
+{% hint style="danger" %}
+Switch the scope only on a tenant without live customers, for example a test or development tenant. Use exactly `TENANT` or `SITE`. With any other value, customer account requests return `400`. The change can take up to one hour to take effect. Before you switch, read the danger note in [Customer account scope](#customer-account-scope).
+{% endhint %}
 
 **Example:** Updating tax configuration
 
