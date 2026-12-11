@@ -3613,7 +3613,7 @@ components:
     TooManyRequests_429:
       description: >-
         The tenant has used up this month's import limit (`maxEntitiesPerMonth`). The `details` entry names the
-        limit in its `message`, and `message` says when imports can write again. A dry run is still accepted.
+        For trigger requests, a dry run is still accepted.
       content:
         application/json:
           schema:
