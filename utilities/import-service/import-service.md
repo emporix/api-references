@@ -154,7 +154,7 @@ If `fileMode` is absent, the stream does not read uploaded files. An upload to s
 
 ## How to import files for a stream
 
-Use this workflow when a stream has `fileMode` set. The goal is to get a CSV or XML file into Emporix, in the format set on the stream's connection: check limits, upload the file, set the load order when the feed is incremental, then [trigger a run](#how-to-trigger-an-import-run).
+Use this workflow when a stream has `fileMode` set. The goal is to get a CSV, XML, or JSON file into Emporix, in the format set on the stream's connection: check limits, upload the file, set the load order when the feed is incremental, then [trigger a run](#how-to-trigger-an-import-run).
 
 Uploading stores the bytes and records their content hash; nothing is imported until a run starts. The same bytes are never imported twice for that stream: a file the stream has already imported is refused rather than queued again. A file that previously failed (`status` `FAILED`) is accepted, because the usual reason is that it has been fixed. To import a failed file again without changing it, [queue it again](#queue-a-failed-file-again) instead of uploading it.
 
@@ -177,7 +177,7 @@ The response includes `maxUploadBytes`, whether that limit comes from the API ga
 
 ### Upload a file
 
-To queue a CSV or XML file for the stream's next run, send a multipart request to the [Uploading a file for a stream to import](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/files#post-importtool-tenant-streams-streamid-files) endpoint.
+To queue a CSV, XML, or JSON file for the stream's next run, send a multipart request to the [Uploading a file for a stream to import](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/files#post-importtool-tenant-streams-streamid-files) endpoint.
 
 ```bash
 curl -i -X POST \
@@ -186,7 +186,7 @@ curl -i -X POST \
   -F 'file=@./vendors-2026-10-23.csv'
 ```
 
-An XML file is uploaded the same way, for example `-F 'file=@./vendors-2026-10-23.xml'`. The stream reads it with the records path stored on the stream, so every file is cut into records the same way.
+An XML or JSON file is uploaded the same way, for example `-F 'file=@./vendors-2026-10-23.xml'` or `-F 'file=@./vendors-2026-10-23.json'`. A JSON file can hold one JSON document or one JSON object per line (JSON Lines). The stream reads the file with the records path stored on the stream, so every file is cut into records the same way. A JSON stream with `recordsAtRoot` reads the file itself as the records instead.
 
 On success, save the returned file `id`. You need it to reorder, remove, or queue the file again. The request is refused with `409` while the stream's job has a run in flight if the upload would replace bytes the stream already holds. A file the stream has not seen before is accepted at any time.
 
@@ -333,6 +333,10 @@ A configuration has at most one run executing and at most one run queued. While 
 
 If the tenant already has `maxConcurrentImports` runs executing, the new run stays queued until one finishes instead of returning `429 Too Many Requests`. Read the limit from the [Retrieving import limits](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/license#get-importtool-tenant-license) endpoint.
 
+A real run returns `429 Too Many Requests` only when the tenant has used up its monthly import limit (`maxEntitiesPerMonth`), which caps how many records real runs can create or update in Emporix per calendar month (UTC). A retry is rejected the same way. A dry run is still accepted, and so is a run that deletes records. Check the [Retrieving import limits](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/license#get-importtool-tenant-license) endpoint for the month's usage in `monthlyUsage`, including `resetsAt`, the time the limit starts again.
+
+If `enabled` is `false` in that response, the Import Service is switched off for the tenant: other requests return `403 Forbidden` and no scheduled run starts.
+
 On success, the response includes the run `id`, `status`, `mode`, and counters such as `recordsRead`, `created`, `updated`, `skipped`, `failed`, and `deleted`. Save the run `id` for monitoring and troubleshooting. The trigger response does not include `mappingVersions`; those versions are fixed when the run starts executing and appear when you retrieve the run. After the run finishes, use the retrieved counters to reconcile the outcome as described in [How to monitor an import run](#how-to-monitor-an-import-run).
 
 To list previous runs for a configuration, send a request to the [Retrieving run history](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#get-importtool-tenant-configs-configid-runs) endpoint.
@@ -377,7 +381,7 @@ A run can also report the `RESUMABLE` status after an interruption such as a ser
 
 On both the run and each of its streams, the counters reconcile as follows:
 
-`recordsRead` = `created` + `updated` + `skipped` + `unresolvedParents` + `deleted` + `failed` + `collapsed` + `embedded`
+`recordsRead` = `created` + `updated` + `skipped` + `unresolvedParents` + `deleted` + `failed` + `collapsed` + `embedded` + `waiting`
 
 A client that sums only some of these terms will not balance. The following counters are part of that equation:
 
@@ -387,6 +391,18 @@ A client that sums only some of these terms will not balance. The following coun
 * `unresolvedParents` – child records that were not imported because their parent could not be found.
 * `collapsed` – source rows that repeated a key already present in the same batch. They are merged before the write (last row wins) and counted here. A repeat in a later batch is written again and counted as created or updated.
 * `embedded` – child records a `COMPOSITE_CHILD` stream with `childStrategy` `EMBED` handed to its parent, which the parent then wrote inside its own instance. They are not counted as created or updated. If the parent turned out to be unchanged, failed, or absent, these are settled onto `skipped`, `failed`, or `unresolvedParents` once the parent's pass completes.
+* `waiting` – records that reference a record that does not exist in Emporix yet, for example a subsidiary that comes before its parent legal entity in the feed, or a category that comes before its parent category. After all streams of the run have finished, the run tries the waiting records again in rounds called waiting passes, until a pass writes nothing more. Each record then moves to `created`, `updated`, or `failed`. A record whose reference is still missing fails with `MISSING_REFERENCE` (see [Resolve missing references](#resolve-missing-references)). On a run that finishes `SUCCEEDED` or `PARTIAL`, `waiting` is `0`. A run that is cancelled or fails before its waiting passes drops the waiting records without writing them.
+
+The following records and links wait for the records they reference:
+
+* A category waits for its parent category.
+* A legal entity waits for its parent legal entity and for the locations it lists. When the stream's `whenParentMissing` target setting is `CREATE_THEN_LINK` and the parent is the only missing record, the subsidiary does not wait. Only the link to its parent waits (see [Resolve missing references](#resolve-missing-references)).
+* A contact assignment waits for its customer and its legal entity.
+* The link between a location and its legal entity waits for the legal entity.
+
+For these references, the records of a feed and the streams of a run do not need to be ordered so that each referenced record comes first. `waiting` differs from `unresolvedParents`, which counts child records of a `COMPOSITE_CHILD` stream whose parent object is absent. Those child records do not wait for the waiting passes.
+
+Each stream also reports `waitingPasses`, the number of waiting passes the run made over the stream's waiting records and links. It is `0` when nothing of the stream waited. `waitingPasses` is not part of the equation. The outcome of each record is in the other counters. Read the final counters once the run has a terminal status.
 
 `duplicateKeys` is a separate signal outside that sum. It counts source rows that repeat a key already imported earlier in the same run and means the feed is not unique on its key.
 
@@ -526,11 +542,35 @@ Use these fields to identify which source records failed and at which stage of t
 * `CONFIGURATION` – something to change in the import's own configuration, for example a missing base URL or a stream that names no parent. This is not an application fault.
 * `EXTERNAL_SYSTEM` – another system answered with an error, for example the source returning 5xx.
 * `REJECTED_BY_SOURCE` – the source rejected a single record because of its data, for example a CSV row whose nested list is longer than the stream allows. That record is not imported, but the rest of the file is. The `message` names the column, the number of elements, and the limit.
+* `MISSING_REFERENCE` – the record references a record that does not exist in Emporix, and the run did not write that record either. The record waited until the end of the run and was not written. The `message` names the missing record. See [Resolve missing references](#resolve-missing-references).
+* `LINK` – a link between two records could not be applied, for example a location could not be added to its legal entity. The records themselves were written. The `message` gives the reason. See [Resolve missing references](#resolve-missing-references).
 * `STREAM_ERROR` – the stream failed as a whole; the record-level detail is in `message`.
 
 For `CONFIGURATION` and `EXTERNAL_SYSTEM`, the `message` is a plain sentence naming what to change. The service does not treat them as application faults for alerting. Composite merge and embed failures use additional codes documented in the [API Reference](api-reference/); follow the `message` for the next action.
 
 If the run finished `PARTIAL` because some records failed, fix the cause, then retry those records with the [Retrying the failed records of a run](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#post-importtool-tenant-runs-runid-retry) endpoint. The retry starts a new run itself. If a file ended `FAILED`, either fix the configuration and [queue the file again](#queue-a-failed-file-again), or fix the source file and upload the corrected file. Then [trigger another run](#how-to-trigger-an-import-run).
+
+### Resolve missing references
+
+When a record waits for a record it references (see [Reconcile the run counters](#reconcile-the-run-counters)) and the run does not write the referenced record by its end, the waiting record fails with `MISSING_REFERENCE` and its stream finishes `PARTIAL`.
+
+To list these records together with what each one needed, send a request to the [Retrieving run diagnostics](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#get-importtool-tenant-runs-runid-diagnostics) endpoint with `kind` set to `MISSING_REFERENCE`.
+
+```bash
+curl -i -X GET \
+  'https://api.emporix.io/importtool/{tenant}/runs/{runId}/diagnostics?kind=MISSING_REFERENCE' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
+```
+
+The response lists the records in its `rows` array. In each row, `streamName` names the stream, `naturalKey` identifies the source record whose write or link was not completed, and `waitingFor` names the records it needed, for example `legal entity 'XCO-9'`. When a record needed several records, `waitingFor` separates them with semicolons. `waitingFor` is text for people to read, not a list of keys. A link between records that was not applied because the record it links to is missing, for example a location that could not be added to its legal entity, also has a `MISSING_REFERENCE` row. Its run error has the error code `LINK`, and it is not counted in the counters, because the records themselves were written.
+
+The rows are a sample with a cap per stream. When `sampleTruncated` is `true`, the response does not contain every record. The run errors with the error code `MISSING_REFERENCE` list every record that failed this way. The run's `failed` counter also includes records that failed for other reasons, so do not use it to count these records.
+
+To resolve the failures, choose one of the following options:
+
+* Add the missing records to the source, or correct the references in the failed records, then [trigger another run](#how-to-trigger-an-import-run). The run must include both the stream of the failed records and the stream that writes the missing records. Run the whole configuration, or list both streams in the `streamIds` field of the trigger request body. For file-based streams, upload a file to each stream the run must read. A file-based stream with no file in its queue imports nothing.
+* If the missing records now exist in Emporix, for example because another configuration imported them, retry the failed records with the [Retrying the failed records of a run](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#post-importtool-tenant-runs-runid-retry) endpoint. A retry also re-reads the run's other failed records, not only the `MISSING_REFERENCE` records, and runs as a new run with its own `id`. A retry is not available for a source that cannot fetch specific records by key, such as an HTTP source.
+* If subsidiaries must exist even when their parent is missing, an administrator can set **When the parent is missing** to **Create as company, link later** in the legal entity stream's target settings in the Management Dashboard. This sets `whenParentMissing` to `CREATE_THEN_LINK` in the stream's `targetOptions`, so a subsidiary is created as a company at once and linked to its parent when the parent is written in the same run. For the details, see `targetOptions` in the [Retrieving a stream](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-streams-id) endpoint.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
