@@ -1933,9 +1933,9 @@ components:
             stream whose parent is a product stream. The `FAN_OUT` stream supplies each product's identifier as
             `productId`. A `STANDALONE` stream that uses them maps `productId` itself.
 
-            The `emporix.customerAddress` and `emporix.contactAssignment` writers refer to a customer by
-            `customerId`, and the `emporix.location` writer refers to a legal entity by `legalEntityId`. A
-            `FAN_OUT` stream whose parent is a customer stream supplies each customer's identifier as `customerId`.
+            The `emporix.customerAddress` writer refers to a customer by `customerId`; the `emporix.contactAssignment` writer refers
+            to a customer by `customerId` and a legal entity by `legalEntityId`. The `emporix.location` writer refers to a legal
+            entity by `legalEntityId`. A
             An `emporix.location` `FAN_OUT` stream whose parent is a legal entity stream supplies the legal entity's
             identifier as `legalEntityId`, and the location is added to that legal entity's locations. In every
             other case, the stream maps the field itself.
