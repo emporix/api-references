@@ -1909,8 +1909,7 @@ components:
             The `emporix.product`, `emporix.category`, `emporix.price`, `emporix.availability`, `emporix.media`,
             and `emporix.categoryAssignment` writers are catalog writers. The `emporix.customer`,
             `emporix.customerAddress`, `emporix.legalEntity`, `emporix.location`, and `emporix.contactAssignment`
-            writers are customer and Client Management writers. The Management Dashboard offers each group only to
-            tenants for which Emporix has enabled it. To have a group enabled, contact Emporix support.
+            writers are customer and Client Management writers.
           example: emporix.customEntity
         targetType:
           type: string
