@@ -200,6 +200,12 @@ curl -i -X PUT \
 {% hint style="info" %}
 These operations perform an `UPSERT`. If the customer is already assigned to the segment, the assignment is updated. If the customer is not assigned, the service creates the assignment. A new assignment returns `201`. An update returns `204`.
 {% endhint %}
+
+{% hint style="info" %}
+A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` configuration is set to `SITE` get an owning site, which cannot be changed. To learn how a customer gets an owning site, see the [Customer Service (Customer Managed) Tutorial](../customer-management/customer-management-tutorial.md#how-to-manage-site-scoped-customer-accounts).
+
+If the customer has an owning site, it must match the segment's `siteCode`. Otherwise, the request returns `400`. In a bulk request, each item with a mismatch gets `400` in the multi-status response, and the other items are processed. Customers without an owning site are not restricted. Changing the segment's `siteCode` later, for example with [Upserting a customer segment](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-segments/api-reference/segments#put-customer-segment-tenant-segments-segmentid), also returns `400` when an assigned customer belongs to another site.
+{% endhint %}
 {% endstep %}
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
