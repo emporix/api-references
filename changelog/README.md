@@ -24,7 +24,7 @@ layout:
 # 2026
 
 {% updates format="full" %}
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-11" tags="improvement" %}
 
 ## Import Service - monthly import limit and switched-off tenants
 
