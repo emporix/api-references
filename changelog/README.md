@@ -278,7 +278,7 @@ A stream can now import customers and their addresses, and B2B master data such 
 * `emporix.location` – locations of legal entities
 * `emporix.contactAssignment` – assignments of customers as contacts of legal entities
 
-A stream that uses one of these writers must be a `STANDALONE` or a `FAN_OUT` stream. Product and category streams can now also be `FAN_OUT` streams. For example, two `FAN_OUT` streams of a customer stream can write the addresses and the contact assignments of its customers. The Management Dashboard offers these writers only to tenants for which Emporix has enabled them. To have them enabled, contact Emporix support.
+A stream that uses one of these writers must be a `STANDALONE` or a `FAN_OUT` stream. Product and category streams can now also be `FAN_OUT` streams. For example, two `FAN_OUT` streams of a customer stream can write the addresses and the contact assignments of its customers.
 
 The following new `targetOptions` settings control how the records are written:
 
