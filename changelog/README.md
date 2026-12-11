@@ -39,7 +39,7 @@ A stream can now import customers and their addresses, and B2B master data such 
 * `emporix.location` – locations of legal entities
 * `emporix.contactAssignment` – assignments of customers as contacts of legal entities
 
-A stream that uses one of these writers must be a `STANDALONE` or a `FAN_OUT` stream. For example, two `FAN_OUT` streams of a customer stream can write the addresses and the contact assignments of its customers. The Management Dashboard offers these writers only to tenants for which Emporix has enabled them. To have them enabled, contact Emporix support.
+A stream that uses one of these writers must be a `STANDALONE` or a `FAN_OUT` stream. Product and category streams can now also be `FAN_OUT` streams. For example, two `FAN_OUT` streams of a customer stream can write the addresses and the contact assignments of its customers. The Management Dashboard offers these writers only to tenants for which Emporix has enabled them. To have them enabled, contact Emporix support.
 
 The following new `targetOptions` settings control how the records are written:
 
@@ -48,8 +48,6 @@ The following new `targetOptions` settings control how the records are written:
 * `whenParentMissing` – for `emporix.legalEntity`, whether a subsidiary whose parent does not exist yet waits for its parent (`HOLD`, the default) or is created as a company and linked to its parent later (`CREATE_THEN_LINK`)
 
 Each new writer supports one `writeStrategy`: `PATCH` for customers and addresses, `MERGE_PUT` for legal entities, and `REPLACE_PUT` for locations and contact assignments. With `MERGE_PUT`, a legal entity keeps the data that the stream does not map, such as its customer groups.
-
-To learn how runs report the records that wait for a parent or another referenced record, see [Import Service - records that wait for their references](https://developer.emporix.io/changelog/2026/readme#import-service-records-that-wait-for-their-references).
 
 ##### Updated endpoints
 
@@ -70,9 +68,9 @@ There are no known problems.
 
 ##### Overview
 
-A category, legal entity, or contact assignment that references a record that does not exist in Emporix yet now waits instead of failing. For example, a subsidiary can come before its parent legal entity in the feed, and a category before its parent category. At the end of the run, the waiting records are written in passes, until a pass writes nothing more. A record that is still waiting after the last pass fails with the new error code `MISSING_REFERENCE`, which names the missing record, and its stream finishes `PARTIAL`. A link between records that cannot be applied, for example a location that cannot be added to its legal entity, fails with the new error code `LINK`. Nothing waits beyond the run.
+A category, legal entity, or contact assignment that references a record that does not exist in Emporix yet now waits instead of failing. For example, a subsidiary can come before its parent legal entity in the feed, and a category before its parent category. At the end of the run, the waiting records are tried again in passes, until a pass writes nothing more. A record that is still waiting after the last pass fails with the new error code `MISSING_REFERENCE`, whose message names the missing record, and its stream finishes `PARTIAL`. A link between records that cannot be applied, for example a location that cannot be added to its legal entity, fails with the new error code `LINK`. Nothing waits beyond the run.
 
-The new `waiting` counter is part of the run counter reconciliation: `recordsRead` equals `created + updated + skipped + unresolvedParents + deleted + failed + collapsed + embedded + waiting`. `waiting` is `0` on a finished run. Each stream also reports `waitingPasses`, the number of passes the run made over its waiting records. The run diagnostics list a `MISSING_REFERENCE` row for each record that failed this way, with the missing records in `waitingFor`.
+The new `waiting` counter is part of the run counter reconciliation: `recordsRead` equals `created + updated + skipped + unresolvedParents + deleted + failed + collapsed + embedded + waiting`. `waiting` is `0` on a run that finishes `SUCCEEDED` or `PARTIAL`. Each stream also reports `waitingPasses`, the number of passes the run made over its waiting records. The run diagnostics list a `MISSING_REFERENCE` row for each record that failed this way, with the missing records in `waitingFor`.
 
 To learn how to reconcile the counters and resolve missing references, see the [Import Service Tutorial](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/utilities/import-service/import-service).
 

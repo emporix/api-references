@@ -978,7 +978,7 @@ paths:
           time; the `stream` events then fill them in.
         * `stream` – sent per processed batch and when a stream finishes. Carries `runId`, `streamId`,
           `streamName`, `status`, the counters `recordsRead`, `created`, `updated`, `skipped`, `failed`, `deleted`,
-          `collapsed`, `embedded`, and `waiting`, and the stream's `message`.
+          `collapsed`, `embedded`, and `waiting`, as well as the stream's `message`.
         * `run` – sent when the run's status or totals change, for example when a queued run starts. Carries
           `runId`, `configId`, `status`, the run's counters, and `finished`. The event with `finished` set to
           `true` is the last one: the service then closes the stream.
@@ -1128,18 +1128,17 @@ paths:
 
         Neither counter is a failure, so these feed-quality rows are kept separately from run errors.
 
-        Unlike these feed-quality rows, a `MISSING_REFERENCE` row describes a failure. The endpoint returns one for
-        each record that was not written because a record it references does not exist and the run did not write
-        it, and for each link between records that was not applied for the same reason. `waitingFor` names the
-        missing records. Such a record is counted in `failed` and has a run error with the error code
-        `MISSING_REFERENCE`. Such a link is not counted in the counters and has a run error with the error code
-        `LINK`. Because `failed` also counts other failures, count the run errors with the error code
-        `MISSING_REFERENCE` to get the total of these records.
+        Unlike the feed-quality rows, a `MISSING_REFERENCE` row describes a failure: a record that was not
+        written, or a link between records that was not applied, because a record it references does not exist
+        and the run did not write it. `waitingFor` names the missing records. A record is counted in `failed` and
+        has a run error with the error code `MISSING_REFERENCE`. A link is not counted in the counters and has a
+        run error with the error code `LINK`.
 
         The rows are a capped SAMPLE, not necessarily the whole set — `recorded` gives how many were
         stored and `sampleTruncated` says whether a stream hit the cap. For `UNRESOLVED_PARENT` and
-        `REPEATED_KEY` rows, the run's own counters show the total number of affected rows. For
-        `MISSING_REFERENCE` rows, count the run errors. Do not use the returned row count to measure the size of
+        `REPEATED_KEY` rows, the run's own counters show the total number of affected rows. To count the records
+        that failed because of a missing reference, count the run errors with the error code `MISSING_REFERENCE`,
+        because `failed` also counts other failures. Do not use the returned row count to measure the size of
         the problem.
 
       operationId: GET-importtool-list-run-diagnostics
@@ -1914,31 +1913,32 @@ components:
             Where the stream writes. Possible values:
 
             * `emporix.customEntity` – instances of a custom entity type, named by `targetType`.
-            * `emporix.product` – products, including parents and variants. `STANDALONE` streams only.
-            * `emporix.category` – categories of the tenant's category tree. `STANDALONE` streams only.
+            * `emporix.product` – products, including parents and variants.
+            * `emporix.category` – categories of the tenant's category tree.
             * `emporix.price` – prices of products.
             * `emporix.availability` – stock of products at a site.
             * `emporix.media` – images of products, linked by URL. The images stay where they are hosted.
             * `emporix.categoryAssignment` – assignments of products to existing categories.
-            * `emporix.customer` – customers. `STANDALONE` or `FAN_OUT` streams only.
-            * `emporix.customerAddress` – addresses in a customer's address book. `STANDALONE` or `FAN_OUT` streams
-              only.
-            * `emporix.legalEntity` – legal entities, that is, companies and their subsidiaries. `STANDALONE` or `FAN_OUT`
-              streams only.
-            * `emporix.location` – locations of legal entities. `STANDALONE` or `FAN_OUT` streams only.
-            * `emporix.contactAssignment` – assignments of customers as contacts of legal entities. `STANDALONE` or
-              `FAN_OUT` streams only.
+            * `emporix.customer` – customers.
+            * `emporix.customerAddress` – addresses in a customer's address book.
+            * `emporix.legalEntity` – legal entities, that is, companies and their subsidiaries.
+            * `emporix.location` – locations of legal entities.
+            * `emporix.contactAssignment` – assignments of customers as contacts of legal entities.
+
+            The `emporix.product`, `emporix.category`, `emporix.customer`, `emporix.customerAddress`,
+            `emporix.legalEntity`, `emporix.location`, and `emporix.contactAssignment` writers work only in
+            `STANDALONE` and `FAN_OUT` streams.
 
             The price, availability, media, and category assignment writers are normally used by a `FAN_OUT`
             stream whose parent is a product stream. The `FAN_OUT` stream supplies each product's identifier as
             `productId`. A `STANDALONE` stream that uses them maps `productId` itself.
 
-            The `emporix.customerAddress` writer refers to a customer by `customerId`; the `emporix.contactAssignment` writer refers
-            to a customer by `customerId` and a legal entity by `legalEntityId`. The `emporix.location` writer refers to a legal
-            entity by `legalEntityId`. A
-            An `emporix.location` `FAN_OUT` stream whose parent is a legal entity stream supplies the legal entity's
-            identifier as `legalEntityId`, and the location is added to that legal entity's locations. In every
-            other case, the stream maps the field itself.
+            The `emporix.customerAddress` writer refers to a customer by `customerId`. The
+            `emporix.contactAssignment` writer refers to a customer by `customerId` and to a legal entity by
+            `legalEntityId`. The `emporix.location` writer refers to a legal entity by `legalEntityId` and adds the
+            location to that legal entity's locations. When the mapping leaves the field empty, a `FAN_OUT` stream
+            supplies it from its parent stream: `customerId` from a customer stream, and `legalEntityId` for a
+            location from a legal entity stream. The `legalEntityId` of a contact assignment is always mapped.
 
             The `emporix.product`, `emporix.category`, `emporix.price`, `emporix.availability`, `emporix.media`,
             and `emporix.categoryAssignment` writers are catalog writers. The `emporix.customer`,
@@ -2047,7 +2047,8 @@ components:
               With `HOLD` (the default), the subsidiary waits until its parent is written in the same run, and
               fails with the error code `MISSING_REFERENCE` if the parent is still missing at the end of the run.
               With `CREATE_THEN_LINK`, the subsidiary is created as a company at once and linked to its parent when
-              the parent is written in the same run. If the parent is still missing at the end of the run, the
+              the parent is written in the same run. This applies only when the parent is the only missing record. A
+              subsidiary that also lists missing locations waits, as with `HOLD`. If the parent is still missing at the end of the run, the
               company stays unlinked and the link fails with the error code `LINK`. A company created this way is
               not deleted when its parent is deleted.
           example:
@@ -2568,13 +2569,13 @@ components:
         waiting:
           type: integer
           description: >-
-            Records that wait for a record they reference that does not exist in Emporix yet, for example a
-            subsidiary that comes before its parent legal entity in the feed, or a category that comes before its
-            parent category. After all streams of the run have finished, the run tries the waiting records again
-            in passes, until a pass writes nothing more. A record that is then written is counted as created or
-            updated, and a record that is refused is counted as failed. A record that is still waiting after the
-            last pass fails with the error code `MISSING_REFERENCE`. On a finished run, `waiting` is therefore
-            `0`.
+            Records that wait for a record they reference that does not exist in Emporix yet, for
+            example a subsidiary that comes before its parent legal entity in the feed. After all streams have
+            finished, the run tries the waiting records again in waiting passes, until a pass writes nothing more.
+            Each record is then counted as created, updated, or failed. A record whose reference is still missing
+            fails with the error code `MISSING_REFERENCE`. On a run that finishes `SUCCEEDED` or `PARTIAL`,
+            `waiting` is `0`. A run that is cancelled or fails before its waiting passes drops the waiting records
+            without writing them.
           example: 0
         message:
           type: string
@@ -2735,19 +2736,19 @@ components:
         waiting:
           type: integer
           description: >-
-            Records that wait for a record they reference that does not exist in Emporix yet, for example a
-            subsidiary that comes before its parent legal entity in the feed, or a category that comes before its
-            parent category. After all streams of the run have finished, the run tries the waiting records again
-            in passes, until a pass writes nothing more. A record that is then written is counted as created or
-            updated, and a record that is refused is counted as failed. A record that is still waiting after the
-            last pass fails with the error code `MISSING_REFERENCE`. On a finished run, `waiting` is therefore
-            `0`.
+            Records of this stream that wait for a record they reference that does not exist in Emporix yet, for
+            example a subsidiary that comes before its parent legal entity in the feed. After all streams have
+            finished, the run tries the waiting records again in waiting passes, until a pass writes nothing more.
+            Each record is then counted as created, updated, or failed. A record whose reference is still missing
+            fails with the error code `MISSING_REFERENCE`. On a run that finishes `SUCCEEDED` or `PARTIAL`,
+            `waiting` is `0`. A run that is cancelled or fails before its waiting passes drops the waiting records
+            without writing them.
           example: 0
         waitingPasses:
           type: integer
           description: >-
-            The number of waiting passes the run made over this stream's waiting records at the end of the run.
-            `0` when no record of the stream waited. Not part of the counter reconciliation.
+            The number of waiting passes the run made over this stream's waiting records and links at the end of
+            the run. `0` when nothing of the stream waited. Not part of the counter reconciliation.
           example: 2
         message:
           type: string
@@ -2909,9 +2910,8 @@ components:
             * `MISSING_REFERENCE` – the record references a record that does not exist and that the run did not
               write, for example a parent legal entity or a parent category. The record waited until the end of the
               run and was not written. `message` names the missing record.
-            * `LINK` – a link between two records could not be applied, for example a location that a legal entity
-              stream fans out could not be added to its legal entity, or a subsidiary created as a company could not
-              be linked to its parent. The records themselves were written. `message` gives the reason.
+            * `LINK` – a link between two records could not be applied, for example a location could not be added
+              to its legal entity, or a subsidiary created as a company could not be linked to its parent. The records themselves were written. `message` gives the reason.
             * `STREAM_ERROR` – the stream failed as a whole; the record-level detail is in `message`.
 
             `CONFIGURATION` and `EXTERNAL_SYSTEM` are reported as a plain sentence naming what to change.
@@ -3052,9 +3052,10 @@ components:
         sampleTruncated:
           type: boolean
           description: |-
-            Whether at least one stream reached the cap. When true, these rows are a sample. The run's own
-            counters show the total number of affected rows, except for `MISSING_REFERENCE` rows, whose total
-            must be derived from the applicable `MISSING_REFERENCE` and `LINK` run errors.
+            Whether at least one stream reached the cap. When true, these rows are a sample. For
+            `UNRESOLVED_PARENT` and `REPEATED_KEY` rows, the run's own counters show the total number of affected
+            rows. For `MISSING_REFERENCE` rows, the run errors with the error code `MISSING_REFERENCE` list every
+            record that failed this way.
           example: true
         note:
           type: string
