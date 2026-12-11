@@ -144,6 +144,10 @@ The response returns the ID of the created customer.
 If you want to use separate sign-up credentials (different email for login than the main contact email), you can include the `signup` object with `email` and `password` fields in the request.
 {% endhint %}
 
+{% hint style="info" %}
+If your tenant's `customerAccountScope` configuration is set to `SITE`, add the top-level `siteCode` field to the request. For details, see [How to manage site-scoped customer accounts](#how-to-manage-site-scoped-customer-accounts).
+{% endhint %}
+
 {% hint style="warning" %}
 By default, you cannot create a customer with a `customerNumber` that belongs to a previously deleted profile. To allow recreation with the same `customerNumber`, create the `enableRecreationOfDeletedCustomer` tenant configuration in the Configuration Service. For more information, see the examples in [How to create tenant configurations](../../configuration/configuration-service/configuration-service-tutorial.md#how-to-create-tenant-configurations).
 {% endhint %}
@@ -210,6 +214,10 @@ The example response looks as follows:
 {% hint style="info" %}
 The customer access token is valid for 30 days (2591999 seconds). The SaaS token is a JSON Web Token (JWT) containing encrypted customer data.
 {% endhint %}
+
+{% hint style="info" %}
+If your tenant's `customerAccountScope` configuration is set to `SITE`, add `siteCode` to the request to select the customer's account on that site. For details, see [How to manage site-scoped customer accounts](#how-to-manage-site-scoped-customer-accounts).
+{% endhint %}
 {% endstep %}
 
 {% step %}
@@ -238,7 +246,7 @@ The `legalEntityId` parameter is optional. Use it when you want to associate the
 
 Token validation allows you to verify whether a token is still valid and retrieve information about the token, such as expiration time, scopes, and associated session details. Validate tokens before making authenticated requests to ensure the token hasn't expired or been revoked. This helps prevent authentication errors and allows you to proactively refresh tokens before they expire.
 
-Send a request to the [Validate a token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#get-customer-tenant-validateauthtoken) endpoint.
+Send a request to the [Validating a token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#get-customer-tenant-validateauthtoken) endpoint.
 
 {% hint style="warning" %}
 Authorize the request with the customer access token.
@@ -328,6 +336,211 @@ curl -i -X GET \
 {% hint style="info" %}
 After logging out, the customer access token is invalidated and cannot be used for further requests. The customer needs to log in again to obtain a new token.
 {% endhint %}
+{% endstep %}
+{% endstepper %}
+
+## How to manage site-scoped customer accounts
+
+If your tenant runs independent shops as separate sites, you can let the same person register and log in separately on each site. The tenant configuration key `customerAccountScope` controls this behavior:
+
+* `TENANT` – one email address identifies one customer account in the whole tenant. This is the default value.
+* `SITE` – one email address can have a separate customer account on each site.
+
+In `SITE` scope, each new customer gets an owning site, stored in the `siteCode` field. The owning site is set at signup and cannot be changed. The customer's `preferredSite` always equals the owning site. The customer access token carries the owning site. The Cart, Order, and Checkout Services return `403` when the token has a site and the cart, order, or quote is on another site, and the Session Context Service returns `400` for a different site. The profile endpoints under `/me` select the profile by the customer number in the token and do not check the site. Only the customer access token carries the site. The SaaS token does not.
+
+Each account is a separate customer with its own customer number. In `SITE` scope, addresses, customer groups, segment assignments, legal entity assignments, consents, and the activation status belong to one account and are not shared with the same person's accounts on other sites.
+
+The requests in `SITE` scope name the site in the `siteCode` field or query parameter, with two exceptions. The password reset request uses the `site` field. Social login and token exchange requests usually take the site from their configuration entry. Use the site codes defined in the [Site Settings Tutorial](../../configuration/site-settings-service/site-settings.md).
+
+The following steps show how to check the scope, sign up and log in a customer on a site, check the site of a token, use social login or token exchange, reset a password, and resend the activation link when the scope is `SITE`.
+
+{% hint style="danger" %}
+Switch the scope only on a tenant without live customers, for example a test or development tenant. On a tenant that already has customers, the switch can stop them from logging in.
+
+* After a switch to `SITE`, customers without an owning site can no longer log in.
+* After a switch back to `TENANT`, customers with an owning site can no longer log in.
+
+Before you set the scope to `SITE`, also make sure that every storefront and integration that signs up or logs in customers sends the site in its requests. A changed value can take up to one hour to take effect. For more information, see [Customer account scope](../../configuration/configuration-service/configuration-service-tutorial.md#customer-account-scope).
+{% endhint %}
+
+{% include "../../.gitbook/includes/example-hint-text.md" %}
+
+{% stepper %}
+{% step %}
+##### Checking the customer account scope
+
+Check which scope your tenant uses. Send a request to the [Retrieving a configuration](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#get-configuration-tenant-configurations-propertykey) endpoint with a service access token that has the `configuration.configuration_view` scope. To get the token, see [Requesting a service access token](https://developer.emporix.io/api-documentation/api-guides/authentication/oauth-service/api-reference/service-access-token). Tenant admins can also see the value in the Management Dashboard, in **Settings** -> **System Preferences**, as **Customer account scope**.
+
+```bash
+curl -i -X GET \
+  'https://api.emporix.io/configuration/{tenant}/configurations/customerAccountScope' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
+```
+
+The response shows the current value:
+
+```json
+{
+  "key": "customerAccountScope",
+  "secured": false,
+  "value": "SITE",
+  "version": 2
+}
+```
+
+If the value is `TENANT`, use the requests from [How to manage customer authentication](#how-to-manage-customer-authentication) and do not send `siteCode`. In `TENANT` scope, a login request with `siteCode` returns `401`, and a signup, social login, token exchange, or activation link request with `siteCode` returns `400`. In the password reset request, `site` stays optional.
+{% endstep %}
+
+{% step %}
+##### Signing up a customer on a site
+
+To create a customer account on a site, send a request to the [Creating a new customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-signup) endpoint. Authorize the request with the anonymous access token. Add the top-level `siteCode` field with the code of an existing site.
+
+```bash
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/signup' \
+  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "email": "example@customer.com",
+    "password": "password123",
+    "siteCode": "main",
+    "customerDetails": {
+      "firstName": "John",
+      "lastName": "Doe",
+      "contactEmail": "example@customer.com",
+      "preferredSite": "main"
+    }
+  }'
+```
+
+The site becomes the customer's owning site. The same email address can sign up again on another site, which creates a separate customer account. As in `TENANT` scope, a new account is inactive until it is activated, unless double opt-in is used. Each account is activated separately, so activate the account on every site where the customer signs up. For the steps, see [Activating customer account as an employee](#activating-customer-account-as-an-employee).
+
+The request returns an error in the following cases:
+
+* `400` – `siteCode` is missing or is not an existing site, `customerDetails` contains `siteCode`, or `customerDetails.preferredSite` differs from `siteCode`.
+* `409` – the email address already has an account on this site.
+
+{% hint style="info" %}
+You can omit `customerDetails.preferredSite`. It is then set to the owning site.
+
+If double opt-in is enabled for your tenant, the activation link in the email uses the `redirectUrl` of the `customerOptIn.{siteCode}` configuration when it exists, and of `customerOptIn` otherwise. If automatic login is enabled, the customer access token returned after the confirmation carries the owning site.
+{% endhint %}
+{% endstep %}
+
+{% step %}
+##### Logging in a customer on a site
+
+To log in the customer, send a request to the [Logging in a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-login) endpoint. Authorize the request with the anonymous access token. Add `siteCode` to select the customer's account on that site.
+
+```bash
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/login' \
+  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "email": "example@customer.com",
+    "password": "password123",
+    "siteCode": "main"
+  }'
+```
+
+The response returns the same tokens as a login in `TENANT` scope. The customer access token carries the site. Use it for cart, order, and checkout requests on that site only. For example, reading a cart or an order that belongs to another site, or checking out a cart or quote of another site, returns `403`. For details, see the [Cart Tutorial](../../checkout/cart/cart.md), [Order Tutorial](../../orders/order/order.md), and [Checkout Tutorial](../../checkout/checkout/checkout.md).
+
+The request returns `401` when `siteCode` is missing, or when the email address has no account on that site.
+{% endstep %}
+
+{% step %}
+##### Checking the site of a customer token
+
+To see which site a customer access token belongs to, send a request to the [Validating a token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#get-customer-tenant-validateauthtoken) endpoint. Authorize the request with the customer access token.
+
+```bash
+curl -i -X GET \
+  'https://api.emporix.io/customer/{tenant}/validateauthtoken' \
+  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}'
+```
+
+The `siteCode` field in the response contains the site of the token:
+
+```json
+{
+  "token_type": "Bearer",
+  "expires_in": 2591974,
+  "scope": "customer.customer_read_own customer.customer_manage_own order.order_readascustomer tenant={tenant}",
+  "sessionId": "415c340b-5996-4112-bb3b-38139a409f93",
+  "email": "example@customer.com",
+  "legalEntityId": "53ac81fd0cce8b26b36f3492",
+  "siteCode": "main"
+}
+```
+
+For a token without a site, `siteCode` is an empty string.
+{% endstep %}
+
+{% step %}
+##### Logging in with social login or token exchange on a site
+
+If customers log in through social login or token exchange, set the site in the configuration. Give each site its own entry in the `socialLogin` or `tokenExchange` configuration, with the site code in the entry's `site_code` field. Each request then selects the entry of its site and takes the site from that entry. To add `site_code` to an entry, contact [Emporix Support](mailto:support@emporix.com).
+
+The following parameters select the configuration entry:
+
+* Social login – the OAuth2 `state` parameter, which the storefront sends when it starts the authentication flow, begins with the entry name in the `{configName}--{randomValue}` format. For more information, see [Identity Providers](../../integrations/authentication/identity-providers.md).
+* Token exchange – the `config` query parameter names the entry.
+
+For example, to log in a customer on the `DE` site with token exchange, send a request to the [Exchanging an external access token for an Emporix customer token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-exchangeauthtoken) endpoint with `config` set to the entry of the `DE` site. Authorize the request with the anonymous access token.
+
+```bash
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/exchangeauthtoken?subjectAccessToken={subject_access_token}&config=Site_DE' \
+  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}'
+```
+
+The customer account is found or created on that site, and the customer access token carries the site.
+
+If you use one configuration entry for several sites, send the site in the `siteCode` query parameter of the [Logging in a customer with social login](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-sociallogin) or [Exchanging an external access token for an Emporix customer token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-exchangeauthtoken) request instead. A `siteCode` parameter takes precedence over the entry's `site_code`. When neither provides a site, or the site does not exist, the request returns `400`.
+
+For more information about the configuration entries, see [SSO with Token Exchange](../../quickstart/authentication-and-authorization/token-exchange.md#site-scoped-customer-accounts).
+{% endstep %}
+
+{% step %}
+##### Requesting a password reset on a site
+
+To reset the password of the customer's account on one site, send a request to the [Sending a request to reset a customer password](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/credentials#post-customer-tenant-password-reset) endpoint. Authorize the request with the anonymous access token. Add the `site` field with the code of the site.
+
+```bash
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/password/reset' \
+  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "email": "example@customer.com",
+    "site": "main"
+  }'
+```
+
+The reset link in the email uses the `customer.passwordreset.redirecturl.{site}` configuration when it exists, and `customer.passwordreset.redirecturl` otherwise. For per-site link configuration, see [Site-specific values](../../configuration/configuration-service/configuration-service-tutorial.md#site-specific-values). The customer completes the reset as in `TENANT` scope. For details, see the Resetting a password using token step in [How to manage customer credentials](#how-to-manage-customer-credentials).
+
+The request returns `401` when `site` is missing, and `404` when the email address has no account on that site. Only the password of the account on that site changes. The accounts of the same email address on other sites keep their passwords.
+{% endstep %}
+
+{% step %}
+##### Resending the activation link on a site
+
+If double opt-in is enabled and the customer did not receive the activation link, send a request to the [Resending an account activation link to a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/double-opt-in#post-customer-tenant-signup-optin-refresh_token) endpoint. Authorize the request with the anonymous access token. Add `siteCode` to select the customer on that site.
+
+```bash
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/signup/optin/refresh_token' \
+  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "email": "example@customer.com",
+    "siteCode": "main"
+  }'
+```
+
+The new activation link uses the `redirectUrl` of the `customerOptIn.{siteCode}` configuration when it exists, and of `customerOptIn` otherwise. The request returns `400` when `siteCode` is missing.
 {% endstep %}
 {% endstepper %}
 
@@ -430,6 +643,10 @@ curl -i -X PATCH
 
 {% hint style="info" %}
 You can also use `application/merge-patch+json` as the Content-Type header for partial updates.
+{% endhint %}
+
+{% hint style="info" %}
+For a customer with an owning site, `preferredSite` always equals the owning site. A different value, or `null`, returns `400`. For details, see [How to manage site-scoped customer accounts](#how-to-manage-site-scoped-customer-accounts).
 {% endhint %}
 {% endstep %}
 
@@ -653,7 +870,9 @@ curl -i -X POST
 ```
 
 {% hint style="info" %}
-The `site` parameter is optional and specifies the site from which the password reset request was sent.
+The `site` field specifies the site from which the password reset request was sent. The reset link in the email uses the redirect URL configured for this site when it exists. For details, see [Site-specific values](../../configuration/configuration-service/configuration-service-tutorial.md#site-specific-values).
+
+If your tenant's `customerAccountScope` configuration is set to `TENANT`, `site` is optional. If it is set to `SITE`, `site` is required and selects the customer's account on that site. For details, see [How to manage site-scoped customer accounts](#how-to-manage-site-scoped-customer-accounts).
 {% endhint %}
 {% endstep %}
 
