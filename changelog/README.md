@@ -264,7 +264,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="new-feature" %}
+{% update date="2026-12-11" tags="new-feature" %}
 
 ## Import Service - customer and Client Management targets
 
@@ -301,7 +301,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-11" tags="improvement" %}
 
 ## Import Service - records that wait for their references
 
