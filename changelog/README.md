@@ -24,6 +24,34 @@ layout:
 # 2026
 
 {% updates format="full" %}
+
+{% update date="RELEASE_DATE" tags="new-feature, improvement" %}
+
+## Import Service - JSON files and JSON in source fields
+
+##### Overview
+
+A file-based stream can now import JSON files, as one JSON document or as JSON Lines, also compressed as `.gz` or `.zip`. In the stream's `sourceDataset`, `recordsPath` points to the list of records, or `recordsAtRoot: true` reads the file itself as the records. Fields are named as in a JSON response from an HTTP source, for example `customer.address.city`.
+
+A stream can also read JSON held as text in a source field, such as a CSV column or an XML element. The new `jsonColumns` property lists those fields, and their contents become fields of their own: an `attributes` column holding `{"color": "red"}` gives `attributes.color`.
+
+A run now fails the stream with the error code `CONFIGURATION` when a file's content is in a format other than the one the connection reads, for example a JSON file queued for a CSV stream. A JSON record or a `jsonColumns` field that cannot be read fails alone with `REJECTED_BY_SOURCE`, and the rest of the file is imported.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Uploading a file for a stream to import](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/files#post-importtool-tenant-streams-streamid-files) | Accepts JSON and JSON Lines files. |
+| [Retrieving all streams of a configuration](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-configs-configid-streams) | Returns `recordsPath` or `recordsAtRoot` in `sourceDataset`, and the new `jsonColumns` property. |
+| [Retrieving a stream](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/streams#get-importtool-tenant-streams-id) | Returns `recordsPath` or `recordsAtRoot` in `sourceDataset`, and the new `jsonColumns` property. |
+| [Retrieving a stream's files](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/files#get-importtool-tenant-streams-streamid-files) | Returns the status `FAILED` for a file in a format other than the one the connection reads. |
+| [Retrieving run errors](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#get-importtool-tenant-runs-runid-errors) | Returns `CONFIGURATION` for a file in the wrong format or a JSON file the stream cannot read, and `REJECTED_BY_SOURCE` for a JSON record or `jsonColumns` field that cannot be read. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
 {% update date="2026-12-11" tags="improvement" %}
 
 ## Import Service - monthly import limit and switched-off tenants
