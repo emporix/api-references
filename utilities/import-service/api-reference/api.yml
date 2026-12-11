@@ -1591,7 +1591,7 @@ paths:
         `maxEntitiesPerMonth` limits how many records real runs create or update in Emporix per calendar
         month (UTC), across every configuration of the tenant. Records skipped as unchanged, failed writes,
         and deletions do not count. When the month's limit is used up, the service rejects a real run, or a
-        retry, with a `429 Too Many Requests` response; a dry run is still accepted, and so is a run that
+        retry, with a `429 Too Many Requests` response. A dry run is still accepted, and so is a run that
         deletes records. A run that uses up the limit part-way skips the rest of its records and finishes
         with the `PARTIAL` status. A run that was queued before the limit was used up and starts afterwards
         finishes with the `ABORTED` status. `monthlyUsage.resetsAt` says when the next month's limit starts.
@@ -1643,6 +1643,9 @@ paths:
         * The run has no failed records that a retry can re-read.
         * A failed stream reads from a source that cannot fetch specific records by key, such as an HTTP source.
         * A file that the run read has been removed or replaced since the run.
+
+        When the tenant has used up this month's import limit (`maxEntitiesPerMonth`), the service rejects the
+        retry with a `429 Too Many Requests` response.
       operationId: POST-importtool-retry-run
       tags:
         - Runs
@@ -3283,8 +3286,8 @@ components:
             exhausted:
               type: boolean
               description: >-
-                Whether the month's limit is used up. While it is, the service rejects a real run with a
-                `429 Too Many Requests` response.
+                Whether the month's limit is used up. While it is, the service rejects a real run, or a retry,
+                with a `429 Too Many Requests` response.
               example: false
             resetsAt:
               type: string
@@ -3708,7 +3711,7 @@ components:
       description: >-
         Given authorization scopes are not sufficient and do not match scopes required by the endpoint, or the
         Import Service is switched off for the tenant. In the second case, the `details` entry has the `field`
-        `importToolDisabled`; only Emporix Support can switch the Import Service on.
+        `importToolDisabled`. Only Emporix Support can switch the Import Service on.
       content:
         application/json:
           schema:
@@ -3720,8 +3723,9 @@ components:
               $ref: '#/components/examples/ImportToolDisabled403_Example'
     TooManyRequests_429:
       description: >-
-        The tenant has used up this month's import limit (`maxEntitiesPerMonth`). The `details` entry names the
-        For trigger requests, a dry run is still accepted.
+        The tenant has used up this month's import limit (`maxEntitiesPerMonth`). The `message` says when the
+        limit starts again, and the `details` entry names the exceeded limit. For trigger requests, a dry run
+        is still accepted.
       content:
         application/json:
           schema:
@@ -4259,7 +4263,7 @@ components:
         workers: 1
         maxEntitiesPerMonth: 1000000
         monthlyUsage:
-          month: 2026-12
+          month: '2026-12'
           used: 412000
           limit: 1000000
           remaining: 588000
