@@ -3054,7 +3054,7 @@ components:
           description: |-
             Whether at least one stream reached the cap. When true, these rows are a sample. The run's own
             counters show the total number of affected rows, except for `MISSING_REFERENCE` rows, whose total
-            is the number of run errors with that code.
+            must be derived from the applicable `MISSING_REFERENCE` and `LINK` run errors.
           example: true
         note:
           type: string
