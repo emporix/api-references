@@ -52,9 +52,31 @@ A run now fails the stream with the error code `CONFIGURATION` when a file's con
 There are no known problems.
 
 {% endupdate %}
+{% update date="2026-12-11" tags="improvement" %}
+
+## Import Service - monthly import limit and switched-off tenants
+
+##### Overview
+
+The import limits now include the monthly import limit and say whether the Import Service is switched on for the tenant. `maxEntitiesPerMonth` limits how many records real runs create or update in Emporix per calendar month (UTC), and `monthlyUsage` shows this month's usage and when the limit starts again. When the limit is used up, the service rejects a real run or a retry with `429 Too Many Requests`. A dry run and a run that deletes records are still accepted. When `enabled` is `false`, the Import Service is switched off for the tenant and every other endpoint returns `403 Forbidden`.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Retrieving import limits](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/license#get-importtool-tenant-license) | Response includes `maxEntitiesPerMonth`, `monthlyUsage`, and `enabled`. |
+| [Triggering an import run](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#post-importtool-tenant-configs-configid-runs) | Returns `429 Too Many Requests` when the monthly import limit is used up. |
+| [Retrying the failed records of a run](https://developer.emporix.io/api-documentation/api-guides/utilities/import-service/api-reference/runs#post-importtool-tenant-runs-runid-retry) | Returns `429 Too Many Requests` when the monthly import limit is used up. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-11" tags="new-feature" %}
 
-## Import Service - customer and Client Management targets
+## Import Service - customer and client management targets
 
 ##### Overview
 

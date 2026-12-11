@@ -711,6 +711,11 @@ paths:
         The refusal does not change the response to this request: the service still returns `200` with the run,
         and the run then finishes with the `ABORTED` status and a `message` that names the streams. Retrieve the
         run to check its final status.
+
+        When the tenant has used up this month's import limit (`maxEntitiesPerMonth`), the service rejects a
+        real run with a `429 Too Many Requests` response. A dry run is still accepted, and so is a run whose
+        streams delete records, because deletions do not count against the limit. Retrieving the import
+        limits returns the month's usage.
       operationId: POST-importtool-trigger-run
       tags:
         - Runs
@@ -867,6 +872,8 @@ paths:
           $ref: '#/components/responses/NotFound_404'
         '409':
           $ref: '#/components/responses/Conflict_409'
+        '429':
+          $ref: '#/components/responses/TooManyRequests_429'
         '500':
           $ref: '#/components/responses/InternalServiceError_500'
     get:
@@ -1580,10 +1587,21 @@ paths:
     get:
       summary: Retrieving import limits
       description: |-
-        Retrieves the tenant's import limits. If an import exceeds `maxRecordsPerEntity`, excess records
-        are skipped and the run finishes with the `PARTIAL` status. If `maxConcurrentImports` runs are
-        already executing, an additional run waits in the `QUEUED` status until one of the tenant's runs
-        finishes.
+        Retrieves the tenant's import limits, this calendar month's usage, and whether the Import Service is
+        switched on for the tenant. If an import exceeds `maxRecordsPerEntity`, excess records are skipped and
+        the run finishes with the `PARTIAL` status. If `maxConcurrentImports` runs are already executing, an
+        additional run waits in the `QUEUED` status until one of the tenant's runs finishes.
+
+        `maxEntitiesPerMonth` limits how many records real runs create or update in Emporix per calendar
+        month (UTC), across every configuration of the tenant. Records skipped as unchanged, failed writes,
+        and deletions do not count. When the month's limit is used up, the service rejects a real run, or a
+        retry, with a `429 Too Many Requests` response. A dry run is still accepted, and so is a run that
+        deletes records. A run that uses up the limit part-way skips the rest of its records and finishes
+        with the `PARTIAL` status. A run that was queued before the limit was used up and starts afterwards
+        finishes with the `ABORTED` status. `monthlyUsage.resetsAt` says when the next month's limit starts.
+
+        When `enabled` is `false`, the Import Service is switched off for the tenant. This endpoint still
+        answers, so a client can tell why other requests return `403 Forbidden`.
       operationId: GET-importtool-license
       tags:
         - License
@@ -1625,6 +1643,9 @@ paths:
         * The run has no failed records that a retry can re-read.
         * A failed stream reads from a source that cannot fetch specific records by key, such as an HTTP source.
         * A file that the run read has been removed or replaced since the run.
+
+        When the tenant has used up this month's import limit (`maxEntitiesPerMonth`), the service rejects the
+        retry with a `429 Too Many Requests` response.
       operationId: POST-importtool-retry-run
       tags:
         - Runs
@@ -1649,6 +1670,8 @@ paths:
           $ref: '#/components/responses/NotFound_404'
         '409':
           $ref: '#/components/responses/Conflict_409'
+        '429':
+          $ref: '#/components/responses/TooManyRequests_429'
         '500':
           $ref: '#/components/responses/InternalServiceError_500'
 components:
@@ -3298,6 +3321,60 @@ components:
           type: integer
           description: The number of target writes performed in parallel.
           example: 1
+        maxEntitiesPerMonth:
+          type: integer
+          description: >-
+            The maximum number of records real runs may create or update in Emporix per calendar month (UTC),
+            across every configuration of the tenant. `0` means no monthly limit.
+          example: 1000000
+        monthlyUsage:
+          type: object
+          description: This calendar month's usage against `maxEntitiesPerMonth`.
+          properties:
+            month:
+              type: string
+              description: The calendar month, in the `YYYY-MM` format (UTC).
+              example: 2026-12
+            used:
+              type: integer
+              format: int64
+              description: >-
+                The number of records real runs created or updated this month. Records skipped as unchanged,
+                failed writes, and deletions are not counted.
+              example: 412000
+            limit:
+              type: integer
+              format: int64
+              description: The monthly limit, the same as `maxEntitiesPerMonth`. `0` means no monthly limit.
+              example: 1000000
+            remaining:
+              type: integer
+              format: int64
+              nullable: true
+              description: The number of records that can still be created or updated this month. `null` when there is no monthly limit.
+              example: 588000
+            percentUsed:
+              type: number
+              nullable: true
+              description: The share of the limit used, in percent with one decimal place. `null` when there is no monthly limit.
+              example: 41.2
+            exhausted:
+              type: boolean
+              description: >-
+                Whether the month's limit is used up. While it is, the service rejects a real run, or a retry,
+                with a `429 Too Many Requests` response.
+              example: false
+            resetsAt:
+              type: string
+              format: date-time
+              description: When the next month's limit starts, at 00:00 UTC on its first day.
+              example: '2027-01-01T00:00:00Z'
+        enabled:
+          type: boolean
+          description: >-
+            Whether the Import Service is switched on for the tenant. When `false`, every other endpoint returns
+            `403 Forbidden` and no scheduled run starts.
+          example: true
     ImportStatsSummary:
       title: Statistics summary
       type: object
@@ -3705,7 +3782,10 @@ components:
                   detail:
                     errorcode: keymanagement.service.access_token_expired
     Forbidden_403:
-      description: Given authorization scopes are not sufficient and do not match scopes required by the endpoint.
+      description: >-
+        Given authorization scopes are not sufficient and do not match scopes required by the endpoint, or the
+        Import Service is switched off for the tenant. In the second case, the `details` entry has the `field`
+        `importToolDisabled`.
       content:
         application/json:
           schema:
@@ -3713,6 +3793,20 @@ components:
           examples:
             Access to resource is forbidden:
               $ref: '#/components/examples/Forbidden403_Example'
+            Import Service switched off:
+              $ref: '#/components/examples/ImportToolDisabled403_Example'
+    TooManyRequests_429:
+      description: >-
+        The tenant has used up this month's import limit (`maxEntitiesPerMonth`). The `message` says when the
+        limit starts again, and the `details` entry names the exceeded limit. For trigger requests, a dry run
+        is still accepted.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/errorMessage'
+          examples:
+            Monthly import limit used up:
+              $ref: '#/components/examples/MonthlyLimit429_Example'
     InvalidPaging_400:
       description: The `page` or `size` query parameter is out of range. The message names the parameter.
       content:
@@ -3864,6 +3958,26 @@ components:
         code: 403
         message: This request requires the scope importtool.import_trigger (or importtool.import_manage).
         details: []
+    ImportToolDisabled403_Example:
+      value:
+        resourceId: null
+        status: Forbidden
+        code: 403
+        message: The Import Tool is not enabled for this tenant.
+        details:
+          - message: The Import Tool is switched off for this tenant.
+            field: importToolDisabled
+    MonthlyLimit429_Example:
+      value:
+        resourceId: maxEntitiesPerMonth
+        status: Too Many Requests
+        code: 429
+        message: >-
+          This tenant has used its monthly import limit of 1,000,000 entities for December 2026. Imports can
+          write again from 1 January 2027 (00:00 UTC); contact Emporix support to raise the limit.
+        details:
+          - message: 'Limit exceeded: maxEntitiesPerMonth'
+            field: limit
     NotFound404_Example:
       value:
         resourceId: null
@@ -4221,6 +4335,16 @@ components:
         maxConcurrentImports: 2
         batchSize: 100
         workers: 1
+        maxEntitiesPerMonth: 1000000
+        monthlyUsage:
+          month: '2026-12'
+          used: 412000
+          limit: 1000000
+          remaining: 588000
+          percentUsed: 41.2
+          exhausted: false
+          resetsAt: '2027-01-01T00:00:00Z'
+        enabled: true
   securitySchemes:
     OAuth2:
       type: oauth2
