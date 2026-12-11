@@ -118,6 +118,7 @@ Require a new changelog entry in the same PR when any `**/api-reference/api.y*ml
 |--------|-----|---------|
 | New endpoints | `new-feature` | `##### New endpoints` |
 | Updated schemas, parameters, scopes, or behavior | `improvement` or `minor-change` | `##### Updated endpoints` |
+| New value in an existing enum, in a request or a response | `minor-change` | `##### Updated endpoints` — name the property and the new value |
 | Deprecation announced | `deprecated` | `##### Deprecated endpoints` |
 | Removal of endpoints or fields | `deprecated` | `##### Removed endpoints` or `##### Removed endpoints & fields` per template |
 
@@ -125,8 +126,11 @@ Changelog **not** required for:
 
 - Pure typo or formatting fixes in descriptions with no API surface change
 - Docs-only changes to tutorials or service README pages with no spec change
+- Spec-only fixes that do not change what the service accepts or returns, such as moving an inline schema into `components/schemas`, adding a `discriminator`, or correcting an example
 
-**Flag as missing changelog:** a PR changes any API spec file but does not add a corresponding `{% update %}` block in `changelog/README.md`.
+A new enum value always needs an entry, even when nothing else changes: clients generated from the spec can reject a response that contains a value they do not know.
+
+**Flag as missing changelog:** a PR changes an API spec file in a way the list above does not exempt, or adds an enum value, but does not add a corresponding `{% update %}` block in `changelog/README.md`.
 
 ## Repo-specific fit checks
 
