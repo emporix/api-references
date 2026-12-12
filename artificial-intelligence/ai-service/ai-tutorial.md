@@ -718,7 +718,9 @@ curl -L \
       "value": {
         "type": "commerce_events",
         "config": {
-          "events": "product.product-created",
+          "events": [
+            "product.product-created"
+          ],
           "eventScopes": [
             "product.product_read"
           ]

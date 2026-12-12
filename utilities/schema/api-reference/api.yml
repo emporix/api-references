@@ -2385,6 +2385,15 @@ components:
             For localized `OBJECT` items, these properties define each language value. None of the nested properties can be localized.
           items:
             $ref: '#/components/schemas/SchemaAttribute'
+        precision:
+          type: number
+          description: |
+            Decimal precision for array items whose `type` is `DECIMAL`. Defines the allowed decimal step for item values.
+            Allowed values:
+            * `-1` – no precision constraint
+            * a positive decimal step of the form `0.1`, `0.01`, `0.001`, and so on (`10^-n` where `n >= 1`)
+            This property can only be provided when `type` is `DECIMAL`. If omitted for `DECIMAL` items, the default precision `0.01` is applied.
+          example: 0.01
       required:
         - type
     SchemaFileAttributeArrayType:
@@ -2407,6 +2416,15 @@ components:
           description: Nested properties of an `OBJECT` array item.
           items:
             $ref: '#/components/schemas/SchemaFileAttributeResponse'
+        precision:
+          type: number
+          description: |
+            Decimal precision for array items whose `type` is `DECIMAL`. Defines the allowed decimal step for item values.
+            Allowed values:
+            * `-1` – no precision constraint
+            * a positive decimal step of the form `0.1`, `0.01`, `0.001`, and so on (`10^-n` where `n >= 1`)
+            This property can only be provided when `type` is `DECIMAL`. If omitted for `DECIMAL` items, the default precision `0.01` is applied.
+          example: 0.01
       required:
         - type
     SchemaFileAttributeResponse:
@@ -2835,6 +2853,9 @@ components:
     BulkResponseEntry:
       type: object
       properties:
+        id:
+          type: string
+          description: ID of the processed custom instance. Returned for items that were processed successfully, not for failed items.
         index:
           type: integer
           description: Index of the processed item, matching the item position in request body.
@@ -2852,6 +2873,12 @@ components:
           items:
             type: object
             properties:
+              field:
+                type: string
+                description: Field that caused the error.
+              type:
+                type: string
+                description: Type of the error.
               message:
                 type: string
                 description: Error details.

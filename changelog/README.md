@@ -25,6 +25,51 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="minor-change" %}
+
+## AI, Quote, Schema, Search, and Webhook Services - API reference corrections
+
+##### Overview
+
+The API references now match what the services accept and return. The services do not change. Requests that worked before still work. If you generate a client from the API references, regenerate it: some types, enum values, and required properties change.
+
+* AI Service: `llmConfig.baseProvider` values are lowercase, `llmConfig.temperature` accepts `0.0`, and the `events` of a `commerce_events` trigger is a list.
+* Quote Service: `path` in update operations and in the quote history is a plain string with the real item ID and mixins path, not a fixed list of values. The quote-level metadata mixins form is `/metadata/mixins/{mixinsPath}`, and `itemId` is required when you remove items.
+* Schema Service: array attributes document `arrayType.precision`, and bulk responses document `id` and the `field` and `type` of error details.
+* Search Service: `and` and `or` groups in a saved search query need at least one node.
+* Webhook Service: `configuration`, the HTTP `destinationUrl`, and the `eventType` and `destinationUrl` of each `eventsConfiguration` entry are required.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Upserting agent](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#put-ai-service-tenant-agentic-agents-agentid) | `llmConfig.baseProvider` lists the values `openai`, `google`, and `anthropic`; any letter case is accepted. `llmConfig.temperature` accepts `0.0` in addition to `0.1` to `1.0`. `triggers[].config.events` is a list of at least one Commerce Event name from Listing commerce events, not a single string. |
+| [Partially updating agent](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#patch-ai-service-tenant-agentic-agents-agentid) | Same `baseProvider`, `temperature`, and `events` values as Upserting agent. |
+| [Retrieving agent by ID](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#get-ai-service-tenant-agentic-agents-agentid) | Returns `llmConfig.baseProvider` in lowercase, can return `llmConfig.temperature` set to `0.0`, and returns `triggers[].config.events` as a list. |
+| [Listing agents](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#get-ai-service-tenant-agentic-agents) | Same response values as Retrieving agent by ID. |
+| [Searching agents](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#post-ai-service-tenant-agentic-agents-search) | Same response values as Retrieving agent by ID. |
+| [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) | `path` is a string that contains the real item ID and mixins path, for example `/items/2298854309b06d4c6d3cf1zfe/price`. The supported forms are listed in its description. The quote-level metadata mixins form is `/metadata/mixins/{mixinsPath}`, replacing `/metadata/{mixinsPath}`. Each entry of a `REMOVE` operation on `/items` requires `itemId`. |
+| [Retrieving quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) | Returns `path` as a string with the real item ID and mixins path, as sent in the update, for example `/items/2298854309b06d4c6d3cf1zfe/price`. |
+| [Creating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas) | Accepts `arrayType.precision` for arrays of `DECIMAL` items: `-1` for no constraint, or a step such as `0.1` or `0.01`. When omitted, `0.01` applies. |
+| [Updating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#put-schema-tenant-schemas-id) | Accepts `arrayType.precision`, as in Creating a schema. |
+| [Retrieving a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#get-schema-tenant-schemas-id) | Returns `arrayType.precision` when set. |
+| [Retrieving all schemas](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#get-schema-tenant-schemas) | Returns `arrayType.precision` when set. |
+| [Providing a file](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas-file) | Returns `arrayType.precision` for array attributes of `DECIMAL` items. |
+| [Creating custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances-bulk) | Each response entry can contain `id`, and each entry of `details` can contain `field` and `type`. |
+| [Upserting custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#put-schema-tenant-custom-entities-type-instances-bulk) | Same response fields as Creating custom instances in bulk. |
+| [Patching custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#patch-schema-tenant-custom-entities-type-instances-bulk) | Same response fields as Creating custom instances in bulk. |
+| [Deleting custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#delete-schema-tenant-custom-entities-type-instances-bulk) | Same response fields as Creating custom instances in bulk. |
+| [Upserting a saved search](https://developer.emporix.io/api-documentation/api-guides/utilities/search-service/api-reference/saved-searches#put-search-tenant-search-type-queries-id) | `and` and `or` groups in the query require at least one node. |
+| [Creating a single webhook config](https://developer.emporix.io/api-documentation/api-guides/webhooks/webhook-service/api-reference/config#post-webhook-tenant-config) | `configuration` is required. For the `HTTP` provider, `configuration.destinationUrl` is required, and each `eventsConfiguration` entry requires `eventType` and `destinationUrl`. |
+| [Updating a single webhook config](https://developer.emporix.io/api-documentation/api-guides/webhooks/webhook-service/api-reference/config#put-webhook-tenant-config-code) | Same required properties as Creating a single webhook config. |
+| [Partially updating a webhook config](https://developer.emporix.io/api-documentation/api-guides/webhooks/webhook-service/api-reference/config#patch-webhook-tenant-config-code) | An `eventsConfiguration` entry sent as `value` requires `eventType` and `destinationUrl`. A headers map is documented as a `value` for the `headers` paths. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-11" tags="new-feature, improvement" %}
 
 ## Import Service - JSON files and JSON in source fields
