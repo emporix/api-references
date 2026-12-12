@@ -93,6 +93,30 @@ Example: `GET /configuration/{tenant}/configurations/{propertyKey}` becomes:
 
 Links to other API pages, such as tutorials, follow the rules for [Same space](#same-space) and [Another space](#another-space). For the changelog tables, see the [changelog template](../templates/changelog.md). For the naming rules, see [API Tutorials](api-tutorials.md#endpoint-links-and-naming).
 
+## Reference links in guides
+
+A reference link points the reader to another page for more details, for example a related guide, a prerequisite setup, or an API reference. In user guides, API guides, and tutorials, put a reference link in an info hint, placed where the reader needs it.
+
+* Do not add a reference link at the end of a paragraph, such as "For more information, see …", and do not collect reference links at the end of a page.
+* Keep a link in running text only when it is part of the sentence's meaning, for example the name of a step the reader must complete first.
+* One hint can hold more than one link when they belong together. Introduce the links with a lead-in sentence.
+
+Example:
+
+```
+{% hint style="info" %}
+To learn how to set up a delivery zone, see [Delivery zones](delivery-zones.md).
+{% endhint %}
+```
+
+Avoid:
+
+```
+Create the shipping method for the zone. For more information, see [Delivery zones](delivery-zones.md).
+```
+
+This rule does not apply to the `Documentation and links` section of a [release note](../templates/release-notes.md), to the endpoint tables of the [changelog](../templates/changelog.md), or to `SUMMARY.md`.
+
 ## Link text
 
 * Use the title of the target page, or a short phrase that describes where the link leads. Do not use "here" or "this page".
@@ -104,6 +128,7 @@ Before submitting a page, check every new or changed link:
 
 * The target page exists. For a same-space link, the file path resolves from the current file. For a link to another space, the path exists in that space.
 * The form matches the location of the target: file path in the same space, app path with the space ID across spaces, path-based `developer.emporix.io/api-documentation/...` URL for an API reference endpoint.
+* A reference link in a guide sits in an info hint, not at the end of a paragraph or the page (see [Reference links in guides](#reference-links-in-guides)).
 * The anchor of an endpoint link is built from the method and path in the `.yml` file, not from the `operationId`.
 * The space ID in the link matches the target space in the registry.
 * The section anchor exists on the target page and matches the heading text (see [Titles](format-and-structure.md#titles)).

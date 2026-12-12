@@ -36,6 +36,15 @@ Example:
 <figure><img src="../.gitbook/assets/create_catalog.png" alt="Creating a catalog"><figcaption>Creating a catalog in Management Dashboard</figcaption></figure>
 ```
 
+## Personal data in screenshots
+
+Check every screenshot for personal data before you add it to a page.
+
+* Always flag a first name and surname, and a task or ticket number (for example a Jira key such as `COP-123`). A task number is never demo data.
+* Emporix uses demo users such as John Doe and Jane Doe. Any other name is personal data until the author confirms it is demo data.
+* Also check for email addresses, phone numbers, postal addresses, real company or customer names, order or invoice numbers of real customers, and tokens, keys, or other secrets.
+* Remove flagged data before publishing: retake the screenshot with demo data, crop it out, or blur it (see [Editing pictures in PhotoScape](#editing-pictures-in-photoscape)).
+
 ## Placing icons in docs
 
 * Refer to an icon path using the `<img src="../../.gitbook/assets/orchestration.png" alt="Orchestration icon" data-size="original">` to place it in line with text.
