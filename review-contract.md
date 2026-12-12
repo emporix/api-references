@@ -57,6 +57,9 @@ If nothing is found, set `Task context: none` and skip the task-fit lane.
 - Figure captions (concise, restrained punctuation) and diagram branding.
 - Links (form by space, resolvable targets, registry space IDs).
 - Release note titles in title case.
+- Release notes are business-value driven: the Overview opens with the business need or value, and every Benefit states a customer outcome instead of restating the Function (see `templates/release-notes.md`).
+- Reference links in guides sit in an info hint, not at the end of a paragraph or the page (see `links#reference-links-in-guides`).
+- Screenshots show no personal data: no names other than demo users such as John Doe or Jane Doe, no task or ticket numbers (see `images-and-icons#personal-data-in-screenshots`).
 - Tone and clarity (active voice preference, concise instructions).
 - Grammar and spelling (typos, subject-verb agreement, punctuation, malformed phrasing).
 - Terminology and word-choice compliance.
