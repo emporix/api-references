@@ -29,7 +29,7 @@ tags:
   - name: Available Package
     description: 'Receiving side of a release: available packages, version upload and local install.'
   - name: Storage Settings
-    description: 'Choose where package versions are stored, in Media (the default) or in a GitHub repository, and test the connection to that repository.'
+    description: 'Choose where package versions are stored, in Media (the default) or in a GitHub repository, manage the GitHub connections of the tenant, and test a connection.'
 paths:
   '/deployment-center/{tenant}/tenants':
     parameters:
@@ -1042,7 +1042,9 @@ paths:
 
         Replaces the definition of a package. `latestVersion` and the version records are owned by the service and cannot be changed here.
 
-        Without `storage` the package keeps its storage strategy, and the same value as today changes nothing. A different value is accepted only while the package has no version, neither a draft nor a packaged one; otherwise the request is rejected with `409 STORAGE_STRATEGY_LOCKED` and nothing is changed. A version delete that failed with `502` leaves the version's record until its cleanup finishes, and that record keeps the lock. Changing to `github` while the storage settings hold no GitHub repository and token is rejected with `400`, with a detail of field `storage` and type `not_configured`.
+        Without `storage` the package keeps its storage strategy, and the same value as today changes nothing. A different value is accepted only while the package has no version, neither a draft nor a packaged one; otherwise the request is rejected with `409 STORAGE_STRATEGY_LOCKED` and nothing is changed. A version delete that failed with `502` leaves the version's record until its cleanup finishes, and that record keeps the lock. Changing to `github` while the tenant has no default GitHub connection and the request names none in `githubConnectionId` is rejected with `400`, with a detail of field `storage` and type `not_configured`.
+
+        `githubConnectionId` picks the GitHub connection of a `github` package. When the update turns the package to `github`, absent takes the tenant default connection; otherwise absent keeps the connection of the package. An unknown id is rejected with `400` and a detail of field `githubConnectionId` and type `not_found`; an id together with `storage: media` with type `invalid`. The connection is locked together with the strategy: a different connection is accepted only while the package has no version, otherwise the request is rejected with `409 STORAGE_STRATEGY_LOCKED`.
       tags:
         - Package
       security:
@@ -1088,7 +1090,7 @@ paths:
                   value:
                     code: 409
                     status: Conflict
-                    message: The storage of a package cannot change once it has a version.
+                    message: The storage of a package cannot change once it has a version. The package stays on the connection Acme releases.
                     errorCode: STORAGE_STRATEGY_LOCKED
         '500':
           $ref: '#/components/responses/500_resp_common'
@@ -4136,9 +4138,11 @@ paths:
         This functionality is in preview mode - some of the features may not be fully operational yet.
         {% endhint %}
 
-        Retrieves where the versions of new packages are stored and the GitHub connection, if one is stored. The token is never returned; `hasToken` tells whether one is stored.
+        Retrieves where the versions of new packages are stored and which GitHub connection is the default. `defaultGitHubConnectionId` names the default connection. The token is never returned; `hasToken` tells whether one is stored.
 
-        Settings that were never saved read as `strategy: media`, `github: null` and `modifiedAt: null`. Reading them creates nothing.
+        The `github` object is the view of the default connection. It is deprecated and is kept during the migration period; use `defaultGitHubConnectionId` and the GitHub connections instead.
+
+        Settings that were never saved read as `strategy: media`, `defaultGitHubConnectionId: null`, `github: null` and `modifiedAt: null`. Reading them creates nothing.
       tags:
         - Storage Settings
       security:
@@ -4155,6 +4159,7 @@ paths:
                 GitHub storage:
                   value:
                     strategy: github
+                    defaultGitHubConnectionId: '6563e5d4c3d4e5f607182934'
                     github:
                       repository: acme/emporix-config
                       branch: main
@@ -4164,6 +4169,7 @@ paths:
                 Never saved:
                   value:
                     strategy: media
+                    defaultGitHubConnectionId: null
                     github: null
                     modifiedAt: null
         '400':
@@ -4186,13 +4192,15 @@ paths:
 
         Saves the storage settings and returns them. `strategy` is the storage a new package gets when its create request has no `storage`; existing packages keep theirs.
 
-        * Without `github` the stored GitHub connection is kept unchanged, so saving `strategy: media` never removes the connection that existing GitHub versions need. The connection cannot be removed.
+        * `defaultGitHubConnectionId` names the GitHub connection that a new GitHub package gets when its create request has no `githubConnectionId`. Absent keeps the stored default. An id sets it. `null` clears it, but only with `strategy: media` and without `github`. Create the connection first with `POST /settings/storage/github-connections`.
+        * The `github` object is deprecated and is kept during the migration period. It writes the default connection under its stored name; when the tenant has no default yet, it creates a connection named `default` and makes it the default. Without `github` the connections are left alone, so saving `strategy: media` never removes a connection that existing GitHub versions need.
         * The token is write-only. Without `token` the stored token is kept, but only while `repository` stays the same. A new repository without a token is rejected with `400`.
         * A version stays in the repository, branch and folder it was written to; only new builds go to the configured repository. After `github.repository` changes, the versions stored in the previous repository are still read, pushed, released and deleted there, using the current stored token. Only when that token cannot reach the previous repository do those calls fail with `502` and type `storage_unavailable`, or a job error `STORAGE_UNAVAILABLE`, until a token that reaches it is stored.
 
         A `400` lists every problem at once in `details`, each with a `field` and a `type`:
         * `strategy`: `required` or `invalid` (not `media` or `github`).
-        * `github`: `required` (strategy `github` and no connection is stored).
+        * `github`: `required` (strategy `github`, and no default connection is named, stored or sent in `github`).
+        * `defaultGitHubConnectionId`: `not_found` (no such connection) or `invalid` (`null` together with strategy `github` or with `github`, or not a text).
         * `github.repository`: `required` or `invalid` (not `owner/name`).
         * `github.branch`: `required` or `invalid` (not a branch name that git accepts).
         * `github.basePath`: `invalid` (a leading `/`, `..` or an empty segment).
@@ -4219,6 +4227,10 @@ paths:
                     branch: main
                     basePath: deployment-center
                     token: Gt5wK8nP3xR7cV2mQ9dL4sH6
+              Default connection:
+                value:
+                  strategy: github
+                  defaultGitHubConnectionId: '6563e5d4c3d4e5f607182934'
               Media storage, connection kept:
                 value:
                   strategy: media
@@ -4233,6 +4245,7 @@ paths:
                 GitHub storage:
                   value:
                     strategy: github
+                    defaultGitHubConnectionId: '6563e5d4c3d4e5f607182934'
                     github:
                       repository: acme/emporix-config
                       branch: main
@@ -4254,6 +4267,14 @@ paths:
                     details:
                       - field: github.token
                         type: required
+                Unknown default connection:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: The storage settings are invalid.
+                    details:
+                      - field: defaultGitHubConnectionId
+                        type: not_found
                 Invalid repository and branch:
                   value:
                     code: 400
@@ -4285,6 +4306,287 @@ paths:
                     errorCode: VERSION_CONFLICT
         '500':
           $ref: '#/components/responses/500_resp_common'
+  '/deployment-center/{tenant}/settings/storage/github-connections':
+    parameters:
+      - $ref: '#/components/parameters/path_tenant'
+    get:
+      summary: Retrieving the GitHub connections
+      operationId: GET-deploymentcenter-list-github-connections
+      description: |-
+        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+
+        {% hint style="danger" %}
+        This functionality is in preview mode - some of the features may not be fully operational yet.
+        {% endhint %}
+
+        Retrieves every GitHub connection of the tenant, sorted by name, ignoring case. A tenant has at most 20 connections, so the list is a plain array without paging, sorting or `X-Total-Count`. The token is never returned; `hasToken` tells whether one is stored.
+
+        A tenant that was set up before several connections were supported has one connection with the id `default` and the name `Default`.
+      tags:
+        - Storage Settings
+      security:
+        - OAuth2:
+            - deploymentcenter.package_read
+      responses:
+        '200':
+          description: The request was successful. The GitHub connections are returned.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GitHubConnection'
+              examples:
+                Two connections:
+                  value:
+                    - id: '6563e5d4c3d4e5f607182934'
+                      name: Acme releases
+                      repository: acme/emporix-config
+                      branch: main
+                      basePath: deployment-center
+                      hasToken: true
+                      modifiedAt: '2026-12-01T10:15:00Z'
+                    - id: '6563e6e5c3d4e5f607182935'
+                      name: Partner packages
+                      repository: partner/emporix-packages
+                      branch: release
+                      basePath: null
+                      hasToken: true
+                      modifiedAt: '2026-12-03T09:00:00Z'
+        '400':
+          $ref: '#/components/responses/400_resp_common'
+        '401':
+          $ref: '#/components/responses/401_resp_common'
+        '403':
+          $ref: '#/components/responses/403_resp_common'
+        '500':
+          $ref: '#/components/responses/500_resp_common'
+    post:
+      summary: Creating a GitHub connection
+      operationId: POST-deploymentcenter-create-github-connection
+      description: |-
+        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+
+        {% hint style="danger" %}
+        This functionality is in preview mode - some of the features may not be fully operational yet.
+        {% endhint %}
+
+        Creates a GitHub connection and returns it. The server generates the id. `token` is required and write-only.
+
+        A `400` lists every problem at once in `details`, each with a `field` and a `type`. The body is checked first; the rules against the stored connections are checked only when the body is well-formed:
+        * `name`: `required` (missing or blank), `too_long` (more than 100 characters after trimming) or `taken` (another connection has the name, ignoring case).
+        * `repository`: `required` or `invalid` (not `owner/name`).
+        * `branch`: `required` or `invalid` (not a branch name that git accepts).
+        * `basePath`: `invalid` (a leading `/`, `..` or an empty segment).
+        * `token`: `required`.
+        * A detail without a `field` and with type `limit_exceeded`: the tenant already has 20 connections.
+      tags:
+        - Storage Settings
+      security:
+        - OAuth2:
+            - deploymentcenter.package_manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GitHubConnectionWrite'
+      responses:
+        '201':
+          description: The request was successful. The GitHub connection was created.
+          headers:
+            Location:
+              description: URL of the created resource.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitHubConnection'
+        '400':
+          description: The request failed validation. `details` lists every problem with its `field` and `type`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+              examples:
+                Name taken and token missing:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: The GitHub connection is invalid.
+                    details:
+                      - field: name
+                        type: taken
+                      - field: token
+                        type: required
+                Limit exceeded:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: The GitHub connection is invalid.
+                    details:
+                      - type: limit_exceeded
+        '401':
+          $ref: '#/components/responses/401_resp_common'
+        '403':
+          $ref: '#/components/responses/403_resp_common'
+        '500':
+          $ref: '#/components/responses/500_resp_common'
+  '/deployment-center/{tenant}/settings/storage/github-connections/{connectionId}':
+    parameters:
+      - $ref: '#/components/parameters/path_tenant'
+      - name: connectionId
+        in: path
+        required: true
+        description: Id of the GitHub connection.
+        schema:
+          type: string
+    get:
+      summary: Retrieving a GitHub connection
+      operationId: GET-deploymentcenter-get-github-connection
+      description: |-
+        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+
+        {% hint style="danger" %}
+        This functionality is in preview mode - some of the features may not be fully operational yet.
+        {% endhint %}
+
+        Retrieves one GitHub connection. The token is never returned. An unknown id, or an id that is neither generated by the service nor `default`, is a `404`.
+      tags:
+        - Storage Settings
+      security:
+        - OAuth2:
+            - deploymentcenter.package_read
+      responses:
+        '200':
+          description: The request was successful. The GitHub connection is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitHubConnection'
+        '400':
+          $ref: '#/components/responses/400_resp_common'
+        '401':
+          $ref: '#/components/responses/401_resp_common'
+        '403':
+          $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_common'
+        '500':
+          $ref: '#/components/responses/500_resp_common'
+    put:
+      summary: Updating a GitHub connection
+      operationId: PUT-deploymentcenter-update-github-connection
+      description: |-
+        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+
+        {% hint style="danger" %}
+        This functionality is in preview mode - some of the features may not be fully operational yet.
+        {% endhint %}
+
+        Replaces a GitHub connection and returns it.
+
+        * The token is write-only. Without `token` the stored token is kept, but only while `repository` stays the same. A new repository without a token is rejected with `400`.
+        * A version stays with the connection it was written through. A later change of the token or the repository of a connection applies to the versions written through that connection only.
+
+        A `400` lists every problem at once in `details`, as for creating a connection, except that `token` is `required` only when `repository` changed and that there is no limit check. When another save of the same connection changes the repository at the same time, the request is rejected with `409 VERSION_CONFLICT`; reload and retry.
+      tags:
+        - Storage Settings
+      security:
+        - OAuth2:
+            - deploymentcenter.package_manage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GitHubConnectionWrite'
+      responses:
+        '200':
+          description: The request was successful. The saved GitHub connection is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GitHubConnection'
+        '400':
+          description: The request failed validation. `details` lists every problem with its `field` and `type`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+              examples:
+                Token required:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: The GitHub connection is invalid.
+                    details:
+                      - field: token
+                        type: required
+        '401':
+          $ref: '#/components/responses/401_resp_common'
+        '403':
+          $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_common'
+        '409':
+          description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+              examples:
+                VERSION_CONFLICT:
+                  value:
+                    code: 409
+                    status: Conflict
+                    message: The GitHub connection changed while it was being saved. Reload and retry.
+                    errorCode: VERSION_CONFLICT
+        '500':
+          $ref: '#/components/responses/500_resp_common'
+    delete:
+      summary: Deleting a GitHub connection
+      operationId: DELETE-deploymentcenter-delete-github-connection
+      description: |-
+        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+
+        {% hint style="danger" %}
+        This functionality is in preview mode - some of the features may not be fully operational yet.
+        {% endhint %}
+
+        Deletes a GitHub connection. It is rejected with `409 RESOURCE_IN_USE` while the connection is the tenant default, or while a package or a version names it; the message names the package or the version. Free the default by naming another connection in the storage settings, or clear it with strategy `media`.
+      tags:
+        - Storage Settings
+      security:
+        - OAuth2:
+            - deploymentcenter.package_manage
+      responses:
+        '204':
+          description: The request was successful. The GitHub connection was deleted.
+        '400':
+          $ref: '#/components/responses/400_resp_common'
+        '401':
+          $ref: '#/components/responses/401_resp_common'
+        '403':
+          $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_common'
+        '409':
+          description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConflictError'
+              examples:
+                RESOURCE_IN_USE:
+                  value:
+                    code: 409
+                    status: Conflict
+                    message: The GitHub connection is the default of the tenant.
+                    errorCode: RESOURCE_IN_USE
+        '500':
+          $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/storage-connection-checks':
     parameters:
       - $ref: '#/components/parameters/path_tenant'
@@ -4298,9 +4600,9 @@ paths:
         This functionality is in preview mode - some of the features may not be fully operational yet.
         {% endhint %}
 
-        Tests whether a GitHub token can read and write a repository and whether the branch exists, either with the stored connection of the storage settings or with a repository, branch and token that are not saved yet. Nothing is saved and no ref changes: to test write access, the check writes one unreferenced probe blob, because GitHub's `permissions.push` alone is not trusted for fine-grained tokens. A token that cannot write fails with `no-write-access`. The check can be repeated safely. The check is synchronous and takes at most 8 seconds.
+        Tests whether a GitHub token can read and write a repository and whether the branch exists, either with a stored GitHub connection or with a repository, branch and token that are not saved yet. Nothing is saved and no ref changes: to test write access, the check writes one unreferenced probe blob, because GitHub's `permissions.push` alone is not trusted for fine-grained tokens. A token that cannot write fails with `no-write-access`. The check can be repeated safely. The check is synchronous and takes at most 8 seconds.
 
-        A candidate without `token` uses the stored token only when `repository` is the stored repository. A well-formed request always answers `200`; a failed check is `ok: false` with a `reason`. A candidate with a missing or invalid `repository` or `branch` is rejected with `400`.
+        `connectionId` names the stored connection to use. Absent, the tenant default connection is used; an unknown id answers `ok: false` with `reason: no-credentials`. A candidate without `token` uses the stored token of the named connection (absent: the default) only when `repository` is that connection's repository. A well-formed request always answers `200`; a failed check is `ok: false` with a `reason`. A candidate with a missing or invalid `repository` or `branch` is rejected with `400`.
       tags:
         - Storage Settings
       security:
@@ -4316,6 +4618,7 @@ paths:
               Stored connection:
                 value:
                   kind: stored
+                  connectionId: '6563e5d4c3d4e5f607182934'
               Candidate connection:
                 value:
                   kind: candidate
@@ -4358,8 +4661,8 @@ components:
             deploymentcenter.tenant_manage: Needed to manage target tenants and test their connections.
             deploymentcenter.workflow_read: Needed to read workflows and their steps.
             deploymentcenter.workflow_manage: Needed to manage workflows and their steps.
-            deploymentcenter.package_read: Needed to read packages, versions, source items, available packages and the storage settings.
-            deploymentcenter.package_manage: Needed to manage packages, versions and the storage settings, to check the storage connection, and to receive released packages.
+            deploymentcenter.package_read: Needed to read packages, versions, source items, available packages, the storage settings and the GitHub connections.
+            deploymentcenter.package_manage: Needed to manage packages, versions, the storage settings and the GitHub connections, to check the storage connection, and to receive released packages.
             deploymentcenter.deployment_read: Needed to read installations, logs, coverage, the dashboard and jobs.
             deploymentcenter.deployment_manage: Needed to start previews, pushes, releases, rollbacks and local installs, and to cancel jobs.
   schemas:
@@ -4464,7 +4767,7 @@ components:
                 - STORAGE_UNAVAILABLE
                 - SECRET_PLACEHOLDER_IN_SOURCE
     ConflictCode:
-      description: 'Machine-readable reason of a 409 response. `ENVIRONMENT_REQUIRED`: a cloud function needs values for environment variables that the target does not have yet; `environment` names them. `SELF_TENANT_UNAVAILABLE`: the operator tenant''s own catalog entry is missing and could not be created from the developer portal; register the tenant on the Tenants page. `STORAGE_STRATEGY_LOCKED`: the storage strategy of a package cannot change once the package has a version, draft or packaged.'
+      description: 'Machine-readable reason of a 409 response. `ENVIRONMENT_REQUIRED`: a cloud function needs values for environment variables that the target does not have yet; `environment` names them. `SELF_TENANT_UNAVAILABLE`: the operator tenant''s own catalog entry is missing and could not be created from the developer portal; register the tenant on the Tenants page. `STORAGE_STRATEGY_LOCKED`: the storage strategy and the GitHub connection of a package cannot change once the package has a version, draft or packaged.'
       type: string
       enum:
         - ACTIVE_JOB_EXISTS
@@ -5134,7 +5437,10 @@ components:
             type: string
         storage:
           $ref: '#/components/schemas/StorageStrategy'
-          description: 'Where the versions of the package are stored. Optional in a request: on create, absent copies the tenant''s current strategy from the storage settings; on update, absent keeps the current value. It cannot change once the package has a version, draft or packaged (`409 STORAGE_STRATEGY_LOCKED`). `github` needs a GitHub repository and token in the storage settings, otherwise the request is rejected with `400` and a detail of type `not_configured`. Always present in responses.'
+          description: 'Where the versions of the package are stored. Optional in a request: on create, absent copies the tenant''s current strategy from the storage settings; on update, absent keeps the current value. It cannot change once the package has a version, draft or packaged (`409 STORAGE_STRATEGY_LOCKED`). `github` needs a GitHub connection, named in `githubConnectionId` or the tenant default; with neither, the request is rejected with `400` and a detail of type `not_configured`. Always present in responses.'
+        githubConnectionId:
+          description: 'Id of the GitHub connection the versions of a `github` package are stored with. Optional in a request: on create, and when an update turns the package to `github`, absent takes the tenant default connection; on any other update, absent keeps the current connection. An unknown id is rejected with `400` and a detail of type `not_found`; an id with `storage: media` with type `invalid`. It cannot change once the package has a version, draft or packaged (`409 STORAGE_STRATEGY_LOCKED`). In responses it is present for a `github` package and absent for a `media` package.'
+          type: string
     Package:
       description: 'A package: a set of items of a source tenant that is built into versions.'
       allOf:
@@ -5368,6 +5674,10 @@ components:
         deletable:
           description: Only the latest packaged version that has not reached any target can be deleted.
           type: boolean
+        connectionId:
+          description: 'Id of the GitHub connection the version was written through, also for a draft. A version keeps this connection for every later read, push, release and delete, even when the token or repository of the connection changes later. Absent for versions stored in Media.'
+          type: string
+          readOnly: true
         createdAt:
           description: Date and time when the build started.
           type: string
@@ -7012,7 +7322,7 @@ components:
           applied: '#/components/schemas/AppliedItem'
           release: '#/components/schemas/ReleaseItem'
     StorageStrategy:
-      description: 'Where the versions of a package are stored. `media`: one zip per version in the operator tenant''s Media (the default). `github`: the files of each version as a commit and a tag in the GitHub repository of the storage settings. Clients must tolerate new values.'
+      description: 'Where the versions of a package are stored. `media`: one zip per version in the operator tenant''s Media (the default). `github`: the files of each version as a commit and a tag in the GitHub repository of a GitHub connection. Clients must tolerate new values.'
       type: string
       x-extensible-enum:
         - media
@@ -7041,18 +7351,24 @@ components:
           description: Whether a token is stored for the repository.
           type: boolean
     StorageSettings:
-      description: 'The storage settings of the tenant. Settings that were never saved read as `strategy: media`, `github: null` and `modifiedAt: null`.'
+      description: 'The storage settings of the tenant. Settings that were never saved read as `strategy: media`, `defaultGitHubConnectionId: null`, `github: null` and `modifiedAt: null`.'
       type: object
       required:
         - strategy
+        - defaultGitHubConnectionId
         - github
         - modifiedAt
       properties:
         strategy:
           $ref: '#/components/schemas/StorageStrategy'
           description: 'Strategy a new package gets when its create request has no `storage`.'
+        defaultGitHubConnectionId:
+          description: 'Id of the GitHub connection a new GitHub package gets when its create request has no `githubConnectionId`. It is `null` when none is set.'
+          type: string
+          nullable: true
         github:
-          description: 'The stored GitHub connection. It is `null` when none is stored.'
+          deprecated: true
+          description: 'Deprecated, kept during the migration period. The view of the default GitHub connection. It is `null` when there is no default connection. Use `defaultGitHubConnectionId` and the GitHub connections instead.'
           oneOf:
             - $ref: '#/components/schemas/GitHubStorage'
             - $ref: '#/components/schemas/NullValue'
@@ -7063,14 +7379,94 @@ components:
           nullable: true
       example:
         strategy: github
+        defaultGitHubConnectionId: '6563e5d4c3d4e5f607182934'
         github:
           repository: acme/emporix-config
           branch: main
           basePath: deployment-center
           hasToken: true
         modifiedAt: '2026-12-01T10:15:00Z'
+    GitHubConnection:
+      description: 'A GitHub connection of the tenant: a repository, a branch and a token that package versions are stored with. The token is never returned: `hasToken` tells whether one is stored.'
+      type: object
+      required:
+        - id
+        - name
+        - repository
+        - branch
+        - basePath
+        - hasToken
+        - modifiedAt
+      properties:
+        id:
+          description: 'Unique identifier of the connection, generated when it is created. A connection that existed before several connections were supported has the id `default`.'
+          type: string
+        name:
+          description: 'Name of the connection. It is unique in the tenant, ignoring case.'
+          type: string
+        repository:
+          description: 'Repository in the form `owner/name`.'
+          type: string
+          pattern: '^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$'
+        branch:
+          description: Branch the versions are committed to.
+          type: string
+        basePath:
+          description: 'Folder in the repository under which each package gets its own folder. It is `null` when the packages are stored at the root of the repository.'
+          type: string
+          nullable: true
+        hasToken:
+          description: Whether a token is stored for the connection.
+          type: boolean
+        modifiedAt:
+          description: Date and time when the connection was last saved.
+          type: string
+          format: date-time
+      example:
+        id: '6563e5d4c3d4e5f607182934'
+        name: Acme releases
+        repository: acme/emporix-config
+        branch: main
+        basePath: deployment-center
+        hasToken: true
+        modifiedAt: '2026-12-01T10:15:00Z'
+    GitHubConnectionWrite:
+      description: Request body to create or update a GitHub connection.
+      type: object
+      required:
+        - name
+        - repository
+        - branch
+      properties:
+        name:
+          description: 'Name of the connection, 1 to 100 characters after trimming. It must be unique in the tenant, ignoring case.'
+          type: string
+          maxLength: 100
+        repository:
+          description: 'Repository in the form `owner/name`.'
+          type: string
+          pattern: '^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$'
+        branch:
+          description: 'Branch the versions are committed to. It must be a branch name that git accepts.'
+          type: string
+          maxLength: 255
+        basePath:
+          description: 'Folder in the repository under which each package gets its own folder. A relative path without a leading `/`, without `..` and without empty segments. Absent, `null` or blank stores the packages at the root of the repository.'
+          type: string
+          nullable: true
+        token:
+          description: 'GitHub token with read and write access to the repository contents. Write-only. Required on create. On update, absent or blank keeps the stored token, but only while `repository` stays the same; a new repository needs a token.'
+          type: string
+          format: password
+      example:
+        name: Acme releases
+        repository: acme/emporix-config
+        branch: main
+        basePath: deployment-center
+        token: Gt5wK8nP3xR7cV2mQ9dL4sH6
     GitHubStorageWrite:
-      description: The GitHub repository the versions are stored in.
+      description: 'Deprecated, kept during the migration period. The GitHub repository the versions are stored in. Use the GitHub connections instead.'
+      deprecated: true
       type: object
       required:
         - repository
@@ -7100,14 +7496,19 @@ components:
       properties:
         strategy:
           $ref: '#/components/schemas/StorageStrategy'
-          description: 'Strategy a new package gets when its create request has no `storage`. `github` needs a GitHub connection, sent in `github` or already stored.'
+          description: 'Strategy a new package gets when its create request has no `storage`. `github` needs a default GitHub connection, named in `defaultGitHubConnectionId`, already stored or sent in `github`.'
+        defaultGitHubConnectionId:
+          description: 'Id of the GitHub connection a new GitHub package gets when its create request has no `githubConnectionId`. Absent keeps the stored default. An id sets it. `null` clears it, but only with `strategy: media` and without `github`.'
+          type: string
+          nullable: true
         github:
-          description: 'The GitHub connection. Absent (or `null`) keeps the stored connection unchanged, so saving `strategy: media` never removes the connection that existing GitHub versions need.'
+          deprecated: true
+          description: 'Deprecated, kept during the migration period. Writes the default GitHub connection under its stored name, or creates the connection `default` when the tenant has no default. Absent (or `null`) leaves the connections unchanged, so saving `strategy: media` never removes a connection that existing GitHub versions need.'
           oneOf:
             - $ref: '#/components/schemas/GitHubStorageWrite'
             - $ref: '#/components/schemas/NullValue'
     StorageConnectionCheckRequest:
-      description: 'What to check. `stored` tests the GitHub connection of the storage settings; `candidate` tests a repository, branch and token that are not saved yet.'
+      description: 'What to check. `stored` tests a stored GitHub connection; `candidate` tests a repository, branch and token that are not saved yet.'
       oneOf:
         - $ref: '#/components/schemas/StoredStorageConnectionCheck'
         - $ref: '#/components/schemas/CandidateStorageConnectionCheck'
@@ -7117,7 +7518,7 @@ components:
           stored: '#/components/schemas/StoredStorageConnectionCheck'
           candidate: '#/components/schemas/CandidateStorageConnectionCheck'
     StoredStorageConnectionCheck:
-      description: Checks the GitHub connection of the storage settings with its stored token.
+      description: Checks a stored GitHub connection with its stored token.
       type: object
       required:
         - kind
@@ -7127,6 +7528,9 @@ components:
           type: string
           enum:
             - stored
+        connectionId:
+          description: 'Id of the connection to check. Absent checks the tenant default connection. An unknown id answers `ok: false` with `reason: no-credentials`.'
+          type: string
     CandidateStorageConnectionCheck:
       description: Checks a repository, branch and token that are not saved yet.
       type: object
@@ -7149,9 +7553,12 @@ components:
           type: string
           maxLength: 255
         token:
-          description: 'GitHub token to test. Write-only. Absent or blank uses the stored token, but only when `repository` is the stored repository; otherwise the check answers `no-credentials`.'
+          description: 'GitHub token to test. Write-only. Absent or blank uses the stored token of the connection named by `connectionId`, or of the default connection when that is absent, but only when `repository` is that connection''s repository; otherwise the check answers `no-credentials`.'
           type: string
           format: password
+        connectionId:
+          description: 'Id of the connection whose stored token is used when `token` is absent. Absent uses the tenant default connection.'
+          type: string
     StorageConnectionCheckResult:
       description: 'Result of a storage connection check. It never contains the token.'
       type: object
@@ -7162,7 +7569,7 @@ components:
           description: 'The token can read and write the repository, and the branch exists.'
           type: boolean
         reason:
-          description: 'Why the check failed. Absent when `ok` is true. `no-credentials`: no token was sent and none is stored for the repository. `rejected`: GitHub refused the token. `not-found`: the token sees no such repository. `branch-not-found`: the repository has no such branch. `no-write-access`: the token may read the repository but not write it. `network`: GitHub answered with another error or did not answer in time. Clients must tolerate new values.'
+          description: 'Why the check failed. Absent when `ok` is true. `no-credentials`: no token was sent and none is stored for the repository, or the connection does not exist. `rejected`: GitHub refused the token. `not-found`: the token sees no such repository. `branch-not-found`: the repository has no such branch. `no-write-access`: the token may read the repository but not write it. `network`: GitHub answered with another error or did not answer in time. Clients must tolerate new values.'
           type: string
           x-extensible-enum:
             - no-credentials
