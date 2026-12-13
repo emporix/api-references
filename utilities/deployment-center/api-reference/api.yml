@@ -6,6 +6,8 @@ info:
     The Emporix Deployment Center Service synchronizes configuration between tenants. It bundles custom entities, agents, cloud functions, hostings, indexes, value streams, and custom scopes, access controls and configuration groups into versioned packages, and delivers a version to the steps of a workflow by push or by release.
 
     Long-running work, such as building a version, previewing, pushing, releasing, rolling back and installing locally, runs as a job. Starting it answers `202` with a `Location` header, and you follow its progress through the job endpoints.
+
+    Deployment Center is enabled per tenant. While it is not enabled for your tenant, every endpoint except the available-package endpoints answers `404` with the type `feature_disabled`. Jobs that already run are not stopped.
   contact:
     name: Emporix
     url: 'https://www.emporix.com/contact-us'
@@ -96,6 +98,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
     post:
@@ -149,6 +153,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -210,7 +216,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
     put:
@@ -254,7 +260,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -303,7 +309,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -368,6 +374,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/workflows':
@@ -422,6 +430,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
     post:
@@ -473,6 +483,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/workflows/{workflowId}':
@@ -517,7 +529,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
     put:
@@ -557,7 +569,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
     delete:
@@ -586,7 +598,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/workflows/{workflowId}/steps':
@@ -679,7 +691,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
     put:
@@ -793,7 +805,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/workflows/{workflowId}/steps/{stepId}':
@@ -846,7 +858,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/packages':
@@ -912,6 +924,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
     post:
@@ -972,6 +986,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/packages/{packageId}':
@@ -1027,7 +1043,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
     put:
@@ -1078,7 +1094,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -1120,7 +1136,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -1222,7 +1238,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           $ref: '#/components/responses/409_resp_self_tenant'
         '500':
@@ -1282,7 +1298,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           $ref: '#/components/responses/409_resp_self_tenant'
         '500':
@@ -1343,7 +1359,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           $ref: '#/components/responses/409_resp_self_tenant'
         '500':
@@ -1457,7 +1473,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
     post:
@@ -1546,7 +1562,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -1665,7 +1681,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
     delete:
@@ -1698,7 +1714,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -1789,7 +1805,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           $ref: '#/components/responses/409_resp_version_items'
         '500':
@@ -1846,7 +1862,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           $ref: '#/components/responses/409_resp_version_items'
         '500':
@@ -1904,7 +1920,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           $ref: '#/components/responses/409_resp_version_items'
         '500':
@@ -2002,7 +2018,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -2133,7 +2149,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -2277,7 +2293,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -2388,7 +2404,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/installations':
@@ -2501,6 +2517,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/installations/{installationId}':
@@ -2555,7 +2573,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/installations/{installationId}/rollback-preview':
@@ -2640,7 +2658,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -2779,7 +2797,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -2974,6 +2992,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/logs/{logId}':
@@ -3030,7 +3050,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/dashboard':
@@ -3088,6 +3108,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/jobs':
@@ -3236,6 +3258,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/jobs/{jobId}':
@@ -3312,7 +3336,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/jobs/{jobId}/items':
@@ -3463,7 +3487,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/jobs/{jobId}/cancel':
@@ -3536,7 +3560,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -4178,6 +4202,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
     put:
@@ -4291,6 +4317,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -4359,6 +4387,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
     post:
@@ -4431,6 +4461,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
   '/deployment-center/{tenant}/settings/storage/github-connections/{connectionId}':
@@ -4472,7 +4504,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
     put:
@@ -4529,7 +4561,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -4571,7 +4603,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/404_resp_common'
+          $ref: '#/components/responses/404_resp_not_found_or_feature_disabled'
         '409':
           description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
           content:
@@ -4647,6 +4679,8 @@ paths:
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
+        '404':
+          $ref: '#/components/responses/404_resp_feature_disabled'
         '500':
           $ref: '#/components/responses/500_resp_common'
 components:
@@ -7816,6 +7850,37 @@ components:
                 code: 404
                 status: Not Found
                 message: The resource with id 628cd20c6e8b2432b6346ca6 has not been found.
+    404_resp_not_found_or_feature_disabled:
+      description: 'The requested resource has not been found, or Deployment Center is not enabled for the tenant (type `feature_disabled`: its `deployment-center` feature toggle is off or does not exist, or the toggle could not be read).'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
+          examples:
+            Resource not found:
+              value:
+                code: 404
+                status: Not Found
+                message: The resource with id 628cd20c6e8b2432b6346ca6 has not been found.
+            Feature disabled:
+              value:
+                code: 404
+                status: Not Found
+                type: feature_disabled
+                message: Deployment Center is not enabled for tenant mytenant
+    404_resp_feature_disabled:
+      description: 'Deployment Center is not enabled for the tenant: its `deployment-center` feature toggle is off or does not exist, or the toggle could not be read.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
+          examples:
+            Feature disabled:
+              value:
+                code: 404
+                status: Not Found
+                type: feature_disabled
+                message: Deployment Center is not enabled for tenant mytenant
     409_resp_self_tenant:
       description: 'The request conflicts with the current state. The `errorCode` field tells which rule was hit.'
       content:
