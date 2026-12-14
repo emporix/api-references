@@ -1065,7 +1065,7 @@ paths:
 
         The `replace` operation on the `/comment` path keeps its behavior: it overwrites the employee comment of the quote and only employees can use it.
 
-        A customer cannot change the status of a quote that is in the `IN_PROGRESS` status, because the quote is being prepared by the merchant. A customer request to change the status of such a quote, to any value, fails with the `400` status code and the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code, and nothing changes. To respond to the merchant, the customer adds a comment. The customer actions on a quote in the `OPEN` status do not change.
+        A customer cannot change the status of a quote that is in the `IN_PROGRESS` status, because the quote is being prepared by the merchant. A customer request to change the status of such a quote, to `ACCEPTED`, `DECLINED`, or `IN_PROGRESS`, fails with the `400` status code and the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code, and nothing changes. Other status values fail with the `403` status code, as before. To respond to the merchant, the customer adds a comment. The customer actions on a quote in the `OPEN` status do not change.
 
         The `/customerId` path changes the customer of the quote. A customer with an owning site can be the customer of a quote only for that site. A customer has an owning site when the customer's `siteCode` is set. If the owning site differs from the `siteCode` of the quote, the request fails with the `400` status code and the quote keeps its customer.
 
@@ -1869,7 +1869,7 @@ components:
         - value
     QuoteHistoryComment:
       type: object
-      description: Comment stored in a quote history entry with the `ADD` operation and the `/comment` path.
+      description: Comment stored in a quote history entry for the `/comment` path (`ADD` or `REPLACE`). It appears only in the quote history, not in the request.
       properties:
         employeeComment:
           type: string
@@ -1931,7 +1931,7 @@ components:
             - `QUOTE_ITEMS_WITHOUT_TAX_CLASS` - an item with an `EXTERNAL` price or product has no tax class, so the tax cannot be calculated.
 
             It is also present when a customer tries to change the status of a quote that is in the `IN_PROGRESS` status:
-            - `QUOTE_NOT_OPEN_FOR_CUSTOMER` - the quote waits for the merchant, so the customer cannot change its status and can only add a comment.
+            - `QUOTE_NOT_OPEN_FOR_CUSTOMER` - the quote waits for the merchant, so the customer cannot change its status. To respond, the customer adds a comment with the `add` operation on the `/comment` path.
           enum:
             - QUOTE_ITEMS_WITHOUT_PRICE
             - QUOTE_ADDRESS_MISSING

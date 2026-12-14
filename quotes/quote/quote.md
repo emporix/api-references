@@ -620,7 +620,7 @@ curl -i -X PATCH \
 
 ### Adding a comment to a quote in progress
 
-While a quote is in the `IN_PROGRESS` status, the merchant prepares the quote, and a customer cannot change its status. A customer request to change the status of such a quote fails with the `400` status code and the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. To respond to the merchant, the customer adds a comment. An employee can add a comment in the same way, for example to answer the customer.
+While a quote is in the `IN_PROGRESS` status, the merchant prepares the quote, and a customer cannot change its status. A customer request to change the status of such a quote to `ACCEPTED`, `DECLINED`, or `IN_PROGRESS` fails with the `400` status code and the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. To respond to the merchant, the customer adds a comment. An employee can add a comment in the same way, for example to answer the customer.
 
 To add a comment, send a request to the [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) endpoint with the `ADD` operation on the `/comment` path.
 
@@ -649,7 +649,7 @@ curl -i -X PATCH \
   ]'
 ```
 
-The quote status and the content of the quote stay the same. The comment is added to the quote history, which you can retrieve with the [Retrieving quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) endpoint. The other party receives an email notification: the employee when a customer comments, and the customer when an employee comments.
+The quote status and the content of the quote stay the same. The `metadata.version` and `metadata.modifiedAt` properties are updated, and a quote-updated event is published. The comment is added to the quote history, which you can retrieve with the [Retrieving quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) endpoint. The other party receives an email notification: the employee when a customer comments, and the customer when an employee comments.
 
 The request fails with the `400` status code when the quote is not in the `IN_PROGRESS` status, when the comment is blank or longer than 500 characters, or when the request contains another operation. A customer who is not the customer of the quote, and is not an approver permitted by the approval service, gets the `403` status code.
 
