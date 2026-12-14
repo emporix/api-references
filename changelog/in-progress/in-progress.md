@@ -55,11 +55,11 @@ These announcements are intended to keep you informed about ongoing work and pot
 <tbody>
   <tr>
     <td class="tg-0pky">B2B Commerce Frontend</td>
-    <td class="tg-0pky">Legal entity specific Quotes</td>
+    <td class="tg-0pky">Legal entity specific quotes</td>
   </tr>
   <tr>
     <td class="tg-0pky">Import Tool</td>
-    <td class="tg-0pky">Support Customer and Company import</td>
+    <td class="tg-0pky">Support customer and company import</td>
   </tr>
   <tr>
     <td class="tg-0pky">Cockpits</td>
@@ -67,15 +67,15 @@ These announcements are intended to keep you informed about ongoing work and pot
   </tr>
   <tr>
     <td class="tg-0pky">Value Stream Modeller</td>
-    <td class="tg-0pky">Minor Improvements</td>
+    <td class="tg-0pky">Minor improvements</td>
   </tr>
   <tr>
     <td class="tg-0pky">Agentic</td>
-    <td class="tg-0pky">Support OAuth for MCP Servers and Continue A2A protocol</td>
+    <td class="tg-0pky">Support OAuth for MCP servers and continue A2A protocol</td>
   </tr>
   <tr>
     <td class="tg-0pky">Commerce</td>
-    <td class="tg-0pky">Improve quotes negotiation with Customer</td>
+    <td class="tg-0pky">Improve quotes negotiation with customer</td>
   </tr>
 </tbody>
 </table>
