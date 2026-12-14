@@ -618,6 +618,41 @@ curl -i -X PATCH \
 [api-reference](api-reference/)
 {% endcontent-ref %}
 
+### Adding a comment to a quote in progress
+
+While a quote is in the `IN_PROGRESS` status, the merchant prepares the quote, and a customer cannot change its status. A customer request to change the status of such a quote fails with the `400` status code and the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. To respond to the merchant, the customer adds a comment. An employee can add a comment in the same way, for example to answer the customer.
+
+To add a comment, send a request to the [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) endpoint with the `ADD` operation on the `/comment` path.
+
+{% hint style="warning" %}
+One of the following scopes is required:
+
+* `quote.quote_manage_own` for customers
+* `quote.quote_manage` for employees
+{% endhint %}
+
+The comment cannot be blank and cannot be longer than 500 characters. Send the `ADD` operation on the `/comment` path as the only operation of the request.
+
+```bash
+curl -i -X PATCH \
+  'https://api.emporix.io/quote/{tenant}/quotes/{quoteId}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '[
+    {
+      "op": "ADD",
+      "path": "/comment",
+      "value": {
+        "value": "Could you deliver the order before Friday?"
+      }
+    }
+  ]'
+```
+
+The quote status and the content of the quote stay the same. The comment is added to the quote history, which you can retrieve with the [Retrieving quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) endpoint. The other party receives an email notification: the employee when a customer comments, and the customer when an employee comments.
+
+The request fails with the `400` status code when the quote is not in the `IN_PROGRESS` status, when the comment is blank or longer than 500 characters, or when the request contains another operation. A customer who is not the customer of the quote, and is not an approver permitted by the approval service, gets the `403` status code.
+
 ## External prices and products support
 
 External pricing allows you to supply your own price data directly in quote items, instead of relying on predefined internal price lists in the Emporix system.\

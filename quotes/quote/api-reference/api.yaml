@@ -575,6 +575,8 @@ paths:
       description: |
         Retrieves changes related to a quote with a given ID.
 
+        A comment added to a quote in the `IN_PROGRESS` status is returned as an entry with the `ADD` operation and the `/comment` path. The comment text is in the `employeeComment` property of the `newValue` object, and the `userType` property shows whether a customer or an employee wrote the comment.
+
         When the request uses a B2B customer token, the quote must be linked to the legal entity from the token; otherwise, the request fails with the `404` status code.
       operationId: GET-quote-retrieve-quote-history
       parameters:
@@ -710,6 +712,16 @@ paths:
                       userLastName: Muller
                       userType: EMPLOYEE
                       modifiedAt: '2024-04-02T13:06:15.280Z'
+                    - id: 6447b45cac0475131f3a6265
+                      op: ADD
+                      path: /comment
+                      newValue:
+                        employeeComment: Could you deliver the order before Friday?
+                      userId: 8e2f4a1b7c3d9e0f12345678
+                      userFirstName: Anna
+                      userLastName: Kowalska
+                      userType: CUSTOMER
+                      modifiedAt: '2024-04-03T09:12:41.102Z'
         '401':
           $ref: '#/components/responses/Unathorized_401'
         '403':
@@ -1044,6 +1056,17 @@ paths:
           - `remove` - removing an item from the items list
           - `replace` - replacing an item with given ID with new definition which may contain custom price proposal or defined price
 
+        The `add` operation on the `/comment` path adds a comment to a quote that is in the `IN_PROGRESS` status, without changing the status, the `comment` and `customerComment` properties, or the items of the quote. Send the comment text in the `value` property of the operation value, for example `{"value": "Could you deliver the order before Friday?"}`. The following rules apply:
+          - The request must contain only this operation. If you send it together with another operation, the request fails with the `400` status code.
+          - The comment cannot be blank and cannot be longer than 500 characters. Otherwise, the request fails with the `400` status code.
+          - The quote must be in the `IN_PROGRESS` status. For a quote in any other status, including a closed one (`ACCEPTED`, `DECLINED`, or `DECLINED_BY_MERCHANT`), the request fails with the `400` status code.
+          - Both customers and employees can add a comment. A customer can comment on their own quote, or on a quote of another customer when the approval service permits the customer as an approver.
+          - The comment is stored as an entry of the [quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) with the `ADD` operation and the `/comment` path. Entries added earlier stay in the history. The `comment`, `customerComment`, and status properties of the quote do not change.
+
+        The `replace` operation on the `/comment` path keeps its behavior: it overwrites the employee comment of the quote and only employees can use it.
+
+        A customer cannot change the status of a quote that is in the `IN_PROGRESS` status, because the quote is being prepared by the merchant. A customer request to change the status of such a quote, to any value, fails with the `400` status code and the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code, and nothing changes. To respond to the merchant, the customer adds a comment. The customer actions on a quote in the `OPEN` status do not change.
+
         The `/customerId` path changes the customer of the quote. A customer with an owning site can be the customer of a quote only for that site. A customer has an owning site when the customer's `siteCode` is set. If the owning site differs from the `siteCode` of the quote, the request fails with the `400` status code and the quote keeps its customer.
 
         After events are saved, some of the information is retrieved in the async way from other services: full price definition is based on the provided price ID, and the full product name is based on the provided product ID.
@@ -1073,8 +1096,9 @@ paths:
         One of the scopes is required.
 
         * The `quote.quote_manage_own` scope allows customers to modify only their own quotes.
-        * Customers can update the `status`, `customerReference`, and `customerComment` fields.
-        * Customer status updates are limited to `ACCEPTED`, `DECLINED`, and `IN_PROGRESS`.
+        * Customers can update the `status`, `customerReference`, and `customerComment` fields, and add a comment with the `add` operation on the `/comment` path.
+        * Customer status updates are limited to `ACCEPTED`, `DECLINED`, and `IN_PROGRESS`, and are possible only when the quote is in the `OPEN` status.
+        * Only employees can use the `replace` operation on the `/comment` path. For customers, it fails with the `403` status code.
         * Either the `quote.quote_manage_external_prices` scope or the `cart.cart_manage_external_prices` scope is required for every change of a price of the `EXTERNAL` type: when the sent price is external, when the stored price of the changed item is external, and when such an item is removed. Without one of them, the request fails with the `403` status code.
 
         ***
@@ -1094,6 +1118,22 @@ paths:
                     status: Bad Request
                     errorCode: QUOTE_ITEMS_WITHOUT_PRICE
                     message: The quote cannot be OPEN while any of its items has no price.
+                Customer changes the status of a quote in progress:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    errorCode: QUOTE_NOT_OPEN_FOR_CUSTOMER
+                    message: The quote in status 'IN_PROGRESS' waits for the merchant, the customer cannot change its status. Add a comment instead.
+                Comment added to a quote that is not in progress:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: A comment can be added only in status 'IN_PROGRESS', but the status is 'OPEN'
+                Comment sent together with another operation:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: ADD /comment must be the only operation of the request
                 Unsupported content language:
                   value:
                     code: 400
@@ -1104,7 +1144,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unathorized_401'
         '403':
-          description: Permission denied due to insufficient rights. This may happen when request does not contain sufficient scopes for given query values.
+          description: Permission denied due to insufficient rights. This may happen when request does not contain sufficient scopes for given query values, or when a customer tries to change a quote of another customer or to replace the comment of a quote.
           content:
             application/json:
               schema:
@@ -1392,6 +1432,12 @@ paths:
                     value:
                       value: IN_PROGRESS
                       comment: Volume discount offered
+              Add a comment to a quote in progress:
+                value:
+                  - op: ADD
+                    path: /comment
+                    value:
+                      value: Could you deliver the order before Friday?
               Set comment to a quote:
                 value:
                   - op: REPLACE
@@ -1809,6 +1855,26 @@ components:
             taxRate:
               type: number
               description: The tax rate of the item.
+    QuoteAddComment:
+      type: object
+      description: Comment to add to a quote with the `ADD` operation on the `/comment` path. It is accepted only when the quote is in the `IN_PROGRESS` status.
+      properties:
+        value:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: The comment text. It cannot be blank and cannot be longer than 500 characters.
+          example: Could you deliver the order before Friday?
+      required:
+        - value
+    QuoteHistoryComment:
+      type: object
+      description: Comment stored in a quote history entry with the `ADD` operation and the `/comment` path.
+      properties:
+        employeeComment:
+          type: string
+          description: The text of the comment. The `userType` property of the history entry shows whether a customer or an employee wrote it.
+          example: Could you deliver the order before Friday?
     QuoteUpdateStatus:
       type: object
       description: Quote status.
@@ -1859,14 +1925,18 @@ components:
         errorCode:
           type: string
           description: |-
-            Machine-readable code of the error. Present only for the quote completeness checks, which run when the status is changed to `OPEN` or `ACCEPTED`, and when a change would leave an `OPEN` quote incomplete:
+            Machine-readable code of the error. Present for the quote completeness checks, which run when the status is changed to `OPEN` or `ACCEPTED`, and when a change would leave an `OPEN` quote incomplete:
             - `QUOTE_ITEMS_WITHOUT_PRICE` - an item has no price.
             - `QUOTE_ADDRESS_MISSING` - the quote has no billing or shipping address.
             - `QUOTE_ITEMS_WITHOUT_TAX_CLASS` - an item with an `EXTERNAL` price or product has no tax class, so the tax cannot be calculated.
+
+            It is also present when a customer tries to change the status of a quote that is in the `IN_PROGRESS` status:
+            - `QUOTE_NOT_OPEN_FOR_CUSTOMER` - the quote waits for the merchant, so the customer cannot change its status and can only add a comment.
           enum:
             - QUOTE_ITEMS_WITHOUT_PRICE
             - QUOTE_ADDRESS_MISSING
             - QUOTE_ITEMS_WITHOUT_TAX_CLASS
+            - QUOTE_NOT_OPEN_FOR_CUSTOMER
           example: QUOTE_ITEMS_WITHOUT_PRICE
     QuoteIdResponse:
       type: object
@@ -2694,6 +2764,8 @@ components:
         - $ref: '#/components/schemas/QuoteItemsReplaceUpdate'
         - $ref: '#/components/schemas/QuoteItemUpdatePrice'
         - $ref: '#/components/schemas/QuoteUpdateStatus'
+        - $ref: '#/components/schemas/QuoteAddComment'
+        - $ref: '#/components/schemas/QuoteHistoryComment'
         - $ref: '#/components/schemas/QuoteShipping'
         - $ref: '#/components/schemas/QuoteItemIds'
         - type: string
