@@ -47,6 +47,27 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-12-15" tags="major-change" %}
+
+## Price Service - restrictions visible only with a price scope
+
+##### Overview
+
+The `restrictions` object in price responses now contains the `principals` and `priceListId` fields only when the token has the `price.price_read` or `price.price_manage` scope. The `price.price_read_by_vendor` and `price.price_manage_by_vendor` scopes return these fields only when the request has a non-empty `vendor-id` header, with the vendor's ID as its value. For all other callers, including anonymous and customer tokens, the response contains only `siteCodes` and `validity`. A missing `principals` field does not mean that the price is valid for everyone. To keep receiving the fields, send a token with the `price.price_read` or `price.price_manage` scope.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Retrieving all prices](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/prices#get-price-tenant-prices) | Returns `restrictions.principals` and `restrictions.priceListId` only for tokens with a price scope. |
+| [Retrieving a price](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/prices#get-price-tenant-prices-priceid) | Returns `restrictions.principals` and `restrictions.priceListId` only for tokens with a price scope. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-15" tags="improvement" %}
 
 ## Customer Service - read-only mixin properties
