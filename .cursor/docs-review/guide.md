@@ -182,7 +182,9 @@ The report includes:
 
 - Structure and formatting (headings, sections, hints, lists with lead-in sentences and consistent items)
 - Figure captions, diagram branding, and links (same-space paths, cross-space GitBook app paths with the space ID)
-- Release note titles in title case
+- Release note titles in title case, and release notes that are business-value driven
+- Reference links in guides placed in an info hint, not at the end of the text
+- Screenshots without personal data (names other than demo users, task or ticket numbers)
 - Tone and clarity
 - Grammar and spelling
 - Word-choice compliance (see `.style-guide/writing-standards/word-choice.md`)
