@@ -1060,7 +1060,7 @@ paths:
           - The request must contain only this operation. If you send it together with another operation, the request fails with the `400` status code.
           - The message cannot be blank and cannot be longer than 500 characters. Otherwise, the request fails with the `400` status code.
           - The quote must be in the `IN_PROGRESS` status. For a quote in any other status, including a closed one (`ACCEPTED`, `DECLINED`, or `DECLINED_BY_MERCHANT`), the request fails with the `400` status code.
-          - Customers, employees, and machine tokens can add a message. A customer can add a message to their own quote, or to a quote of another customer when the approval service permits the customer as an approver. Any other customer gets the `403` status code, and an unknown quote returns `404`.
+          - Customers, employees, and machine tokens can add a message. A customer can add a message to their own quote, or to a quote of another customer when the approval service permits the customer as an approver. Any other customer gets the `403` status code. An unknown quote returns `404`, and so does a quote that belongs to another company than the one in the `legal-entity-id` header, as it does when you retrieve such a quote.
           - The `add` operation works only on the `/message` path. The `add` operation on the `/comment` path and the `replace` operation on the `/message` path are not supported.
           - The message is stored as an entry of the [quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) with the `ADD` operation and the `/comment` path, and the text is in the `employeeComment` property of the `newValue` object. The `userType` property of the entry shows whether a customer or an employee wrote the message. Entries added earlier stay in the history. The `metadata.version` and `metadata.modifiedAt` properties of the quote are updated, because the quote is saved.
           - A quote-updated event is published, and the other party gets an email notification: the employee assigned to the quote when a customer adds a message, and the customer when an employee adds a message. The notification is sent only when an employee is assigned to the quote and the email is enabled for the tenant. A tenant that uses its own Mailjet account must also set up the email templates. For the template names and variables, see [Quote comment emails](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/integrations/communication-integration/mailjet#quote-comment-emails).
@@ -2772,7 +2772,6 @@ components:
         - $ref: '#/components/schemas/QuoteItemUpdatePrice'
         - $ref: '#/components/schemas/QuoteUpdateStatus'
         - $ref: '#/components/schemas/QuoteAddMessage'
-        - $ref: '#/components/schemas/QuoteHistoryComment'
         - $ref: '#/components/schemas/QuoteShipping'
         - $ref: '#/components/schemas/QuoteItemIds'
         - type: string
@@ -2826,12 +2825,16 @@ components:
           type: string
         newValue:
           allOf:
-            - $ref: '#/components/schemas/QuoteUpdateValues'
+            - anyOf:
+                - $ref: '#/components/schemas/QuoteUpdateValues'
+                - $ref: '#/components/schemas/QuoteHistoryComment'
             - type: object
               description: New value after the update.
         previousValue:
           allOf:
-            - $ref: '#/components/schemas/QuoteUpdateValues'
+            - anyOf:
+                - $ref: '#/components/schemas/QuoteUpdateValues'
+                - $ref: '#/components/schemas/QuoteHistoryComment'
             - type: object
               description: Value before update.
           description: Value before update.
@@ -2840,10 +2843,10 @@ components:
           description: ID of the user who modified the item.
         userFirstName:
           type: string
-          description: First name of the user who modified the item.
+          description: First name of the user who modified the item. It can be empty for a customer other than the one the quote belongs to, when the name could not be retrieved.
         userLastName:
           type: string
-          description: Last name of the user who modified the item.
+          description: Last name of the user who modified the item. It can be empty for a customer other than the one the quote belongs to, when the name could not be retrieved.
         userType:
           enum:
             - EMPLOYEE
