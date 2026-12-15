@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="major-change" %}
+{% update date="2026-12-15" tags="major-change" %}
 
 ## Price Service - restrictions visible only with a price scope
 
