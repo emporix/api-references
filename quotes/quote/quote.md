@@ -651,9 +651,11 @@ curl -i -X PATCH \
   ]'
 ```
 
-The quote status and the content of the quote stay the same. The `metadata.version` and `metadata.modifiedAt` properties are updated, and a quote-updated event is published. The message is added to the quote history as an entry with the `ADD` operation and the `/comment` path (the text is in `newValue.employeeComment`), which you can retrieve with the [Retrieving quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) endpoint. The other party receives an email notification: the employee who owns the quote when a customer adds a message, and the customer when an employee adds a message.
+The quote status and the content of the quote stay the same. The `metadata.version` and `metadata.modifiedAt` properties are updated, and a quote-updated event is published. The message is added to the quote history as an entry with the `ADD` operation and the `/comment` path (the text is in `newValue.employeeComment`), which you can retrieve with the [Retrieving quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) endpoint. The other party receives an email notification: the employee assigned to the quote when a customer adds a message, and the customer when an employee adds a message. Without an assigned employee, no notification is sent.
 
 The request fails with the `400` status code when the quote is not in the `IN_PROGRESS` status, when the message is blank or longer than 500 characters, or when the request contains another operation. A customer who is not the customer of the quote, and is not an approver permitted by the approval service, gets the `403` status code.
+
+The email notifications use their own templates, and you can turn each email off for your tenant. A tenant that uses its own Mailjet account must set up the templates with the Emporix Support Team. For the template names, the variables, and the setup, see [Quote comment emails](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/integrations/communication-integration/mailjet#quote-comment-emails).
 
 ## External prices and products support
 
