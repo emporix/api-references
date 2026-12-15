@@ -56,7 +56,7 @@ There are no known problems.
 
 {% endupdate %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-15" tags="improvement" %}
 
 ## Customer Service - read-only mixin properties
 
