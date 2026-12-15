@@ -196,6 +196,10 @@ Mixin schemas can mark `TEXT` attributes as localized. With the tenant configura
 
 For the workflow, localization rules, and migration notes, see [How to use localized OBJECT mixin attributes](../utilities/schema/schema.md#how-to-use-localized-object-mixin-attributes). For first-class localized fields such as product `name`, see [Translations](translations.md).
 
+## Read-only mixin attributes
+
+If you mark a mixin attribute as read-only, its value can still be set and changed through the API. Management Dashboard uses the flag to show the attribute as a non-editable field, so its value cannot be modified there.
+
 ## Updating and removing mixins
 
 How you update or remove mixins depends on the API.
