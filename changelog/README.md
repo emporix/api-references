@@ -27,20 +27,20 @@ layout:
 
 {% update date="RELEASE_DATE" tags="new-feature, major-change" %}
 
-## Quote Service - comments on quotes in progress
+## Quote Service - messages on quotes in progress
 
 ##### Overview
 
-Customers and employees can now add a comment to a quote that is in the `IN_PROGRESS` status, without changing the status or the content of the quote. Send the `ADD` operation on the `/comment` path with the comment text in `value`. The text cannot be blank and cannot be longer than 500 characters, and the operation must be the only one in the request. Each comment is added to the quote history as an entry with the `ADD` operation and the `/comment` path, and the other party receives an email notification: the employee when a customer comments, and the customer when an employee comments. The `REPLACE` operation on the `/comment` path does not change and stays available to employees only.
+Customers and employees can now add a message to a quote that is in the `IN_PROGRESS` status, without changing the status or the content of the quote. Send the `ADD` operation on the new `/message` path with the text in `value`. The text cannot be blank and cannot be longer than 500 characters, and the operation must be the only one in the request. Each message is added to the quote history as an entry with the `ADD` operation and the `/comment` path, and the other party receives an email notification: the employee when a customer adds a message, and the customer when an employee adds a message. The `REPLACE` operation on the `/comment` path does not change, overwrites the employee comment of the quote, and stays available to employees only.
 
-A customer can no longer change the status of a quote that is in the `IN_PROGRESS` status. Such a request, to `ACCEPTED`, `DECLINED`, or `IN_PROGRESS`, fails with the `400` status code and the new `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. Before, the request to change the status to `ACCEPTED` or `DECLINED` failed with the `400` status code without an error code, and the request to change the status to `IN_PROGRESS` succeeded and overwrote the status comment and reason that the employee had set. Customers keep all their actions on a quote in the `OPEN` status. To respond to the merchant while a quote is in progress, the customer adds a comment.
+A customer can no longer change the status of a quote that is in the `IN_PROGRESS` status. Such a request, to `ACCEPTED`, `DECLINED`, or `IN_PROGRESS`, fails with the `400` status code and the new `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. Before, the request to change the status to `ACCEPTED` or `DECLINED` failed with the `400` status code without an error code, and the request to change the status to `IN_PROGRESS` succeeded and overwrote the status comment and reason that the employee had set. Customers keep all their actions on a quote in the `OPEN` status. To respond to the merchant while a quote is in progress, the customer adds a message.
 
 ##### Updated endpoints
 
 | Endpoint | Description |
 | --- | --- |
-| [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) | Accepts the `ADD` operation on the `/comment` path for a quote in the `IN_PROGRESS` status. Returns `400` with the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code when a customer changes the status of a quote in the `IN_PROGRESS` status. |
-| [Retrieving quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) | Returns an entry with the `ADD` operation and the `/comment` path for each added comment. The `userType` property shows whether a customer or an employee wrote it. |
+| [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) | Accepts the `ADD` operation on the new `/message` path for a quote in the `IN_PROGRESS` status. Returns `400` with the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code when a customer changes the status of a quote in the `IN_PROGRESS` status. |
+| [Retrieving quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) | Returns an entry with the `ADD` operation and the `/comment` path for each added message. The `userType` property shows whether a customer or an employee wrote it. |
 
 ##### Known problems
 
