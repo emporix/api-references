@@ -55,35 +55,27 @@ These announcements are intended to keep you informed about ongoing work and pot
 <tbody>
   <tr>
     <td class="tg-0pky">B2B Commerce Frontend</td>
-    <td class="tg-0pky">Company Shared Orders</td>
-  </tr>
-  <tr>
-    <td class="tg-0pky">Schema Service</td>
-    <td class="tg-0pky">Localized Mixins</td>
-  </tr>
-  <tr>
-    <td class="tg-0pky">Emporix Skills</td>
-    <td class="tg-0pky">Import Tool and Management Dashboard extensions</td>
+    <td class="tg-0pky">Legal entity specific quotes</td>
   </tr>
   <tr>
     <td class="tg-0pky">Import Tool</td>
-    <td class="tg-0pky">Support CSV and Product import</td>
-  </tr>
-  <tr>
-    <td class="tg-0pky">Payment Service</td>
-    <td class="tg-0pky">Mollie integration</td>
+    <td class="tg-0pky">Support customer and company import</td>
   </tr>
   <tr>
     <td class="tg-0pky">Cockpits</td>
-    <td class="tg-0pky">Deployment Center</td>
+    <td class="tg-0pky">Continue Deployment Center</td>
   </tr>
   <tr>
     <td class="tg-0pky">Value Stream Modeller</td>
-    <td class="tg-0pky">Minor Improvements</td>
+    <td class="tg-0pky">Minor improvements</td>
   </tr>
   <tr>
     <td class="tg-0pky">Agentic</td>
-    <td class="tg-0pky">Support A2A Protocol</td>
+    <td class="tg-0pky">Support OAuth for MCP servers and continue A2A protocol</td>
+  </tr>
+  <tr>
+    <td class="tg-0pky">Commerce</td>
+    <td class="tg-0pky">Improve quotes negotiation with customer</td>
   </tr>
 </tbody>
 </table>
