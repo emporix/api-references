@@ -348,6 +348,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorMessage'
+              examples:
+                No agent selected:
+                  value:
+                    code: 502
+                    status: Bad Gateway
+                    message: The AI Assistant could not choose an agent for this request.
       description: |-
         Allows for communication with Emporix agents. Conversational continuity requires both the `session-id` header and `enabledMemory` set to `true` on the agent. Collaborations configured in `agentCollaborations` run in the same session.
 
@@ -448,7 +454,7 @@ paths:
                     data: {"content":"Order EON1243 was shipped yesterday."}
 
                     event: done
-                    data: {"agent_id":"order-helper","agent_type":"generic","session_id":"33a550d0-d812-4fb2-bb0d-d50dbfe3627b","routed_by":"faq-router","mixins":{"provenance":{"entries":[{"origin":"ai_generated","contentVersion":1,"generationId":"req-1","generatedAt":"2026-11-12T09:00:00Z","generator":"order-helper","generatorVersion":1,"model":"gpt-4o-mini","reviewStatus":"not_reviewed"}]}},"metadata":{"mixins":{"provenance":"https://res.cloudinary.com/saas-ag/raw/upload/provenance_lswyqe.json"}}}
+                    data: {"agent_id":"order-helper","agent_type":"generic","session_id":"33a550d0-d812-4fb2-bb0d-d50dbfe3627b","routed_by":"ai-assistant","mixins":{"provenance":{"entries":[{"origin":"ai_generated","contentVersion":1,"generationId":"req-1","generatedAt":"2026-11-12T09:00:00Z","generator":"order-helper","generatorVersion":1,"model":"gpt-4o-mini","reviewStatus":"not_reviewed"}]}},"metadata":{"mixins":{"provenance":"https://res.cloudinary.com/saas-ag/raw/upload/provenance_lswyqe.json"}}}
                 StreamError:
                   summary: In-stream error before completion
                   value: |-
@@ -488,7 +494,7 @@ paths:
         * `done` — The stream completed. `data` includes `agent_id`, `agent_type`, and `session_id` when present, plus provenance details for generated output. At least one identity field is sent. `agent_id` is the agent that answered. When the request was handed to another agent, `routed_by` is the agent that handed it on.
         * `error` — **The `error` event is in preview mode** - some of the features may not be fully operational yet.
 
-          A failure during generation. `data` includes `message` and/or `code`. Example codes are `AGENT_SETUP` and `RECURSION_LIMIT`. `ROUTING_FAILED` means that the request was to be handed to another agent, but no agent could be selected. A `done` event follows it.
+          A failure during generation. `data` includes `message` and/or `code`. Example codes are `AGENT_SETUP` and `RECURSION_LIMIT`. `ROUTING_FAILED` means that the request was to be handed to another agent, but no agent could be selected. After `ROUTING_FAILED`, the stream ends with a `done` event.
 
         HTTP `400`, `401`, `403`, and `500` responses are JSON problem bodies, not SSE events. They occur when the request is rejected before the stream starts. Unknown event names are not forwarded. Frames without an event name and with no data may appear as keepalives; ignore them.
       security:
@@ -530,7 +536,7 @@ paths:
 
         When the request includes `attachments`, each `attachments[].attachmentId` must reference a file already uploaded in this session. Send the upload `sessionId` as the `session-id` header. The attachment must already be attached to the `agentId` in the request body. After a file upload, send that same path `agentId` in the chat body. After reuse, send the target agent's path `agentId` in the chat body. If they differ, the request returns `400`. To use the file with a different agent, first assign the attachment to that agent with `attachmentId` on `POST /ai-service/{tenant}/agentic/{agentId}/attachments` using the target `agentId` in the path, then chat with that target agent.
 
-        If the requested agent supports only the `chat` and `chat-stream` endpoints, the request returns `400` and no job is created.
+        Some agents, for example the agent with the ID `ai-assistant`, support only the `chat` and `chat-stream` endpoints. For such an agent, the request returns `400` and no job is created.
       security:
         - OAuth2:
             - ai.agentexecution_manage_own
@@ -762,10 +768,14 @@ paths:
           $ref: '#/components/responses/403_resp_common'
         '404':
           $ref: '#/components/responses/404_resp_common'
+        '409':
+          $ref: '#/components/responses/409_resp_common'
       description: |-
         Creates an instance of the agent based on the given agent template.
 
         **Info:** Only active templates can be cloned. Some templates are available only for tenants with the matching feature enabled. For other tenants, cloning such a template returns `404`.
+
+        A template can reserve a fixed agent ID, for example `ai-assistant`. If you omit `id`, the agent is created with the reserved ID. A request with a different `id`, or a request that uses the reserved ID with another template, returns `400`. If the agent with the reserved ID already exists, the request returns `409` and the existing agent is not changed.
       security:
         - OAuth2:
             - ai.agent_manage
@@ -922,6 +932,8 @@ paths:
         Updates or creates a specified agent by replacing all of its existing data with data from the request body.
         If the `metadata.version` is provided then optimistic locking is enabled and version must match the version in the database.
         A successful update increments `metadata.version` and stores the previous configuration. A request that sends a stale `metadata.version` returns `409`.
+
+        An agent with an ID reserved by an agent template can be created only from that template. Creating it with this endpoint returns `400`. Once the agent exists, you can update it like any other agent.
       security:
         - OAuth2:
             - ai.agent_manage
@@ -4942,7 +4954,7 @@ components:
           description: Unique identifier of the session.
         triggerAgentId:
           type: string
-          description: Unique identifier of the agent that triggered the session. This stays the agent the session was started with, even when requests of the session were handed to other agents.
+          description: Unique identifier of the agent that triggered the session. When at least one request of the session was handed to another agent, this is the agent that handed the request on, the same as in `routedBy`.
         routedBy:
           type: string
           description: Unique identifier of the agent that handed at least one request of the session on to another agent. Present only when a request of the session was handed to another agent.
@@ -5032,6 +5044,9 @@ components:
         - $ref: '#/components/schemas/BaseForAgentAndTemplateAndHandOff'
         - type: object
           properties:
+            id:
+              type: string
+              description: Unique identifier of the agent to create. If omitted, the identifier is generated, or set to the reserved agent ID when the template has one.
             userPrompt:
               type: string
               description: LLM Prompt which describes how agent should work in a detailed way, which tools it could use to solve problems etc; it can contain examples and step by step guidance.
