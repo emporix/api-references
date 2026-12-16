@@ -31,9 +31,11 @@ layout:
 
 ##### Overview
 
-Customers and employees can now add a message to a quote that is in the `IN_PROGRESS` status, without changing the status or the content of the quote. Send the `ADD` operation on the new `/message` path with the text in `value`. The text cannot be blank and cannot be longer than 500 characters, and the operation must be the only one in the request. Each message is added to the quote history as an entry with the `ADD` operation and the `/comment` path, and the other party receives an email notification: the employee assigned to the quote when a customer adds a message, and the customer when an employee adds a message. The `REPLACE` operation on the `/comment` path does not change, overwrites the employee comment of the quote, and stays available to employees only.
+Customers and employees can now exchange messages on a quote in the `IN_PROGRESS` status. The new `ADD` operation on the `/message` path adds a message without changing the quote. The message is stored in the quote history, and the other party is notified by email.
 
-A customer can no longer change the status of a quote that is in the `IN_PROGRESS` status. Such a request, to `ACCEPTED`, `DECLINED`, or `IN_PROGRESS`, fails with the `400` status code and the new `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. Before, the request to change the status to `ACCEPTED` or `DECLINED` failed with the `400` status code without an error code, and the request to change the status to `IN_PROGRESS` succeeded and overwrote the status comment and reason that the employee had set. Customers keep all their actions on a quote in the `OPEN` status. To respond to the merchant while a quote is in progress, the customer adds a message.
+Customers can no longer change the status of a quote in the `IN_PROGRESS` status. Such a request fails with the `400` status code and the new `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. Previously, a request with the `IN_PROGRESS` status succeeded and overwrote the employee's comment and reason.
+
+If your tenant uses its own Mailjet account, set up the two new email templates or turn the emails off. See [Quote emails](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/integrations/communication-integration/mailjet#quote-emails).
 
 ##### Updated endpoints
 

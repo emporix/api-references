@@ -1056,45 +1056,18 @@ paths:
           - `remove` - removing an item from the items list
           - `replace` - replacing an item with given ID with new definition which may contain custom price proposal or defined price
 
-        The `add` operation on the `/message` path adds a message to the conversation about a quote that is in the `IN_PROGRESS` status, so that the customer and the employee can write to each other while the quote is being prepared. The operation changes no property of the quote: the status, the status comment and reason, the `comment` and `customerComment` properties, and the items stay as they are. Send the text in the `value` property of the operation value, for example `{"value": "Could you deliver the order before Friday?"}`. The following rules apply:
-          - The request must contain only this operation. If you send it together with another operation, the request fails with the `400` status code.
-          - The message cannot be blank and cannot be longer than 500 characters. Otherwise, the request fails with the `400` status code.
-          - The quote must be in the `IN_PROGRESS` status. For a quote in any other status, including a closed one (`ACCEPTED`, `DECLINED`, or `DECLINED_BY_MERCHANT`), the request fails with the `400` status code.
-          - Customers, employees, and machine tokens can add a message. A customer can add a message to their own quote, or to a quote of another customer when the approval service permits the customer as an approver. Any other customer gets the `403` status code. An unknown quote returns `404`, and so does a quote that belongs to another company than the one in the `legal-entity-id` header, as it does when you retrieve such a quote.
-          - The `add` operation works only on the `/message` path. The `add` operation on the `/comment` path and the `replace` operation on the `/message` path are not supported.
-          - The message is stored as an entry of the [quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) with the `ADD` operation and the `/comment` path, and the text is in the `employeeComment` property of the `newValue` object. The `userType` property of the entry shows whether a customer or an employee wrote the message. Entries added earlier stay in the history. The `metadata.version` and `metadata.modifiedAt` properties of the quote are updated, because the quote is saved.
-          - A quote-updated event is published, and the other party gets an email notification: the employee assigned to the quote when a customer adds a message, and the customer when an employee adds a message. The notification is sent only when an employee is assigned to the quote and the email is enabled for the tenant. A tenant that uses its own Mailjet account must also set up the email templates. For the template names and variables, see [Quote comment emails](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/integrations/communication-integration/mailjet#quote-comment-emails).
+        The following rules apply to individual paths:
+          - `/message` – adds a message to a quote in the `IN_PROGRESS` status. It must be the only operation in the request. See [Adding a message to a quote in progress](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#adding-a-message-to-a-quote-in-progress).
+          - `/status` – a customer cannot change the status of a quote in the `IN_PROGRESS` status. A quote must be complete to be `OPEN` or `ACCEPTED`. See [Quote completeness](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#quote-completeness).
+          - `/customerId` – a customer with an owning site can be assigned only to a quote for that site. See [Changing the customer or company of a quote](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#changing-the-customer-or-company-of-a-quote).
+          - `/legalEntityId` – links the quote to a company and fills the company name. Removing it changes the quote to B2C. See [Changing the customer or company of a quote](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#changing-the-customer-or-company-of-a-quote).
+          - `/items/{itemId}` – replaces the item. Use it to add the first price or to change the tax class. To change only the net value of an existing price, use `/items/{itemId}/price`. See [Items without a price](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#items-without-a-price).
 
-        The `add` operation on the `/message` path differs from the existing operations on comments:
-          - The `replace` operation on the `/comment` path overwrites the employee comment of the quote (the `comment.employeeComment` property, printed in the quote PDF). It is available only to employees and keeps its behavior.
-          - The `replace` operation on the `/customerComment` path overwrites the `customerComment` property of the quote. It keeps its behavior.
-          - The `replace` operation on the `/status` path changes the status and overwrites the comment and reason of the status. A customer can no longer use it on a quote in the `IN_PROGRESS` status.
-          - The `add` operation on the `/message` path overwrites nothing; it only adds an entry to the quote history.
+        A request that breaks one of these rules fails with the `400` status code.
 
-        A customer cannot change the status of a quote that is in the `IN_PROGRESS` status, because the quote is being prepared by the merchant. A customer request to change the status of such a quote, to `ACCEPTED`, `DECLINED`, or `IN_PROGRESS`, fails with the `400` status code and the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code, and nothing changes. Other status values fail with the `403` status code, as before. To respond to the merchant, the customer adds a message with the `add` operation on the `/message` path. The customer actions on a quote in the `OPEN` status do not change.
+        When the request uses a B2B customer token, the quote must be linked to the legal entity from the token; otherwise, the request fails with the `404` status code. When the approval process is enabled, a customer who is not the quote owner needs a permission from the approval service to update the quote, and a quote can be accepted only after the approval check passes. Otherwise, the request fails with the `403` status code.
 
-        The `/customerId` path changes the customer of the quote. A customer with an owning site can be the customer of a quote only for that site. A customer has an owning site when the customer's `siteCode` is set. If the owning site differs from the `siteCode` of the quote, the request fails with the `400` status code and the quote keeps its customer.
-
-        After events are saved, some of the information is retrieved in the async way from other services: full price definition is based on the provided price ID, and the full product name is based on the provided product ID.
-
-        The `/legalEntityId` path links the quote to a legal entity and fills the company name from it. The legal entity must be assigned to the quote billing address; otherwise, the request fails with the `400` status code.
-
-        A legal entity without locations is an exception. You can link it to a quote that has addresses, as long as the same request does not change the billing address. In this case, the following happens:
-          - The quote is linked to the company and becomes B2B.
-          - The billing and shipping addresses of the quote are removed.
-          - The quote is calculated as net only, and it cannot be set to `OPEN` or `ACCEPTED` until both addresses are set again.
-
-        If the same request also sends an address for such a legal entity, the request fails with the `400` status code.
-
-        Removing `/legalEntityId` or `/companyName` clears both the company and `legalEntityId`, and changes the quote to B2C.
-
-        When the request uses a B2B customer token, the quote must be linked to the legal entity from the token; otherwise, the request fails with the `404` status code. When the approval process is enabled, a customer who is not the quote owner can update the quote only if the approval service permits it for the legal entity from the token, and a quote can be accepted only after the approval check passes. Otherwise, the request fails with the `403` status code.
-
-        Use the `replace` operation on the `/items/{itemId}` path to add the first price to an item without a price or to change the tax class. For this, send a price, for example of the `EXTERNAL` type. The `/items/{itemId}/price` path changes only `price.totalNetValue` of an existing price of any type; the price ID, list price, tax class, and type are kept. For an item without a price, this path fails with the `400` status code.
-
-        An employee can change the status from `CREATING` or `OPEN` to `IN_PROGRESS`; the `quoteReasonId` is optional then.
-
-        Changing the status to `OPEN` or `ACCEPTED`, or any change that would leave an `OPEN` quote incomplete, fails with the `400` status code and an `errorCode` when an item has no price (`QUOTE_ITEMS_WITHOUT_PRICE`), the quote has no billing or shipping address (`QUOTE_ADDRESS_MISSING`), or an item with an `EXTERNAL` price or product has no tax class (`QUOTE_ITEMS_WITHOUT_TAX_CLASS`). Sending an empty or `null` value for `/billingAddressId` or `/shippingAddressId` is a request validation error: it fails with the `400` status code and without an `errorCode`.
+        Full price definitions and product names are retrieved asynchronously after the update.
 
         ***
 
