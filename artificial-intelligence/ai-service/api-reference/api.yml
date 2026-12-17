@@ -4899,7 +4899,8 @@ components:
             type: string
           description: List of agent IDs that participated in this session.
         owner:
-          $ref: '#/components/schemas/ModifiedBy'
+          allOf:
+            - $ref: '#/components/schemas/ModifiedBy'
           description: Caller who started the session. To learn who can continue the session, see the `session-id` header of the chat endpoints. `SYSTEM` is used for sessions started by a commerce event. Omitted when the session has no owner.
         messages:
           type: array

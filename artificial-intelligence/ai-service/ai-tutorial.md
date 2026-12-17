@@ -976,7 +976,7 @@ curl -L \
 
 If you omit `session-id` on a follow-up call, the API starts a new session.
 
-The caller that first sends a `session-id` owns the session. Send the follow-up calls with a token of the same customer, the same employee, or the same anonymous storefront session. A customer who logs in with the anonymous token of that storefront session can continue the session started anonymously. Any API client token of the tenant can continue a session started with an API client token. Other callers get `403`. To chat as another user, omit `session-id` and start a new session.
+The caller that first sends a `session-id` owns the session. Send the follow-up calls with a token of the same customer, the same employee, or the same anonymous storefront session. A customer who logs in with the anonymous token of that storefront session can continue the session started anonymously. Any API client token of the tenant can continue a session started with an API client token. Other callers get `403`. Sessions started by a commerce event cannot be continued. To chat as another user, omit `session-id` and start a new session.
 {% endstep %}
 
 {% step %}
