@@ -66,6 +66,32 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-12-17" tags="major-change" %}
+
+## AI Service - agent sessions bound to their owner
+
+##### Overview
+
+An agent chat session now belongs to the caller who first sends its `session-id`. Later chat and attachment requests must come from the same customer, employee, or anonymous storefront session. A customer who logs in with the anonymous token of the storefront session can continue the session started anonymously, and any API client token of the tenant can continue a session started with an API client token. Other callers get `403` with the message `The session is not available for this caller.` Sessions started by a commerce event cannot be continued. If your integration shares one `session-id` between different users, start a separate session for each user.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Starting agent chat](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-chat#post-ai-service-tenant-agentic-chat) | Returns `403` when the session from the `session-id` header belongs to another caller. |
+| [Starting agent chat stream](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-chat#post-ai-service-tenant-agentic-chat-stream) | Returns `403` when the session from the `session-id` header belongs to another caller. |
+| [Starting agent async chat](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-chat#post-ai-service-tenant-agentic-chat-async) | Returns `403` when the session from the `session-id` header belongs to another caller. |
+| [Uploading attachment](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-chat#post-ai-service-tenant-agentic-agentid-attachments) | Returns `403` when the session from the `session-id` header belongs to another caller. |
+| [Listing agent sessions](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-logs#get-ai-service-tenant-agentic-logs-sessions) | New property `owner` added to the response. |
+| [Retrieving agent session by ID](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-logs#get-ai-service-tenant-agentic-logs-sessions-sessionid) | New property `owner` added to the response. |
+| [Searching agent sessions](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-logs#post-ai-service-tenant-agentic-logs-sessions-search) | New property `owner` added to the response. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-15" tags="major-change" %}
 
 ## Price Service - restrictions visible only with a price scope
