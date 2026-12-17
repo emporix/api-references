@@ -1211,6 +1211,8 @@ How the `sessionId` in the response is set:
 * If you send a `session-id` header on the upload request (optional), the response returns the exact same value.
 * If you omit the header, the API generates a new `sessionId` for you.
 
+If the `session-id` header names a session that another caller started, the upload returns `403`.
+
 Example response:
 
 ```
@@ -1279,7 +1281,7 @@ If the chat `agentId` does not match the agent that received the upload, the req
 
 To assign existing media to an agent, call [Uploading attachment](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-chat#post-ai-service-tenant-agentic-agentid-attachments) with `attachmentId` instead of a file. Put the target agent's `agentId` in the path. Send `attachmentId` in an `application/json` body. The `attachmentId` form field is also supported. The response is `200` with the attachment `id` and `sessionId`. If you omit the `session-id` header, save the `sessionId` from the response for later chat requests.
 
-With the `ai.agentexecution_manage` scope, `attachmentId` can be any existing media asset. The asset does not have to belong to the session. With only the `ai.agentexecution_manage_own` scope, the attachment must already belong to the `session-id` session.
+With the `ai.agentexecution_manage` scope, `attachmentId` can be any existing media asset. The asset does not have to belong to the session. With only the `ai.agentexecution_manage_own` scope, the attachment must already belong to the `session-id` session. With either scope, if another caller started the `session-id` session, the API returns `403`.
 
 AI Service adds an `AGENT` reference on the media asset. After this call, chat with the new `agentId`, the returned `sessionId` as the `session-id` header, and the same `attachments[].attachmentId`.
 
