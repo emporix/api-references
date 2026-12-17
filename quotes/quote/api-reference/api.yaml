@@ -1058,7 +1058,7 @@ paths:
 
         The following rules apply to individual paths:
           - `/message` – adds a message to a quote in the `IN_PROGRESS` status. It must be the only operation in the request. See [Adding a message to a quote in progress](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#adding-a-message-to-a-quote-in-progress).
-          - `/status` – a customer cannot change the status of a quote in the `IN_PROGRESS` status. A quote must be complete to be `OPEN` or `ACCEPTED`. See [Quote completeness](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#quote-completeness).
+          - `/status` – a quote must be complete to be `OPEN` or `ACCEPTED`. See [Quote completeness](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#quote-completeness). A status change by a customer on a quote in the `IN_PROGRESS` status is deprecated. Do not use it. To respond to the merchant, add a message with the `add` operation on the `/message` path instead. Until the deprecated behavior is disabled, a change to `IN_PROGRESS` succeeds and overwrites the status comment and quote reason that the employee set. A change to `ACCEPTED` or `DECLINED` fails with the `400` status code and no error code. The deprecated behavior will be disabled soon. After that, such a request fails with the `400` status code and the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code.
           - `/customerId` – a customer with an owning site can be assigned only to a quote for that site. See [Changing the customer or company of a quote](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#changing-the-customer-or-company-of-a-quote).
           - `/legalEntityId` – links the quote to a company and fills the company name. Removing it changes the quote to B2C. See [Changing the customer or company of a quote](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#changing-the-customer-or-company-of-a-quote).
           - `/items/{itemId}` – replaces the item. Use it to add the first price or to change the tax class. To change only the net value of an existing price, use `/items/{itemId}/price`. See [Items without a price](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#items-without-a-price).
@@ -1076,7 +1076,7 @@ paths:
 
         * The `quote.quote_manage_own` scope allows customers to modify only their own quotes.
         * Customers can update the `status`, `customerReference`, and `customerComment` fields, and add a message with the `add` operation on the `/message` path.
-        * Customer status updates are limited to `ACCEPTED`, `DECLINED`, and `IN_PROGRESS`, and are possible only when the quote is in the `OPEN` status.
+        * Customer status updates are limited to `ACCEPTED`, `DECLINED`, and `IN_PROGRESS`, and are possible only when the quote is in the `OPEN` status. A status change by a customer on a quote in the `IN_PROGRESS` status is deprecated. See the `/status` rule above.
         * Only employees can use the `replace` operation on the `/comment` path. For customers, it fails with the `403` status code.
         * Either the `quote.quote_manage_external_prices` scope or the `cart.cart_manage_external_prices` scope is required for every change of a price of the `EXTERNAL` type: when the sent price is external, when the stored price of the changed item is external, and when such an item is removed. Without one of them, the request fails with the `403` status code.
 
@@ -1097,7 +1097,7 @@ paths:
                     status: Bad Request
                     errorCode: QUOTE_ITEMS_WITHOUT_PRICE
                     message: The quote cannot be OPEN while any of its items has no price.
-                Customer changes the status of a quote in progress:
+                Customer changes the status of a quote in progress (after the deprecated behavior is disabled):
                   value:
                     code: 400
                     status: Bad Request
@@ -1909,8 +1909,8 @@ components:
             - `QUOTE_ADDRESS_MISSING` - the quote has no billing or shipping address.
             - `QUOTE_ITEMS_WITHOUT_TAX_CLASS` - an item with an `EXTERNAL` price or product has no tax class, so the tax cannot be calculated.
 
-            It is also present when a customer tries to change the status of a quote that is in the `IN_PROGRESS` status:
-            - `QUOTE_NOT_OPEN_FOR_CUSTOMER` - the quote waits for the merchant, so the customer cannot change its status. To respond, the customer adds a message with the `add` operation on the `/message` path.
+            It will also be present once the deprecated status change by a customer on a quote in the `IN_PROGRESS` status is disabled:
+            - `QUOTE_NOT_OPEN_FOR_CUSTOMER` - the quote waits for the merchant, so the customer cannot change its status. To respond, the customer adds a message with the `add` operation on the `/message` path. Until the deprecated behavior is disabled, this code is not returned.
           enum:
             - QUOTE_ITEMS_WITHOUT_PRICE
             - QUOTE_ADDRESS_MISSING
