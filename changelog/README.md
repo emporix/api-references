@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="major-change" %}
+{% update date="2026-12-17" tags="major-change" %}
 
 ## AI Service - agent sessions bound to their owner
 
