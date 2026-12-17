@@ -286,11 +286,11 @@ To list the customers of one site, set `q` to `siteCode:{siteCode}`. To list the
 
 You can import customers in bulk and migrate their passwords from a legacy system. Customers keep their existing passwords with either field. Each imported account must include exactly one of `legacyAuth` or `passwordHash`.
 
-* `legacyAuth` – The supported way to import a non-native password hash. Provide the source hash and algorithm metadata. On the first successful login, Emporix verifies the password with the legacy algorithm and silently rehashes it to the native format. This option requires an active password migration retention configuration.
+* `legacyAuth` – The supported way to import a non-native password hash. Provide the source hash, its algorithm, and the metadata that the algorithm needs. On the first successful login, Emporix verifies the password with the legacy algorithm and silently rehashes it to the native format. This option requires an active password migration retention configuration.
 * `passwordHash` – Use this only when the source hash is already compatible with the Emporix native hashing strategy. The hash is stored as a native hash immediately, so no retention configuration or first-login rehash is needed.
 
 {% hint style="info" %}
-For the retention timeline and customer email behavior, see [Password Migration Strategy](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/authentication-and-authorization/authentication/customer-authentication/password-migration-strategy).
+For the retention timeline and customer email behavior, see [Password Migration Strategy](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/authentication-and-authorization/authentication/customer-authentication/password-migration-strategy).
 {% endhint %}
 
 {% stepper %}
@@ -398,6 +398,8 @@ This import does not send welcome emails or run other onboarding logic. Contact 
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
+The following request imports a customer with a Hybris SHA-512 hash:
+
 ```bash
 curl -X POST "https://api.emporix.io/customer/{tenant}/customers/import" \
   -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" \
@@ -418,6 +420,31 @@ curl -X POST "https://api.emporix.io/customer/{tenant}/customers/import" \
           "context": {
             "originalUid": "15TE2000007AE9TOUEILLE 61359"
           }
+        }
+      }
+    }
+  ]'
+```
+
+The following request imports a customer with a bcrypt hash:
+
+```bash
+curl -X POST "https://api.emporix.io/customer/{tenant}/customers/import" \
+  -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" \
+  -H "Content-Type: application/json" \
+  -d '[
+    {
+      "contactEmail": "anna.smith@emporix.com",
+      "firstName": "Anna",
+      "lastName": "Smith",
+      "preferredLanguage": "en_US",
+      "preferredCurrency": "EUR",
+      "preferredSite": "main",
+      "account": {
+        "email": "anna.smith@emporix.com",
+        "legacyAuth": {
+          "algorithm": "bcrypt",
+          "hash": "$2y$10$V0Sk1rtx2b4nOGVjH6rWm.XDiW3SY9KKPj8NCx4pUFWGeWUM0JYyq"
         }
       }
     }
