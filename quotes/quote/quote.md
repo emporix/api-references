@@ -670,15 +670,7 @@ curl -i -X PATCH \
 
 ### Adding a message to a quote in progress
 
-While a quote is in the `IN_PROGRESS` status, the merchant prepares the quote. To respond to the merchant, the customer adds a message. An employee can add a message in the same way, for example to answer the customer.
-
-{% hint style="warning" %}
-A customer request that changes the status of a quote in the `IN_PROGRESS` status with the `REPLACE` operation on the `/status` path is deprecated. Do not use it. To respond to the merchant, add a message with the `ADD` operation on the `/message` path instead.
-
-Until the deprecated behavior is disabled, a change to `IN_PROGRESS` succeeds with the `204` status code and overwrites the status comment and the quote reason that the employee set. A change to `ACCEPTED` or `DECLINED` fails with the `400` status code and no error code.
-
-The deprecated behavior will be disabled soon. After that, a customer request to change the status of such a quote to `ACCEPTED`, `DECLINED`, or `IN_PROGRESS` fails with the `400` status code and the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code.
-{% endhint %}
+While a quote is in the `IN_PROGRESS` status, the merchant prepares the quote, and a customer cannot change its status. A customer request to change the status of such a quote to `ACCEPTED`, `DECLINED`, or `IN_PROGRESS` fails with the `400` status code and the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. To respond to the merchant, the customer adds a message. An employee can add a message in the same way, for example to answer the customer.
 
 To add a message, send a request to the [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) endpoint with the `ADD` operation on the `/message` path.
 
@@ -689,7 +681,7 @@ The following table compares the operations that store a message or a comment:
 | `ADD` | `/message` | Adds a message to the quote history and overwrites nothing. | Customers and employees |
 | `REPLACE` | `/comment` | Overwrites the employee comment of the quote. | Employees |
 | `REPLACE` | `/customerComment` | Overwrites the customer comment of the quote. | Customers and employees |
-| `REPLACE` | `/status` | Changes the status and overwrites its comment and reason. | Customers for a quote in the `OPEN` status (deprecated for a quote in the `IN_PROGRESS` status, see the warning above) and employees |
+| `REPLACE` | `/status` | Changes the status and overwrites its comment and reason. | Customers (only for a quote in the `OPEN` status) and employees |
 
 {% hint style="warning" %}
 One of the following scopes is required:
@@ -722,7 +714,7 @@ The other party receives an email notification: the employee assigned to the quo
 
 The request fails with the `400` status code when the quote is not in the `IN_PROGRESS` status, when the message is blank or longer than 500 characters, or when the request contains another operation. A customer who is not the customer of the quote, and is not an approver permitted by the approval service, gets the `403` status code. When the customer token is linked to a different company than the quote, the request fails with the `404` status code. A quote without a company is not restricted this way.
 
-After the deprecated status change is disabled, a customer request that changes the status of a quote in the `IN_PROGRESS` status with the `REPLACE` operation on the `/status` path returns the following response:
+A customer request that changes the status of a quote in the `IN_PROGRESS` status with the `REPLACE` operation on the `/status` path returns the following response:
 
 ```json
 {
