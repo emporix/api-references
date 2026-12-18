@@ -185,6 +185,10 @@ The following merchant information is necessary for the pdf file with quote to b
 - If no employee is specified in a quote request, a default employee configured in the tenant settings is used.
 {% endhint %}
 
+{% hint style="info" %}
+To customize the quote emails or turn them off, see [Quote emails](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/integrations/communication-integration/mailjet#quote-emails).
+{% endhint %}
+
 {% stepper %}
 {% step %}
 ##### Retrieve your site's mixins
@@ -484,6 +488,48 @@ curl -L \
   ]'
 ```
 
+### Changing the customer or company of a quote
+
+To change the customer or the company of a quote, send a request to the [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) endpoint with the `/customerId` or `/legalEntityId` path.
+
+{% hint style="warning" %}
+The following scope is required:
+
+`quote.quote_manage`
+{% endhint %}
+
+In this example, an employee links the quote to a company:
+
+```bash
+curl -i -X PATCH \
+  'https://api.emporix.io/quote/{tenant}/quotes/{quoteId}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '[
+    {
+      "op": "REPLACE",
+      "path": "/legalEntityId",
+      "value": "le-1"
+    }
+  ]'
+```
+
+#### Customer
+
+A customer has an owning site when the customer's `siteCode` is set. Such a customer can be assigned only to a quote for that site. If the owning site differs from the `siteCode` of the quote, the request fails with the `400` status code and the quote keeps its customer.
+
+#### Company
+
+The legal entity must be assigned to the billing address of the quote. Otherwise, the request fails with the `400` status code. The company name is filled from the legal entity.
+
+A legal entity without locations is an exception. You can link it to a quote that has addresses, but the same request cannot contain an address. Otherwise, the request fails with the `400` status code. Linking such a legal entity has the following effects:
+
+* The quote is linked to the company and becomes B2B.
+* The billing and shipping addresses of the quote are removed.
+* The quote is calculated as net only, and it cannot be `OPEN` or `ACCEPTED` until both addresses are set again.
+
+To unlink the company, send the `REMOVE` operation on the `/legalEntityId` path, or on the deprecated `/companyName` path. Both the company and `legalEntityId` are cleared, and the quote becomes B2C.
+
 ### Approving a quote by an employee
 
 When an employee accepts a quote, they approve it to be sent to the customer. Depending on the flow, the quote status changes from 'AWAITING', 'CREATING' or "IN\_PROGRESS" to 'OPEN"'.
@@ -509,7 +555,11 @@ curl -i -X PATCH \
   }'
 ```
 
-The quote must be complete before it can be `OPEN` or `ACCEPTED`. Every item needs a price, every item with an external price or product needs a tax class, and the quote needs a billing and a shipping address. Otherwise, the request fails with the `400` status code and an `errorCode`. For details, see [Items without a price](quote.md#items-without-a-price).
+The quote must be complete before it can be `OPEN` or `ACCEPTED`. Otherwise, the request fails with the `400` status code and an `errorCode`.
+
+{% hint style="info" %}
+For the requirements and error codes, see [Quote completeness](quote.md#quote-completeness).
+{% endhint %}
 
 ### Starting a negotiation by an employee
 
@@ -618,6 +668,69 @@ curl -i -X PATCH \
 [api-reference](api-reference/)
 {% endcontent-ref %}
 
+### Adding a message to a quote in progress
+
+While a quote is in the `IN_PROGRESS` status, the merchant prepares the quote, and a customer cannot change its status. A customer request to change the status of such a quote to `ACCEPTED`, `DECLINED`, or `IN_PROGRESS` fails with the `400` status code and the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. To respond to the merchant, the customer adds a message. An employee can add a message in the same way, for example to answer the customer.
+
+To add a message, send a request to the [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) endpoint with the `ADD` operation on the `/message` path.
+
+The following table compares the operations that store a message or a comment:
+
+| Operation | Path | Effect | Available to |
+| --------- | ---- | ------ | ------------ |
+| `ADD` | `/message` | Adds a message to the quote history and overwrites nothing. | Customers and employees |
+| `REPLACE` | `/comment` | Overwrites the employee comment of the quote. | Employees |
+| `REPLACE` | `/customerComment` | Overwrites the customer comment of the quote. | Customers and employees |
+| `REPLACE` | `/status` | Changes the status and overwrites its comment and reason. | Customers (only for a quote in the `OPEN` status) and employees |
+
+{% hint style="warning" %}
+One of the following scopes is required:
+
+* `quote.quote_manage_own` for customers
+* `quote.quote_manage` for employees
+{% endhint %}
+
+In this example, a customer asks about the delivery date. The message cannot be blank and cannot be longer than 500 characters. Send the `ADD` operation on the `/message` path as the only operation of the request.
+
+```bash
+curl -i -X PATCH \
+  'https://api.emporix.io/quote/{tenant}/quotes/{quoteId}' \
+  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '[
+    {
+      "op": "ADD",
+      "path": "/message",
+      "value": {
+        "value": "Could you deliver the order before Friday?"
+      }
+    }
+  ]'
+```
+
+The quote status and the content of the quote stay the same. Only the `metadata.version` and `metadata.modifiedAt` properties are updated. The message is added to the quote history as an entry with the `ADD` operation and the `/comment` path, and its text is in `newValue.employeeComment`. To get the message, send a request to the [Retrieving quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) endpoint. The `quote.updated` event is also published.
+
+The other party receives an email notification: the employee assigned to the quote when a customer adds a message, and the customer when an employee adds a message. Without an assigned employee, no notification is sent.
+
+The request fails with the `400` status code when the quote is not in the `IN_PROGRESS` status, when the message is blank or longer than 500 characters, or when the request contains another operation. A customer who is not the customer of the quote, and is not an approver permitted by the approval service, gets the `403` status code. When the customer token is linked to a different company than the quote, the request fails with the `404` status code. A quote without a company is not restricted this way.
+
+A customer request that changes the status of a quote in the `IN_PROGRESS` status with the `REPLACE` operation on the `/status` path returns the following response:
+
+```json
+{
+  "code": 400,
+  "status": "Bad Request",
+  "errorCode": "QUOTE_NOT_OPEN_FOR_CUSTOMER",
+  "message": "The quote in status 'IN_PROGRESS' waits for the merchant, the customer cannot change its status. Add a message instead."
+}
+```
+
+The email notifications use their own templates, and you can turn each email off for your tenant. If your tenant uses its own Mailjet account, prepare the templates in Mailjet and add their template IDs to the `emailTemplates` configuration in the Configuration Service.
+
+{% hint style="info" %}
+For the template names, the variables, and the setup, see [Quote emails](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/integrations/communication-integration/mailjet#quote-emails).
+{% endhint %}
+
 ## External prices and products support
 
 External pricing allows you to supply your own price data directly in quote items, instead of relying on predefined internal price lists in the Emporix system.\
@@ -700,9 +813,23 @@ Example of an item in a quote request using an external product and price, where
 
 You can add an item to a quote without a price. In the response, such an item has the `MISSING` price status and no `price` object, and the quote has `incompletePricing` set to `true`. The total values of the quote include only the items with a price.
 
-To add a price to such an item, send a `replace` operation on the `/items/{itemId}` path of the [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) endpoint with a price, for example of the `EXTERNAL` type. To change only the net value of an existing price, use the `/items/{itemId}/price` path.
+To add a price to such an item, send a `replace` operation on the `/items/{itemId}` path of the [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) endpoint with a price, for example of the `EXTERNAL` type. Use the same operation to change the tax class of an item.
 
-The quote cannot be `OPEN` or `ACCEPTED` while it has an item without a price, and a change that would leave an `OPEN` quote incomplete is rejected in the same way. The request fails with the `400` status code and the `QUOTE_ITEMS_WITHOUT_PRICE` error code in the `errorCode` field of the response body. The same status code is returned with the `QUOTE_ADDRESS_MISSING` error code when the quote has no billing or shipping address, and with the `QUOTE_ITEMS_WITHOUT_TAX_CLASS` error code when an item with an external price or product has no tax class.
+To change only the net value of an existing price of any type, use the `/items/{itemId}/price` path. It changes `price.totalNetValue` and keeps the price ID, list price, tax class, and type. For an item without a price, this path fails with the `400` status code.
+
+The quote cannot be `OPEN` or `ACCEPTED` while it has an item without a price, as described in [Quote completeness](quote.md#quote-completeness).
+
+### Quote completeness
+
+A quote must be complete before its status can change to `OPEN` or `ACCEPTED`. A change that would leave an `OPEN` quote incomplete is also rejected. In both cases, the request fails with the `400` status code and one of the following error codes in the `errorCode` field:
+
+| Error code | Cause |
+| ---------- | ----- |
+| `QUOTE_ITEMS_WITHOUT_PRICE` | An item has no price. |
+| `QUOTE_ADDRESS_MISSING` | The quote has no billing or shipping address. |
+| `QUOTE_ITEMS_WITHOUT_TAX_CLASS` | An item with an external price or product has no tax class. |
+
+You cannot remove an address by sending an empty or `null` value for `/billingAddressId` or `/shippingAddressId`. Such a request fails with the `400` status code and without an `errorCode`.
 
 ### Support for mixins and metadata
 
