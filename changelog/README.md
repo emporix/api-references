@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="new-feature" %}
+{% update date="2026-12-18" tags="new-feature" %}
 
 ## AI Service - requests handed to another agent
 
