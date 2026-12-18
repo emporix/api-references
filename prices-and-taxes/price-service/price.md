@@ -159,7 +159,6 @@ curl -i -X POST
   -H 'Content-Language: string' 
   -H 'Content-Type: application/json' 
   -d '{
-    "id": "6245aa0a78a8576e338fa9c4",
     "itemId": {
       "itemType": "PRODUCT",
       "id": " "
@@ -181,6 +180,10 @@ curl -i -X POST
     ]
   }'
 ```
+
+{% hint style="info" %}
+Prices aren't limited to two decimal places. For example, the price of a single screw can be `0.0000317`. The Price Service stores price values as exact decimal numbers and returns them rounded half up to 15 decimal places.
+{% endhint %}
 
 ***
 
@@ -263,7 +266,7 @@ Here's an example of a request body for a basic price:
   "tierValues": [
     {
       "id": "425e4055-1720-4933-a789-6076a455f255",
-      "priceValue": "629.00"
+      "priceValue": 629.00
     }
   ]
 }
@@ -282,7 +285,8 @@ When defining pricing tiers, be aware of the following restrictions to the `Pric
 * Each `minQuantity.quantity` field must contain a unique value.
 * The tiers must be defined in an ascending order based on their `quantity` value.
 * The `quantity` field in the first tier must be set to `0`.
-* All `unitCode` fields must contain the same value.
+* Each `minQuantity.quantity` value must be a multiple of the price model's `measurementUnit.quantity`.
+* All `minQuantity.unitCode` fields must contain the same value as the price model's `measurementUnit.unitCode`.
 {% endhint %}
 
 Here are examples of request bodies for tiered and volume price model:
@@ -389,15 +393,15 @@ Here's an example of a request body for a tiered and volume-based price:
   "tierValues": [
     {
       "id": "bad42e2f-37d1-49df-8ad9-1045e4c09e9b",
-      "priceValue": "3.00"
+      "priceValue": 3.00
     },
     {
       "id": "474fb617-02f7-47d2-91a6-a4a602b73518",
-      "priceValue": "2.00"
+      "priceValue": 2.00
     },
     {
       "id": "7b819c35-2dc6-4a27-ae1d-2a4d7dc1d5b1",
-      "priceValue": "1.00"
+      "priceValue": 1.00
     }
   ]
 }
@@ -444,7 +448,7 @@ Here's an example of a customer-restricted price:
     "tierValues": [
         {
             "id": "7b819c35-2dc6-4a27-ae1d-2a4d7dc1d5b1",
-            "priceValue": "2.34"
+            "priceValue": 2.34
         }
     ]
 }
@@ -473,7 +477,7 @@ Make sure you have already finished the [How to set up your first price](price.m
 
 ### Create a price list
 
-Price lists are site-specific. You can restrict a price list to particular groups of customers with the `countries`, `regions`, and `customerGroups` fields, and make the list time-limited with the `validity` field.
+You can assign a price list to a site with the `siteCode` field. A price list without a site applies to all sites. You can restrict a price list to particular groups of customers with the `countries`, `regions`, and `customerGroups` fields, and make the list time-limited with the `validity` field.
 
 Prices in a list can be expressed in a different currency than originally defined for the list's products.
 
@@ -548,8 +552,8 @@ When several price lists match a price matching request, the price matching algo
 
 Prices in lists are structured differently from catalog prices. Catalog prices are the ones defined for products in `Price` objects, as opposed to `PriceListPrice` objects. While each catalog price can be personalized on its own, the validity of all prices in a list is determined by the list's restrictions. A price in a price list needs to reference a relevant product, price model, and pricing tiers.
 
-{% hint style="danger" %}
-A single price list can be associated with multiple regions or countries. For this reason, all prices within a list are treated as net values, regardless of the `includesTax` value in their indicated price models.
+{% hint style="warning" %}
+A single price list can be associated with multiple regions or countries, so a price in a list isn't defined for a specific country. During price matching, the price is treated as defined for the target country, and the `includesTax` value of its price model decides whether it's a net or gross price.
 {% endhint %}
 
 To create a new list-specific price, you need to send a request to the [Adding a new price to a price list](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/prices-assigned-to-price-lists#post-price-tenant-price-lists-pricelistid-prices) endpoint.
@@ -573,15 +577,15 @@ curl -i -X POST
   "priceModelId": " ",
   "tierValues": [
     {
-      "priceValue": "16.99",
+      "priceValue": 16.99,
       "id": " "
     },
     {
-      "priceValue": "15.99",
+      "priceValue": 15.99,
       "id": " "
     },
     {
-      "priceValue": "14.99",
+      "priceValue": 14.99,
       "id": " "
     }
   ]
@@ -611,7 +615,7 @@ If you want the price matching functionality to compare prices expressed in mult
 * `items` — List of products (and their quantities) for which the prices should be compared.
 * `principal` — Customer or customer group to whom the prices should apply. When specified, the price matching functionality compares non-personalized prices and the prices offered exclusively to the specified customer. For the `CUSTOMER` type, price lists assigned to any of the customer's groups also match. For the `GROUP` type, price lists assigned to that group match.
 * `legalEntityId` — Legal entity the customer buys for. It isn't derived from the `principal`, so send it in the request. When specified, price lists assigned to this legal entity or to one of its parent legal entities match. When not specified, price lists assigned to a legal entity don't match. The `legalEntityId` doesn't affect catalog prices.
-* `useFallback` — If no price that matches the criteria is found for the specified site, the price matching functionality will try to find the best price for the main site. To enable this option, this field needs to be set to `true`.
+* `useFallback` — If no catalog price that matches the criteria is found for the specified site, the price matching functionality will try to find the best price for the main site. To enable this option, this field needs to be set to `true`.
 
 Prices are stored in the system as defined in the price model, with no initial net or gross calculations. Calculations occur during the PriceMatch and PriceSearch algorithms. However, PriceSearch is related to catalog prices only.
 
@@ -745,7 +749,6 @@ curl -i -X POST
     },
     "published": true,
     "taxClasses": {
-      "EN": "STANDARD",
       "DE": "STANDARD"
     },
     "productType": "BASIC",
@@ -844,7 +847,7 @@ curl -i -X POST
   }'
 ```
 
-Now, retrieve the automatically-generated ID of the pricing tier, use the [Retrieve a price model](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/price-models#get-price-tenant-pricemodels-pricemodelid) endpoint
+Now, retrieve the automatically-generated ID of the pricing tier using the [Retrieving a price model](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/price-models#get-price-tenant-pricemodels-pricemodelid) endpoint:
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -859,7 +862,7 @@ curl -i -X GET
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
-Once you know the tier ID, define a price for the bananas, use the [Creating a new price](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/prices#post-price-tenant-prices) endpoint:
+Once you know the tier ID, define a price for the bananas using the [Creating a new price](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/prices#post-price-tenant-prices) endpoint:
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -874,7 +877,6 @@ curl -i -X POST
   -H 'Content-Language: string' 
   -H 'Content-Type: application/json' 
   -d '{
-    "id": "6245aa0a78a8576e338fa9c4",
     "itemId": {
       "itemType": "PRODUCT",
       "id": " "
@@ -891,7 +893,7 @@ curl -i -X POST
     },
     "tierValues": [
       {
-        "priceValue": "1.50",
+        "priceValue": 1.50,
         "id": " "
       }
     ]
@@ -945,7 +947,7 @@ curl -i -X POST
   }'
 ```
 
-Now, retrieve the automatically-generated IDs of the pricing tiers, use the [Retrieve a price model](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/price-models#get-price-tenant-pricemodels-pricemodelid) endpoint
+Now, retrieve the automatically-generated IDs of the pricing tiers using the [Retrieving a price model](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/price-models#get-price-tenant-pricemodels-pricemodelid) endpoint:
 
 ```bash
 curl -i -X GET 
@@ -954,7 +956,7 @@ curl -i -X GET
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
-Once you know the tier IDs, define another price for the bananas, use the [Creating a new price](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/prices#post-price-tenant-prices) endpoint.
+Once you know the tier IDs, define another price for the bananas using the [Creating a new price](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/prices#post-price-tenant-prices) endpoint:
 
 ```bash
 curl -i -X POST 
@@ -963,7 +965,6 @@ curl -i -X POST
   -H 'Content-Language: string' 
   -H 'Content-Type: application/json' 
   -d '{
-    "id": "6245aa0a78a8576e338fa9c4",
     "itemId": {
       "itemType": "PRODUCT",
       "id": " "
@@ -980,15 +981,15 @@ curl -i -X POST
     },
     "tierValues": [
       {
-        "priceValue": "1.50",
+        "priceValue": 1.50,
         "id": " "
       },
       {
-        "priceValue": "1.25",
+        "priceValue": 1.25,
         "id": " "
       },
       {
-        "priceValue": "1.00",
+        "priceValue": 1.00,
         "id": " "
       }
     ]
@@ -1043,7 +1044,7 @@ curl -i -X POST
   }'
 ```
 
-The lowest prices are returned in the `priceId` fields. The total price for defined quantities is returned in the `totalValue` fields.
+The response contains one matched price for each requested item that has a price. The `priceId` field identifies the best price for the item, and the `totalValue` field contains the total price for the requested quantity.
 
 ***
 
@@ -1151,7 +1152,7 @@ curl -i -X PATCH
 
 ### Calculate the price for the desired country
 
-To calculate a gross price between countries, send a request to the [Matching prices for specific attributes](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/price-matching) endpoint.
+To calculate a gross price between countries, send a request to the [Matching prices for specific attributes](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/price-matching#post-price-tenant-match-prices) endpoint.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -1191,7 +1192,7 @@ The gross price calculated for the specified country is returned in the `totalVa
 
 ## How to retrieve a price in another currency
 
-You can calculate a price's value in another currency through the [Matching prices for specific attributes](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/price-matching) endpoint.
+You can calculate a price's value in another currency through the [Matching prices for specific attributes](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/price-matching#post-price-tenant-match-prices) endpoint.
 
 ### Before you start
 
@@ -1255,7 +1256,7 @@ curl -i -X POST
 
 ### Retrieve a price in the desired currency
 
-To retrieve a price in the desired currency, send a request to the [Matching prices for specific attributes](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/price-matching) endpoint.
+To retrieve a price in the desired currency, send a request to the [Matching prices for specific attributes](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/price-matching#post-price-tenant-match-prices) endpoint.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -1295,7 +1296,7 @@ The price calculated in the specified currency is returned in the `totalValue` f
 
 ## How to configure a site to express all prices as net values
 
-When you retrieve prices through the [Retrieving all prices](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/prices) endpoint, their values will be gross or net based on the `includesTax` value specified in these prices' models.
+When you retrieve prices through the [Retrieving all prices](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/prices#get-price-tenant-prices) endpoint, their values will be gross or net based on the `includesTax` value specified in these prices' models.
 
 To retrieve prices as gross or net based on their sites' settings, you need to retrieve them with the [price matching functionality](price.md#how-to-use-the-price-matching-functionality).
 
@@ -1324,7 +1325,7 @@ curl -i -X PATCH
   -H 'Content-Type: application/json' 
   -d '{
   "defaultLanguage": "en",
-  "includesTax": true
+  "includesTax": false
 }'
 ```
  
