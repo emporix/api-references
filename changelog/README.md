@@ -54,6 +54,38 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-12-18" tags="new-feature" %}
+
+## AI Service - requests handed to another agent
+
+##### Overview
+
+An agent can hand a chat request on to another agent, which then answers it. The chat responses show which agent answered and which agent handed the request on, and the request and session logs record both agents. If no agent can be selected, the chat endpoint returns `502` and the chat stream sends the `ROUTING_FAILED` error code. Some agent templates are listed and can be cloned only by tenants with the matching feature enabled.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Starting agent chat](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-chat#post-ai-service-tenant-agentic-chat) | Returns the agent that answered in `agentId` and the new `routedBy` field when the request is handed to another agent. Returns `502` when no agent can be selected. |
+| [Starting agent chat stream](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-chat#post-ai-service-tenant-agentic-chat-stream) | Sends the new `routing` event before the first `token` when the request is handed to another agent. The `done` event returns the agent that answered in `agent_id` and the new `routed_by` field. The `error` event returns the new code `ROUTING_FAILED` when no agent can be selected. |
+| [Starting agent async chat](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-chat#post-ai-service-tenant-agentic-chat-async) | Returns `400` and creates no job when the requested agent supports only the `chat` and `chat-stream` endpoints. |
+| [Listing agent requests](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-logs#get-ai-service-tenant-agentic-logs-requests) | Returns the new `routedBy` field. For a request handed to another agent, `triggerAgentId` is the agent that answered. |
+| [Retrieving agent request by ID](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-logs#get-ai-service-tenant-agentic-logs-requests-requestid) | Returns the new `routedBy` field. For a request handed to another agent, `triggerAgentId` is the agent that answered. |
+| [Searching agent requests](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-logs#post-ai-service-tenant-agentic-logs-requests-search) | Returns the new `routedBy` field. For a request handed to another agent, `triggerAgentId` is the agent that answered. |
+| [Listing agent sessions](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-logs#get-ai-service-tenant-agentic-logs-sessions) | Returns the new `routedBy` field. For a session with a request handed to another agent, `triggerAgentId` is the agent that handed the request on. |
+| [Retrieving agent session by ID](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-logs#get-ai-service-tenant-agentic-logs-sessions-sessionid) | Returns the new `routedBy` field. For a session with a request handed to another agent, `triggerAgentId` is the agent that handed the request on. |
+| [Searching agent sessions](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-logs#post-ai-service-tenant-agentic-logs-sessions-search) | Returns the new `routedBy` field. For a session with a request handed to another agent, `triggerAgentId` is the agent that handed the request on. |
+| [Listing available agent templates](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-template#get-ai-service-tenant-agentic-templates) | Lists some templates only for tenants with the matching feature enabled. |
+| [Searching agent templates](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-template#post-ai-service-tenant-agentic-templates-search) | Lists some templates only for tenants with the matching feature enabled. |
+| [Creating agent instance based on a template](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-template#post-ai-service-tenant-agentic-templates-templateid-agents) | Returns `404` for a template that is available only with a feature the tenant has not enabled. For a template with a reserved agent ID, returns `400` when the request uses a different `id`, and `409` when the agent already exists. Also returns `400` when the reserved ID is used with another template. |
+| [Upserting agent](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#put-ai-service-tenant-agentic-agents-agentid) | Returns `400` when the request creates an agent with an ID reserved by an agent template. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-17" tags="major-change" %}
 
 ## AI Service - agent sessions bound to their owner
