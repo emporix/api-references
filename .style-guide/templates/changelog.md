@@ -96,6 +96,7 @@ Examples:
 * `New/Updated/Deprecated endpoints` h5 sections:
   * Use the table format.
   * Provide links to the changed endpoints in the Endpoint column.
+  * When several endpoints get the same change, list them in one row instead of repeating the description: put each link on its own line, as `• [Link](url)<br>• [Link](url)`.
   * For displayed link names, use the verb in gerund form (updating, deleting etc) - this should be consistent with the endpoint title in API reference.
   * Base the link URLs on the endpoints paths (not operationIDs) - Gitbook takes the paths defined in `yml` files to create URLs, for example: `patch/schema/{tenant}/custom-entities/{type}/instances/{id}` → `https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#patch-schema-tenant-custom-entities-type-instances-id`
   * Provide a description for each changed endpoint:
