@@ -27,11 +27,11 @@ layout:
 
 {% update date="RELEASE_DATE" tags="minor-change" %}
 
-## AI, Product, and Quote Services - API reference corrections
+## AI, Product, and Quote Services - more precise types and values in API references
 
 ##### Overview
 
-The API references now match what the services accept and return. The services do not change. This entry lists the corrections that change a type, a value, or a path that your integration may rely on. If you generate a client from the API references, regenerate it.
+The API references describe some types, values, and paths more precisely. The services do not change. If you generate a client from the API references, regenerate it.
 
 ##### Updated endpoints
 
