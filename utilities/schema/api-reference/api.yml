@@ -3421,13 +3421,13 @@ components:
             status: Conflict
             message: Duplicated key.
     Schema_Not_Found_404:
-      description: The schema, reference, or custom schema type cannot be found. `schemaId` contains the ID from the request.
+      description: Given resource cannot be found. `schemaId` contains the ID from the request.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           examples:
-            Schema not found:
+            Not found:
               value:
                 schemaId: 084bcaf6-66b8-4ddd-9489-65c5f6449e94
                 code: 404
