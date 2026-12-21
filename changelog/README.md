@@ -47,6 +47,33 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-12-21" tags="new-feature" %}
+
+## AI Service - built-in Emporix documentation tool
+
+##### Overview
+
+The new built-in Emporix documentation tool (native tool type `documentation`) lets an agent search and read the Emporix documentation when it answers. You do not create this tool, and it has no settings. Add its reserved ID `emporix_documentation` to the agent's `nativeTools`. Unlike the built-in file generator, the tool does not require any extra scope in the caller's token.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Upserting agent](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#put-ai-service-tenant-agentic-agents-agentid) | Accepts the reserved `emporix_documentation` ID in `nativeTools`. |
+| [Partially updating agent](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#patch-ai-service-tenant-agentic-agents-agentid) | Accepts the reserved `emporix_documentation` ID in `nativeTools`. |
+| [Retrieving agent by ID](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#get-ai-service-tenant-agentic-agents-agentid) | With `expand=nativeTools`, returns the built-in Emporix documentation tool as a `documentation` native tool. |
+| [Listing agents](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#get-ai-service-tenant-agentic-agents) | With `expand=nativeTools`, returns the built-in Emporix documentation tool as a `documentation` native tool. |
+| [Searching agents](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#post-ai-service-tenant-agentic-agents-search) | With `expand=nativeTools`, returns the built-in Emporix documentation tool as a `documentation` native tool. |
+| [Upserting tool](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/tool#put-ai-service-tenant-agentic-tools-toolid) | Rejects the reserved `emporix_documentation` ID with `400`. |
+| [Exporting agents](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/import-export#post-ai-service-tenant-agentic-agents-export) | Includes the built-in Emporix documentation tool when an exported agent uses it. |
+| [Importing agents](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/import-export#post-ai-service-tenant-agentic-agents-import) | Does not create a tool with the reserved `emporix_documentation` ID. Imported agents keep the ID in `nativeTools`. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-21" tags="minor-change" %}
 
 ## AI, Product, and Quote Services - more precise types and values in API references
