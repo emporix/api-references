@@ -47,6 +47,31 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-12-21" tags="minor-change" %}
+
+## AI, Product, and Quote Services - more precise types and values in API references
+
+##### Overview
+
+The API references describe some types, values, and paths more precisely. The services do not change. If you generate a client from the API references, regenerate it.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| • [Upserting agent](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#put-ai-service-tenant-agentic-agents-agentid)<br>• [Partially updating agent](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#patch-ai-service-tenant-agentic-agents-agentid) | `triggers[].config.events` is a list of at least one Commerce Event name from Listing commerce events, not a single string. `llmConfig.baseProvider` lists the values `openai`, `google`, and `anthropic`; any letter case is accepted. |
+| • [Retrieving agent by ID](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#get-ai-service-tenant-agentic-agents-agentid)<br>• [Listing agents](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#get-ai-service-tenant-agentic-agents)<br>• [Searching agents](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#post-ai-service-tenant-agentic-agents-search) | Returns `triggers[].config.events` as a list and `llmConfig.baseProvider` in lowercase. |
+| • [Creating a new product](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/product-service/api-reference/products#post-product-tenant-products)<br>• [Upserting a product](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/product-service/api-reference/products#put-product-tenant-products-productid)<br>• [Partially updating a product](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/product-service/api-reference/products#patch-product-tenant-products-productid)<br>• [Creating multiple products](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/product-service/api-reference/products#post-product-tenant-products-bulk)<br>• [Upserting multiple products](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/product-service/api-reference/products#put-product-tenant-products-bulk)<br>• [Partially updating products in bulk](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/product-service/api-reference/products#patch-product-tenant-products-bulk) | `bundledProducts[].amount` is a decimal number greater than `0`, not an integer. Fractional amounts, such as `1.5`, are allowed. |
+| • [Retrieving a product](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/product-service/api-reference/products#get-product-tenant-products-productid)<br>• [Retrieving all products](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/product-service/api-reference/products#get-product-tenant-products)<br>• [Searching for products](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/product-service/api-reference/products#post-product-tenant-products-search) | Returns `bundledProducts[].amount` as a decimal number. |
+| • [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) | `path` is a string that contains the real item ID and mixins path, for example `/items/2298854309b06d4c6d3cf1zfe/price`, not a fixed list of values. The quote-level metadata mixins form is `/metadata/mixins/{mixinsPath}`, not `/metadata/{mixinsPath}`. |
+| • [Retrieving quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) | Returns `path` as a string with the real item ID and mixins path, as sent in the update, for example `/items/2298854309b06d4c6d3cf1zfe/price`. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-21" tags="new-feature, major-change" %}
 
 ## Quote Service - messages on quotes in progress
@@ -55,7 +80,7 @@ There are no known problems.
 
 Customers and employees can now exchange messages on a quote in the `IN_PROGRESS` status. The new `ADD` operation on the `/message` path adds a message without changing the quote. The message is stored in the quote history, and the other party is notified by email.
 
-This is a breaking change. Customers can no longer change the status of a quote in the `IN_PROGRESS` status. A customer `REPLACE` operation on the `/status` path for such a quote, also to the same `IN_PROGRESS` status, now fails with the `400` status code and the new `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. Previously, a request with the same `IN_PROGRESS` status succeeded and overwrote the status comment and the quote reason. To respond to the merchant, customers add a message with the `ADD` operation on the `/message` path.
+Customers can no longer change the status of a quote in the `IN_PROGRESS` status. A customer `REPLACE` operation on the `/status` path for such a quote, also to the same `IN_PROGRESS` status, now fails with the `400` status code and the new `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. Previously, a request with the same `IN_PROGRESS` status succeeded and overwrote the status comment and the quote reason. To respond to the merchant, customers add a message with the `ADD` operation on the `/message` path.
 
 If your tenant uses its own Mailjet account, set up the two new email templates or turn the emails off. See [Quote emails](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/integrations/communication-integration/mailjet#quote-emails).
 
