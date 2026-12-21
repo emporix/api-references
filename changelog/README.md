@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="new-feature, major-change" %}
+{% update date="2026-12-21" tags="new-feature, major-change" %}
 
 ## Quote Service - messages on quotes in progress
 
