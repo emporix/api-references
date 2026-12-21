@@ -1,7 +1,7 @@
 ---
 description: >-
   Create SDKs from Emporix API specifications for seamless integration with the
-  Commerce Engine using OpenApi Generator.
+  Commerce Engine using OpenAPI Generator.
 icon: display-code
 layout:
   width: wide
@@ -21,10 +21,9 @@ layout:
 
 # OpenAPI Generator
 
-To facilitate customizations of Emporix Commerce Engine, so that it is tailored to your needs, you can use the OpenAPI generator\
-The tool allows you to generate code out of the API reference specifications.\
-You can create a Software Development Kit (SDK) based on the OpenAPI-generated code using Emporix services,\
-which you can then integrate into your codebase to seamlessly build your platform with the Commerce Engine.
+To tailor Emporix Commerce Engine to your needs, you can use the OpenAPI Generator. The tool generates code from the API reference specifications.
+
+You can use the generated code to create a Software Development Kit (SDK) for Emporix services, and then integrate the SDK into your codebase to build your platform with the Commerce Engine.
 
 ### Prerequisites
 
@@ -37,11 +36,13 @@ Make sure you have the following tools installed:
 
 Download the Maven project OpenAPI Generator and unpack it in a relevant destination.
 
-{% file src=".gitbook/assets/apireference-client-generator.zip" %}
+{% file src="../.gitbook/assets/apireference-client-generator.zip" %}
+OpenAPI Generator Maven project (ZIP)
+{% endfile %}
 
 ### Using OpenAPI Generator
 
-1. Download Emporix OpenAPI reference documentation for all Commerce Engine services from the [Emporix API](./).
+1. Download Emporix OpenAPI reference documentation for all Commerce Engine services from the [Emporix API](api-intro.md).
 2. For the service of your interest, copy its API reference yml file to the `src/main/resources/apis` directory.
 
 {% hint style="warning" %}
@@ -57,5 +58,5 @@ mvn clean compile
 
 **Result:** This command generates the code out of API reference documentation in the `target` directory. You can see the generated classes under `/target/generated-sources/openapi/src/`.
 
-![Generated classes](../.gitbook/assets/openapi_gen.png)
+<figure><img src="../.gitbook/assets/openapi_gen.png" alt="Generated classes in the target directory" width="318"><figcaption><p>Generated classes</p></figcaption></figure>
  

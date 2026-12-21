@@ -74,6 +74,16 @@ The successful response returns the `201 Created` status and the customer's assi
 }
 ```
 
+{% hint style="info" %}
+If your tenant's `customerAccountScope` configuration is set to `SITE`, one email address can have a separate customer on each site. Add the `siteCode` field with the code of an existing site, for example `"siteCode": "main"`. The site becomes the customer's owning site and cannot be changed later. Note the following rules:
+
+* The request returns `400` when `siteCode` is missing or is not an existing site.
+* The request returns `409` only when the email address already has a customer on that site.
+* `preferredSite` always equals the owning site. If you omit it, it is set to the owning site. A different value returns `400`.
+
+If the scope is `TENANT`, do not send `siteCode`. A request with `siteCode` returns `400`. For more information about the scope, see [Customer account scope](../../../configuration/configuration-service/configuration-service-tutorial.md#customer-account-scope).
+{% endhint %}
+
 {% hint style="warning" %}
 By default, you cannot create a customer with a `customerNumber` that belongs to a previously deleted profile. To allow recreation with the same `customerNumber`, create the `enableRecreationOfDeletedCustomer` tenant configuration in the Configuration Service. For more information, see the examples in [How to create tenant configurations](../../../configuration/configuration-service/configuration-service-tutorial.md#how-to-create-tenant-configurations).
 {% endhint %}
@@ -96,6 +106,12 @@ curl -X PUT "https://api.emporix.io/customer/mytenant/customers/{customerNumber}
     "preferredLanguage": "de_DE"
   }'
 ```
+
+{% hint style="info" %}
+The owning site, `siteCode`, cannot be changed. A request that sends a different `siteCode`, or `null` for a customer that has one, returns `400`. You can omit `siteCode` or send the stored value. For a customer with an owning site, a different `preferredSite`, or `null`, also returns `400`.
+
+If the request creates a customer, the rules of the Create a customer account step apply. In `SITE` scope, `siteCode` is then required.
+{% endhint %}
 {% endstep %}
 
 {% step %}
@@ -222,17 +238,59 @@ Example successful response includes all the assigned details:
 ```
 {% endstep %}
 
+{% step %}
+##### Find all customers with one email address
+
+If your tenant's `customerAccountScope` configuration is set to `SITE`, one person can have a separate customer on each site. To find all of them, for example to answer a data access or deletion request, search by email address. Call the [Searching for customers](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#post-customer-tenant-customers-search) endpoint with an access token that has the `customer.customer_read` scope. If the token from the first step does not include this scope, request a new one with `customer.customer_read`.
+
+```bash
+curl -X POST "https://api.emporix.io/customer/{tenant}/customers/search" \
+  -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "q": "contactEmail:john.doe@emporix.com"
+  }'
+```
+
+The response lists every customer with that email address. With an unrestricted `customer.customer_read` scope, the response lists the customers of all sites. Employees whose permissions are restricted to specific sites see only the customers of those sites. Each customer with an owning site includes `siteCode`, so you can tell the customers apart, for example:
+
+```json
+[
+  {
+    "id": "13869000",
+    "customerNumber": "13869000",
+    "contactEmail": "john.doe@emporix.com",
+    "firstName": "John",
+    "lastName": "Doe",
+    "preferredSite": "main",
+    "siteCode": "main"
+  },
+  {
+    "id": "13869001",
+    "customerNumber": "13869001",
+    "contactEmail": "john.doe@emporix.com",
+    "firstName": "John",
+    "lastName": "Doe",
+    "preferredSite": "outlet",
+    "siteCode": "outlet"
+  }
+]
+```
+
+To list the customers of one site, set `q` to `siteCode:{siteCode}`. To list the customers without an owning site, set `q` to `siteCode:null`.
+{% endstep %}
+
 {% endstepper %}
 
 ## How to import customers and migrate passwords
 
 You can import customers in bulk and migrate their passwords from a legacy system. Customers keep their existing passwords with either field. Each imported account must include exactly one of `legacyAuth` or `passwordHash`.
 
-* `legacyAuth` – The supported way to import a non-native password hash. Provide the source hash and algorithm metadata. On the first successful login, Emporix verifies the password with the legacy algorithm and silently rehashes it to the native format. This option requires an active password migration retention configuration.
+* `legacyAuth` – The supported way to import a non-native password hash. Provide the source hash, its algorithm, and the metadata that the algorithm needs. On the first successful login, Emporix verifies the password with the legacy algorithm and silently rehashes it to the native format. This option requires an active password migration retention configuration.
 * `passwordHash` – Use this only when the source hash is already compatible with the Emporix native hashing strategy. The hash is stored as a native hash immediately, so no retention configuration or first-login rehash is needed.
 
 {% hint style="info" %}
-For the retention timeline and customer email behavior, see [Password Migration Strategy](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/authentication-and-authorization/authentication/customer-authentication/password-migration-strategy).
+For the retention timeline and customer email behavior, see [Password Migration Strategy](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/authentication-and-authorization/authentication/customer-authentication/password-migration-strategy).
 {% endhint %}
 
 {% stepper %}
@@ -334,9 +392,13 @@ To import a non-native hash, include `legacyAuth` in each `account` object, toge
 
 When you provide `contactEmail`, it must match `account.email` (case-insensitive). If you omit `contactEmail`, the service uses `account.email`.
 
+If your tenant's `customerAccountScope` configuration is set to `SITE`, add `siteCode` to each customer, for example `"siteCode": "main"`. Add it at the level of the customer, not inside `account`. The same `siteCode` and `preferredSite` rules apply as when you create a single customer. For details, see the Create a customer account step in [How to manage a customer's profile](#how-to-manage-a-customers-profile). If the scope is `TENANT`, do not send `siteCode`. A customer that breaks these rules gets `400` at its index in the response, and the other customers can still be imported.
+
 This import does not send welcome emails or run other onboarding logic. Contact [Emporix Support](mailto:support@emporix.com) to confirm the `algorithm` value and `context` metadata for your source system.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
+
+The following request imports a customer with a Hybris SHA-512 hash:
 
 ```bash
 curl -X POST "https://api.emporix.io/customer/{tenant}/customers/import" \
@@ -358,6 +420,31 @@ curl -X POST "https://api.emporix.io/customer/{tenant}/customers/import" \
           "context": {
             "originalUid": "15TE2000007AE9TOUEILLE 61359"
           }
+        }
+      }
+    }
+  ]'
+```
+
+The following request imports a customer with a bcrypt hash:
+
+```bash
+curl -X POST "https://api.emporix.io/customer/{tenant}/customers/import" \
+  -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" \
+  -H "Content-Type: application/json" \
+  -d '[
+    {
+      "contactEmail": "anna.smith@emporix.com",
+      "firstName": "Anna",
+      "lastName": "Smith",
+      "preferredLanguage": "en_US",
+      "preferredCurrency": "EUR",
+      "preferredSite": "main",
+      "account": {
+        "email": "anna.smith@emporix.com",
+        "legacyAuth": {
+          "algorithm": "bcrypt",
+          "hash": "$2y$10$V0Sk1rtx2b4nOGVjH6rWm.XDiW3SY9KKPj8NCx4pUFWGeWUM0JYyq"
         }
       }
     }
@@ -389,7 +476,7 @@ If an item is invalid, the result at that index is an error, and other items in 
 {% step %}
 ##### Import customers with native `passwordHash`
 
-Use the same [Importing customers in bulk](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/import-and-migration#post-customer-tenant-customers-import) endpoint only when the source hashes are compatible with the Emporix native password hashing strategy. Provide `passwordHash`. Do not send a non-native hash in `passwordHash`. Native-hash imports do not require a password migration retention configuration.
+Use the same [Importing customers in bulk](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/import-and-migration#post-customer-tenant-customers-import) endpoint only when the source hashes are compatible with the Emporix native password hashing strategy. Provide `passwordHash`. Do not send a non-native hash in `passwordHash`. Native-hash imports do not require a password migration retention configuration. The `siteCode` rules from the previous step apply here too.
 
 Contact [Emporix Support](mailto:support@emporix.com) to confirm that your existing hashing strategy is compatible.
 

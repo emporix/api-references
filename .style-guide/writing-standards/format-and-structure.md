@@ -100,6 +100,7 @@ Danger
 Success
 {% endhint %}
 
+* Use an info hint for a reference link to another page (see [Reference links in guides](links.md#reference-links-in-guides)).
 * Hints don't work in tables. If a note is required, use emoji or background color for marking the text in tables:
 
 Example:

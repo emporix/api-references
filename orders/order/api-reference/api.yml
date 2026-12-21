@@ -65,6 +65,12 @@ paths:
         Creates an order by the tenant employee, on behalf of a customer. 
 
         **This field is deprecated**. Use the `entries.originalPrice` field instead of `entries.originalAmount`.
+
+        **Note**: If the order's customer has an owning site, the following rules apply to the order's site:
+        * If neither the `siteCode` in the request body nor the access token names a site, the order's `siteCode` is set to the customer's owning site. An empty value and the value `default` do not name a site.
+        * If the request names another site, the order is not created and the endpoint returns `400` with the message `The site does not match the customer's site`.
+
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. To learn how a customer gets an owning site, see [How to manage site-scoped customer accounts](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts).
       security:
         - OAuth2:
             - order.order_create
@@ -215,6 +221,13 @@ paths:
       summary: Updating an order
       description: |
         Updates an order with the specified order ID. To be used by tenant employees.
+
+        **Note**: The following rules apply to the order's `siteCode`:
+        * If the order's customer has an owning site, the request is rejected with `400` and the message `The site does not match the customer's site` when it changes `siteCode` to another site or sets it to `null` or an empty value. Setting `siteCode` to the customer's owning site is allowed.
+        * If the request changes `customer.id` to a customer with an owning site, the order's `siteCode` after the update must be that site. Otherwise, the request is rejected with `400` and the same message, and the order is not updated.
+        * Whatever the value of the tenant's `customerAccountScope` configuration, a request that changes `siteCode` or sets it to `null` goes through the same restriction and site checks as a request that changes `restriction`. When the `enableSyncBetweenRestrictionsAndSiteCodes` tenant configuration is set to `true`, a `siteCode` outside the caller's restrictions, or a `siteCode` that is not defined in the system, is rejected with `400`.
+
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site.
       security:
         - OAuth2:
             - order.order_update
@@ -251,6 +264,13 @@ paths:
       summary: Partially updating an order
       description: |
         Updates partially an order with the specified order ID. To be used by tenant employees.
+
+        **Note**: The following rules apply to the order's `siteCode`:
+        * If the order's customer has an owning site, the request is rejected with `400` and the message `The site does not match the customer's site` when it changes `siteCode` to another site or sets it to `null` or an empty value. Setting `siteCode` to the customer's owning site is allowed.
+        * If the request changes `customer.id` to a customer with an owning site, the order's `siteCode` after the update must be that site. Otherwise, the request is rejected with `400` and the same message, and the order is not updated.
+        * Whatever the value of the tenant's `customerAccountScope` configuration, a request that changes `siteCode` or sets it to `null` goes through the same restriction and site checks as a request that changes `restriction`. When the `enableSyncBetweenRestrictionsAndSiteCodes` tenant configuration is set to `true`, a `siteCode` outside the caller's restrictions, or a `siteCode` that is not defined in the system, is rejected with `400`.
+
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site.
       security:
         - OAuth2:
             - order.order_update
@@ -312,6 +332,18 @@ paths:
       summary: Retrieving status transitions for an order
       description: |
         Retrieves all possible status transitions for a specific order. To be used by tenant employees.
+
+        Which transitions the endpoint returns depends on the current order status:
+
+        | Current status | Possible transitions |
+        | --- | --- |
+        | `IN_CHECKOUT` | `CREATED`, `DECLINED` |
+        | `CREATED` | `CONFIRMED`, `DECLINED` |
+        | `CONFIRMED` | `SHIPPED`, `COMPLETED`, `DECLINED` |
+        | `SHIPPED` | `COMPLETED` |
+        | `COMPLETED`, `DECLINED` | None |
+
+        A `CONFIRMED` order offers the `SHIPPED` transition whether or not it has shipment data.
       security:
         - OAuth2:
             - order.order_read
@@ -344,6 +376,20 @@ paths:
       summary: Updating order status
       description: |
         Updates the status of a specific order. To be used by tenant employees.
+
+        You can change the status only to one of the transitions available for the order's current status:
+
+        | Current status | Possible transitions |
+        | --- | --- |
+        | `IN_CHECKOUT` | `CREATED`, `DECLINED` |
+        | `CREATED` | `CONFIRMED`, `DECLINED` |
+        | `CONFIRMED` | `SHIPPED`, `COMPLETED`, `DECLINED` |
+        | `SHIPPED` | `COMPLETED` |
+        | `COMPLETED`, `DECLINED` | None |
+
+        A `CONFIRMED` order can change to `SHIPPED` whether or not it has shipment data. To check the transitions available for an order, use the [Retrieving status transitions for an order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#get-order-v2-tenant-salesorders-orderid-transitions) endpoint.
+
+        If you send the current status of the order, the order doesn't change and the endpoint returns `204`. If you send a status that isn't an available transition, the endpoint returns `403`.
       security:
         - OAuth2:
             - order.order_update
@@ -572,6 +618,8 @@ paths:
       description: |
         Retrieves a list of orders for a customer. To be used by customers on the storefront.
 
+        **Note**: If the customer's access token has a site, only orders on that site are returned.
+
         **Authentication:** Standard is customer token. Alternatively, use access token (client credentials) with `saas-token` header. Scope `order.history_view` applies when using client credentials.
       security:
         - CustomerAccessToken: []
@@ -616,6 +664,8 @@ paths:
       description: |
         Retrieves details of an order. To be used by customers on the storefront.
 
+        **Note**: If the customer's access token has a site and the order is on another site or has no site, the endpoint returns `403` with the message `Order id {orderId} is not on site {site}.`, where `{site}` is the site of the customer's access token.
+
         **Authentication:** Standard is customer token. Alternatively, use access token (client credentials) with `saas-token` header. Scope `order.history_view` applies when using client credentials.
       security:
         - CustomerAccessToken: []
@@ -652,6 +702,8 @@ paths:
       description: |
         Retrieves possible status transitions for a specific order. To be used by customers on the storefront.
 
+        **Note**: If the customer's access token has a site and the order is on another site or has no site, the endpoint returns `403` with the message `Order id {orderId} is not on site {site}.`, where `{site}` is the site of the customer's access token.
+
         **Authentication:** Standard is customer token. Alternatively, use access token (client credentials) with `saas-token` header. Scope `order.order_updateascustomer` applies when using client credentials.
       security:
         - CustomerAccessToken: []
@@ -684,7 +736,9 @@ paths:
       description: |
         Updates the status of a specific order. To be used by customers on the storefront.
 
-        **Note**: Customers can only change the order status from `CREATED` to `DECLINED`.
+        **Note**: Customers can change the order status only from `CREATED` or `CONFIRMED` to `DECLINED`.
+
+        **Note**: If the customer's access token has a site and the order is on another site or has no site, the endpoint returns `403` with the message `Order id {orderId} is not on site {site}.`, where `{site}` is the site of the customer's access token. The order status does not change.
 
         **Authentication:** Standard is customer token. Alternatively, use access token (client credentials) with `saas-token` header. Scope `order.order_updateascustomer` applies when using client credentials.
       security:
