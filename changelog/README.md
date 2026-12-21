@@ -33,7 +33,7 @@ layout:
 
 Customers and employees can now exchange messages on a quote in the `IN_PROGRESS` status. The new `ADD` operation on the `/message` path adds a message without changing the quote. The message is stored in the quote history, and the other party is notified by email.
 
-This is a breaking change. Customers can no longer change the status of a quote in the `IN_PROGRESS` status. A customer `REPLACE` operation on the `/status` path for such a quote, also to the same `IN_PROGRESS` status, now fails with the `400` status code and the new `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. Previously, a request with the same `IN_PROGRESS` status succeeded and overwrote the status comment and the quote reason. To respond to the merchant, customers add a message with the `ADD` operation on the `/message` path.
+Customers can no longer change the status of a quote in the `IN_PROGRESS` status. A customer `REPLACE` operation on the `/status` path for such a quote, also to the same `IN_PROGRESS` status, now fails with the `400` status code and the new `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. Previously, a request with the same `IN_PROGRESS` status succeeded and overwrote the status comment and the quote reason. To respond to the merchant, customers add a message with the `ADD` operation on the `/message` path.
 
 If your tenant uses its own Mailjet account, set up the two new email templates or turn the emails off. See [Quote emails](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/integrations/communication-integration/mailjet#quote-emails).
 
