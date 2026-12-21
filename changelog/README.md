@@ -54,6 +54,31 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-12-21" tags="new-feature, major-change" %}
+
+## Quote Service - messages on quotes in progress
+
+##### Overview
+
+Customers and employees can now exchange messages on a quote in the `IN_PROGRESS` status. The new `ADD` operation on the `/message` path adds a message without changing the quote. The message is stored in the quote history, and the other party is notified by email.
+
+This is a breaking change. Customers can no longer change the status of a quote in the `IN_PROGRESS` status. A customer `REPLACE` operation on the `/status` path for such a quote, also to the same `IN_PROGRESS` status, now fails with the `400` status code and the new `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. Previously, a request with the same `IN_PROGRESS` status succeeded and overwrote the status comment and the quote reason. To respond to the merchant, customers add a message with the `ADD` operation on the `/message` path.
+
+If your tenant uses its own Mailjet account, set up the two new email templates or turn the emails off. See [Quote emails](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/integrations/communication-integration/mailjet#quote-emails).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Partially updating a quote](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-management#patch-quote-tenant-quotes-quoteid) | Accepts the `ADD` operation on the new `/message` path for a quote in the `IN_PROGRESS` status. Returns `400` with the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code when a customer changes the status of a quote in the `IN_PROGRESS` status. |
+| [Retrieving quote history](https://developer.emporix.io/api-documentation/api-guides/quotes/quote/api-reference/quote-history#get-quote-tenant-quotes-quoteid-history) | Returns an entry with the `ADD` operation and the `/comment` path for each added message. The `userType` property shows whether a customer or an employee wrote it. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-18" tags="new-feature" %}
 
 ## AI Service - requests handed to another agent
