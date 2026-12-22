@@ -79,10 +79,22 @@ Anonymous, customer, and refresh tokens have a pre-defined set of scopes. You ca
 
 Some endpoints do not require any scopes as they are implicitly readable. -->
 
-## Customer audit logs
+## Audit logs
 
-You can request customer audit logs from Emporix by reaching out to our [Support Team](mailto:support@emporix.com) and sending the email request.\
-The logs are kept for the last 712 days. You can retrieve information about create, update or delete operations. The records contain information about the tenant, timestamp and the person who performed the actions.
+Emporix provides two types of audit logs. They differ in how you access them and how long they are retained.
+
+### Audit logs from the Audit Logs (Changelog) Service
+
+These audit logs are retained for 90 days. You can access them yourself in the following ways:
+
+* **Management Dashboard** – Admin users can review the changes of a single object on its **Audit Logs** tab, and the changes across entities in **Administration** -> **Audit Logs**. See [Audit Logs](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/management-dashboard/administration/audit-logs).
+* **API** – You can retrieve the change history with the [Audit Logs (Changelog) Service](../utilities/audit-logs-changelog/README.md).
+
+### Audit logs on request
+
+Authorized tenant administrators can request audit logs for their tenant by contacting the [Emporix Support Team](mailto:support@emporix.com).
+
+These audit logs are retained for 712 days and provide information about create, update, and delete operations. Each record contains the tenant identifier, timestamp, operation type, and the identifier of the user who performed the action.
 
 ## Quick start guide for developers
 
