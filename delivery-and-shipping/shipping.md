@@ -115,7 +115,6 @@ You can set up shipping groups for customers and define different shipping metho
 curl -i -X POST \
   'https://api.emporix.io/shipping/{tenant}/{site}/groups' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
-  -H 'Content-Language: fr' \
   -H 'Content-Type: application/json' \
   -d '{
     "id": "group1",

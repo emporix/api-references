@@ -56,7 +56,7 @@ To add a new entry to your configuration of currencies, you need to send a reque
 curl -i -X POST \
   'https://api.emporix.io/currency/{tenant}/currencies' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
-  -H 'Content-Language: de' \
+  -H 'Content-Language: *' \
   -H 'Content-Type: application/json' \
   -d '{
   "code": "EUR",
