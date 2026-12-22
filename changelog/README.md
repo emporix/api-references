@@ -33,7 +33,7 @@ layout:
 
 Schema attributes of type `TEXT` that are not localized now support the optional `minLength` and `maxLength` properties that limit the number of characters of a value, counted as Unicode code points. You can set one limit or both. For a list of text, provide the limits in `arrayType` and they apply to each item. For `TEXT` attributes inside an `OBJECT` attribute, provide the limits on the nested attribute.
 
-The service returns `400` for an invalid limit: a negative or non-integer value, a value above `2147483647`, `minLength` greater than `maxLength`, a limit on an attribute that is not of `TEXT` type, including `ARRAY` and `OBJECT` attributes, or a limit on localized text (`metadata.localized`, `arrayType.localized`, or a `TEXT` attribute nested in a localized `OBJECT`). To remove a limit, omit it when you update the schema. A new limit applies to custom instances that refer to the new schema version. Stored values are not revalidated.
+The service returns `400` for an invalid limit: a negative or non-integer value, a value above `2147483647`, `minLength` greater than `maxLength`, a limit on an attribute that is not of `TEXT` type, including `ARRAY` and `OBJECT` attributes, or a limit on localized text (`metadata.localized`, `arrayType.localized`, or a `TEXT` attribute nested at any depth in a localized `OBJECT` attribute or in the items of a list of localized `OBJECT`s). To remove a limit, omit it when you update the schema. A new limit applies to custom instances that refer to the new schema version. Stored values are not revalidated.
 
 ##### Updated endpoints
 
@@ -47,6 +47,11 @@ The service returns `400` for an invalid limit: a negative or non-integer value,
 | [Creating a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances) | Rejects with `400` a value outside the `minLength` or `maxLength` of the schema. The message names the field. |
 | [Upserting a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#put-schema-tenant-custom-entities-type-instances-id) | Rejects with `400` a value outside the `minLength` or `maxLength` of the schema, with the same message as when creating. |
 | [Patching a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#patch-schema-tenant-custom-entities-type-instances-id) | Rejects with `400` a value outside the `minLength` or `maxLength` of the schema, with the same message as when creating. |
+| [Creating custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances-bulk) | Reports `400` in the `207` response for each item with a value outside the `minLength` or `maxLength` of the schema. |
+| [Upserting custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#put-schema-tenant-custom-entities-type-instances-bulk) | Reports `400` in the `207` response for each item with a value outside the `minLength` or `maxLength` of the schema. |
+| [Patching custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#patch-schema-tenant-custom-entities-type-instances-bulk) | Reports `400` in the `207` response for each item with a value outside the `minLength` or `maxLength` of the schema. |
+| [Exporting Custom Entities](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/export-import#post-schema-tenant-custom-entities-export) | Returns `minLength` and `maxLength` in the exported schemas. |
+| [Importing Custom Entities](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/export-import#post-schema-tenant-custom-entities-import) | Accepts `minLength` and `maxLength` in the imported schemas. Rejects with `400` a limit on a localized attribute. |
 
 ##### Known problems
 
