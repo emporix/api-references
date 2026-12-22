@@ -50,9 +50,9 @@ If there is no prior subscription to the event of your choice, the `metadata.ver
 {% endcontent-ref %}
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/webhook/{tenant}/event-subscriptions' 
-  -H 'Accept-Language: fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7' 
+curl -i -X GET \
+  'https://api.emporix.io/webhook/{tenant}/event-subscriptions' \
+  -H 'Accept-Language: fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -71,10 +71,10 @@ In this example, you will subscribe to the following events: `catalog.created` a
 {% endcontent-ref %}
 
 ```bash
-curl -i -X PATCH 
-  'https://api.emporix.io/webhook/{tenant}/event-subscriptions' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PATCH \
+  'https://api.emporix.io/webhook/{tenant}/event-subscriptions' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "eventType": "catalog.created",
     "action": "SUBSCRIBE",
@@ -155,8 +155,8 @@ To generate the login link with the authentication token needed to connect a ten
 {% endcontent-ref %}
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/webhook/{tenant}/dashboard-access' 
+curl -i -X GET \
+  'https://api.emporix.io/webhook/{tenant}/dashboard-access' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 

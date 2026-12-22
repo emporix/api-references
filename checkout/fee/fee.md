@@ -46,11 +46,11 @@ Follow these steps to create a fee and connect it to a product.
 Send the request to the [Creating a fee](https://developer.emporix.io/api-documentation/api-guides/checkout/fee/api-reference/fee-management#post-fee-tenant-fees) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/fee/{tenant}/fees' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: *' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/fee/{tenant}/fees' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Language: *' \
+  -H 'Content-Type: application/json' \
   -d '{
     "name": {
       "de": "Sixpack PET",
@@ -79,10 +79,10 @@ Make sure you provide the relevant `siteCode` of a site that you want to apply t
 To add the fee to the specific product, send the request to the [Adding a list of fees to a product](https://developer.emporix.io/api-documentation/api-guides/checkout/fee/api-reference/product-fees-management#put-fee-tenant-productfees-productid-fees) endpoint. You need to add the `feeId` in the request.
 
 ```bash
-curl -i -X PUT 
-  'https://api.emporix.io/fee/{tenant}/productFees/{productId}/fees?siteCode=main&partial=false' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PUT \
+  'https://api.emporix.io/fee/{tenant}/productFees/{productId}/fees?siteCode=main&partial=false' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "feeIds": [
       "57b30fd2289c48001daf5486",
@@ -100,9 +100,9 @@ In the request path parameter, provide the `productId` to add the fee to. The `s
 To make sure the fee has been added properly, you can send the request to the [Retrieving all fees with the given productId](https://developer.emporix.io/api-documentation/api-guides/checkout/fee/api-reference/product-fees-management#get-fee-tenant-productfees-productid-fees) endpoint.
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/fee/{tenant}/productFees/{productId}/fees?siteCode=main&expand=false' 
-  -H 'Accept-Language: *' 
+curl -i -X GET \
+  'https://api.emporix.io/fee/{tenant}/productFees/{productId}/fees?siteCode=main&expand=false' \
+  -H 'Accept-Language: *' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -111,10 +111,10 @@ In the query parameter, provide the `siteCode` of the specific site the fee was 
 Or, you can check if the fee was applied by sending the request to the [Searching itemFees by productId](https://developer.emporix.io/api-documentation/api-guides/checkout/fee/api-reference/item-fee-search#post-fee-tenant-itemfees-searchbyproductid) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/fee/{tenant}/itemFees/searchByProductId' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/fee/{tenant}/itemFees/searchByProductId' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "productId": "Apple_A_productId",
     "siteCodes": [
@@ -144,11 +144,11 @@ The Fee Service supports adding fees to payments methods. See the example of cre
 Send the request to the [Creating a fee](https://developer.emporix.io/api-documentation/api-guides/checkout/fee/api-reference/fee-management#post-fee-tenant-fees) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/fee/{tenant}/fees' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: *' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/fee/{tenant}/fees' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Language: *' \
+  -H 'Content-Type: application/json' \
   -d '{
     "name": {
       "de": "Sixpack PET",
@@ -177,10 +177,10 @@ Notice the `code` in the above payload corresponds to the payment mode `code` we
 To connect the fee to the specific payment type, create the item fee by sending the request to the [Creating itemFee](https://developer.emporix.io/api-documentation/api-guides/checkout/fee/api-reference/item-fee-management#post-fee-tenant-itemfees) endpoint and specify the `itemYrn` of the chosen payment type in the request body.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/fee/{tenant}/itemFees' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/fee/{tenant}/itemFees' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "siteCode": "main",
     "itemYrn": "{{itemYrn}}",
@@ -199,10 +199,10 @@ Note that the part of `itemYrn` contains the payment mode `code` which is identi
 Send a request to the [Adding a list of fees to an item](https://developer.emporix.io/api-documentation/api-guides/checkout/fee/api-reference/item-fee-management#put-fee-tenant-itemfees-itemyrn-fees) endpoint. You need to specify the `itemYrn` of the chosen payment type in the request path and pass the `feeId` in the body.
 
 ```bash
-curl -i -X PUT 
-  'https://api.emporix.io/fee/{tenant}/itemFees/{itemYRN}/fees?partial=false' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PUT \
+  'https://api.emporix.io/fee/{tenant}/itemFees/{itemYRN}/fees?partial=false' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "feeIds": [
       "57b30fd2289c48001daf5486",
@@ -222,10 +222,10 @@ This operation overwrites the item's fees. For each payment mode you can create 
 Send the request to the [Checking of a fee has been applied](https://developer.emporix.io/api-documentation/api-guides/checkout/fee/api-reference/item-fee-search#post-fee-tenant-itemfees-search) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/fee/{tenant}/itemFees/search?siteCode=main' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/fee/{tenant}/itemFees/search?siteCode=main' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "itemYrns": [
       "urn:yaas:saasag:caasproduct:product:tenantName;5c2e4957a46b0e0008491095",

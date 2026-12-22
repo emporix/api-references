@@ -30,7 +30,7 @@ When a user enters your storefront, before they choose to log in, an anonymous u
 Get an anonymous access token by sending a request to the [Requesting an anonymous token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#get-customerlogin-auth-anonymous-login) endpoint.
 
 ```bash
-curl -i -X GET 
+curl -i -X GET \
   'https://api.emporix.io/customerlogin/auth/anonymous/login?tenant={tenant}&client_id={client_id_storefront}'
 ```
 Pass the Storefront Client ID in the request.
@@ -91,10 +91,10 @@ It's recommended to use the `refresh_token` parameter instead of the deprecated 
 To create a new customer account, send a request to the [Creating a new customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-signup) endpoint. Authorize the request with the anonymous access token.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/customer/{tenant}/signup' 
-  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/signup' \
+  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "email": "example@customer.com",
     "password": "password123",
@@ -165,9 +165,9 @@ To obtain the employee token, see the steps described in the [Customer Service (
 Send the `PATCH` request for [Updating a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#patch-customer-tenant-customers-customernumber).
 
 ```bash
-curl -X PATCH "https://api.emporix.io/customer/{tenant}/customers/{customerNumber}" 
-  -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" 
-  -H "Content-Type: application/json" 
+curl -X PATCH "https://api.emporix.io/customer/{tenant}/customers/{customerNumber}" \
+  -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" \
+  -H "Content-Type: application/json" \
   -d '{
     "active": true,
     "onHold": false
@@ -186,10 +186,10 @@ Send an authorization request to the [Logging in a customer](https://developer.e
 
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/customer/{tenant}/login' 
-  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/login' \
+  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "email": "customer@customer.com",
     "password": "password123"
@@ -559,8 +559,8 @@ Authorize the request with a customer access token or an anonymous access token,
 {% endhint %}
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/customer/{tenant}/me?expand=addresses,mixin:*' 
+curl -i -X GET \
+  'https://api.emporix.io/customer/{tenant}/me?expand=addresses,mixin:*' \
   -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}'
 ```
 
@@ -618,10 +618,10 @@ Authorize the request with a customer access token.
 {% endhint %}
 
 ```bash
-curl -i -X PATCH 
-  'https://api.emporix.io/customer/{tenant}/me' 
-  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PATCH \
+  'https://api.emporix.io/customer/{tenant}/me' \
+  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "title": "MR",
     "firstName": "John",
@@ -656,10 +656,10 @@ For a customer with an owning site, `preferredSite` always equals the owning sit
 Customers can add shipping or billing addresses to their profile. Send a request to the [Adding a customer address](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/addresses#post-customer-tenant-me-addresses) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/customer/{tenant}/me/addresses' 
-  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/me/addresses' \
+  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "contactName": "John Doe",
     "companyName": "Emporix",
@@ -698,8 +698,8 @@ Use the `tags` array to specify address types. Common values are `BILLING` and `
 To retrieve all addresses associated with a customer profile, send a request to the [Retrieving customer addresses](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/addresses#get-customer-tenant-me-addresses) endpoint.
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/customer/{tenant}/me/addresses' 
+curl -i -X GET \
+  'https://api.emporix.io/customer/{tenant}/me/addresses' \
   -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}'
 ```
 The response returns an array of addresses:
@@ -739,8 +739,8 @@ Authorize the request with a customer access token.
 {% endhint %}
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/customer/{tenant}/me/addresses/{addressId}' 
+curl -i -X GET \
+  'https://api.emporix.io/customer/{tenant}/me/addresses/{addressId}' \
   -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}'
 ```
 
@@ -775,10 +775,10 @@ The response returns the address details:
 To update an existing address, send a request to the [Updating a customer address](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/addresses#patch-customer-tenant-me-addresses-addressid) endpoint.
 
 ```bash
-curl -i -X PATCH 
-  'https://api.emporix.io/customer/{tenant}/me/addresses/{addressId}' 
-  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PATCH \
+  'https://api.emporix.io/customer/{tenant}/me/addresses/{addressId}' \
+  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "contactName": "John Doe",
     "companyName": "Emporix",
@@ -810,8 +810,8 @@ Set the `isDefault` to `true` to mark the address as the default address for the
 To add tags to an existing address, send a request to the [Adding tags to a customer address](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/addresses#post-customer-tenant-me-addresses-addressid-tags) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/customer/{tenant}/me/addresses/{addressId}/tags?tags=BILLING,SHIPPING,CUSTOM' 
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/me/addresses/{addressId}/tags?tags=BILLING,SHIPPING,CUSTOM' \
   -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}'
 ```
 
@@ -826,8 +826,8 @@ Provide tags as a comma-separated list in the `tags` query parameter.
 To remove an address from a customer profile, send a request to the [Deleting a customer address](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/addresses#delete-customer-tenant-me-addresses-addressid) endpoint.
 
 ```bash
-curl -i -X DELETE 
-  'https://api.emporix.io/customer/{tenant}/me/addresses/{addressId}' 
+curl -i -X DELETE \
+  'https://api.emporix.io/customer/{tenant}/me/addresses/{addressId}' \
   -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}'
 ```
 
@@ -859,10 +859,10 @@ Authorize the request with an anonymous access token.
 {% endhint %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/customer/{tenant}/password/reset' 
-  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/password/reset' \
+  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "email": "example@customer.com",
     "site": "main"
@@ -886,10 +886,10 @@ Authorize the request with the anonymous access token.
 {% endhint %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/customer/{tenant}/password/reset/update' 
-  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/password/reset/update' \
+  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "token": "beExUmshJC5gnuXk1kET5dCLyQWkrAfKRGFOxVXLcJI13R1fn5USjaWku5G71whM",
     "password": "P@ssw0rd123"
@@ -911,10 +911,10 @@ Authorize the request with a customer access token.
 {% endhint %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/customer/{tenant}/password/change' 
-  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/password/change' \
+  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "currentPassword": "password123",
     "newPassword": "P@ssw0rd123"
@@ -936,10 +936,10 @@ Authorize the request with a customer access token.
 {% endhint %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/customer/{tenant}/me/accounts/internal/email/change' 
-  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/me/accounts/internal/email/change' \
+  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "email": "example@customer.com",
     "password": "password123",
@@ -963,10 +963,10 @@ Authorize the request with an anonymous access token.
 {% endhint %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/customer/{tenant}/me/accounts/internal/email/change/confirm' 
-  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/me/accounts/internal/email/change/confirm' \
+  -H 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "token": "beExUmshJC5gnuXk1kET5dCLyQWkrAfKRGFOxVXLcJI13R1fn5USjaWku5G71whM"
   }'

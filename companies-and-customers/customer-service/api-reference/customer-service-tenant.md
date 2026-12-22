@@ -26,10 +26,10 @@ Firstly, obtain a relevant access token to be able to perform operations as an e
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/oauth/token' 
-  --header 'Content-Type: application/x-www-form-urlencoded' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/oauth/token' \
+  --header 'Content-Type: application/x-www-form-urlencoded' \
   --data 'grant_type=client_credentials&client_id={CLIENT_ID}&client_secret={CLIENT_SECRET}&scope=customer.customer_manage customer.customer_manage_own'
 ```
 
@@ -48,9 +48,9 @@ Create a new customer by calling the [Creating a customer](https://developer.emp
 {% endcontent-ref %}
 
 ```bash
-curl -X POST "https://api.emporix.io/customer/{tenant}/customers?sendPasswordResetNotifications=true" 
-  -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" 
-  -H "Content-Type: application/json" 
+curl -X POST "https://api.emporix.io/customer/{tenant}/customers?sendPasswordResetNotifications=true" \
+  -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" \
+  -H "Content-Type: application/json" \
   -d '{
     "contactEmail": "john.doe@emporix.com",
     "title": "MR",
@@ -96,9 +96,9 @@ If you need to update any information in the customer's profile, send the reques
 For example, update the customer's email:
 
 ```bash
-curl -X PUT "https://api.emporix.io/customer/mytenant/customers/{customerNumber}" 
-  -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" 
-  -H "Content-Type: application/json" 
+curl -X PUT "https://api.emporix.io/customer/mytenant/customers/{customerNumber}" \
+  -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" \
+  -H "Content-Type: application/json" \
   -d '{
     "contactEmail": "john.updated@emporix.com",
     "firstName": "John",
@@ -120,9 +120,9 @@ If the request creates a customer, the rules of the Create a customer account st
 To add an address to the customer's profile, call the [Adding a customer address](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/addresses#post-customer-tenant-customers-customernumber-addresses) endpoint: 
 
 ```bash
-curl -X POST "https://api.emporix.io/customer/{tenant}/customers/{customerNumber}/addresses" 
-  -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" 
-  -H "Content-Type: application/json" 
+curl -X POST "https://api.emporix.io/customer/{tenant}/customers/{customerNumber}/addresses" \
+  -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" \
+  -H "Content-Type: application/json" \
   -d '{
     "contactName": "John Doe",
     "companyName": "Emporix",
@@ -169,9 +169,9 @@ To remove tags later, call the same path with `DELETE` operation.
 As the customer's account preparation is complete, activate their account. To do so, update the customer status using the `PATCH` endpoint for [Updating a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#patch-customer-tenant-customers-customernumber).
 
 ```bash
-curl -X PATCH "https://api.emporix.io/customer/{tenant}/customers/{customerNumber}" 
-  -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" 
-  -H "Content-Type: application/json" 
+curl -X PATCH "https://api.emporix.io/customer/{tenant}/customers/{customerNumber}" \
+  -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}" \
+  -H "Content-Type: application/json" \
   -d '{
     "active": true,
     "onHold": false
@@ -184,7 +184,7 @@ curl -X PATCH "https://api.emporix.io/customer/{tenant}/customers/{customerNumbe
 Verify the customer's details assigned to their profile by calling the [Retrieving a customer profile](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#get-customer-tenant-customers-customernumber) endpoint.
 
 ```bash
-curl -X GET "https://api.emporix.io/customer/{tenant}/customers/{customerNumber}?expand=addresses,accounts" 
+curl -X GET "https://api.emporix.io/customer/{tenant}/customers/{customerNumber}?expand=addresses,accounts" \
   -H "Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}"
 ```
 

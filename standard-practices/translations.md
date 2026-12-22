@@ -164,6 +164,6 @@ curl -i -X PUT \
     "metadata": {
       "version": 1
     }
-  }
+  }'
 ```
  

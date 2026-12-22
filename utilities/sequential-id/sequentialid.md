@@ -35,10 +35,10 @@ To create a schema for sequential IDs creation, send the request to the [Creatin
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/sequential-id/{tenant}/schemas' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/sequential-id/{tenant}/schemas' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "name": "testSchema",
     "schemaType": "orderNoSequence",
@@ -82,10 +82,10 @@ Placeholder names must start and end with `__`, for example `__region__`.
 Example schema with a custom placeholder resolved from a site mixin:
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/sequential-id/{tenant}/schemas' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/sequential-id/{tenant}/schemas' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "name": "testSchema",
     "schemaType": "orderNoSequence",
@@ -153,8 +153,8 @@ To get the created schema details, make a call to the [Retrieving a schema](http
 {% endcontent-ref %}
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/sequential-id/{tenant}/schemas/{schemaId}' 
+curl -i -X GET \
+  'https://api.emporix.io/sequential-id/{tenant}/schemas/{schemaId}' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -171,8 +171,8 @@ Activate the schema to apply it in the system so that the order numbers follow t
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/sequential-id/{tenant}/schemas/{schemaId}/setActive' 
+curl -i -X POST \
+  'https://api.emporix.io/sequential-id/{tenant}/schemas/{schemaId}/setActive' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -189,10 +189,10 @@ Now, you can generate the order IDs that follow the new schema. To create a sequ
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-'https://api.emporix.io/sequential-id/{tenant}/schemas/types/{schemaType}/nextId?siteCode=string' 
--H 'Authorization: Bearer ' 
--H 'Content-Type: application/json' 
+curl -i -X POST \
+'https://api.emporix.io/sequential-id/{tenant}/schemas/types/{schemaType}/nextId?siteCode=string' \
+-H 'Authorization: Bearer ' \
+-H 'Content-Type: application/json' \
 -d '{
 "sequenceKey": "2025-05",
 "placeholders": {
@@ -225,10 +225,10 @@ If a required placeholder cannot be resolved from `sitePath`, for example becaus
 You can define vendor-specific, separate number ranges with consecutive numbering for invoice IDs. Each vendor maintains their own sequential numbering sequence, ensuring that invoice IDs are unique and properly sequenced per vendor. The following example demonstrates how to create an invoice sequence schema that includes the vendor name in the ID pattern:
 
 ```bash
-curl -i -X POST 
-  https://api.emporix.io/sequential-id/sequenceSchemas 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  https://api.emporix.io/sequential-id/sequenceSchemas \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "name": "invoiceNoSequence",
     "schemaType": "invoiceNoSequence",

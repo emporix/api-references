@@ -147,7 +147,7 @@ curl 'https://api.emporix.io/customer/{tenant}/login' \
   --header 'Content-Type: application/json' \
   --data '{
   "email": "customer@emporix.com",
-  "password": "Qwurmdch673;'"
+  "password": "Qwurmdch673;'\''"
 }'
 ```
 {% endstep %}
@@ -280,7 +280,7 @@ curl --location 'https://api.emporix.io/order-v2/{tenant}/salesorders' \
         }
   },
   "channel": {}
-}
+}'
 ```
 
 {% hint style="info" %}

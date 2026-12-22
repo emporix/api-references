@@ -39,7 +39,7 @@ When a user enters your storefront, before they choose to log in, an anonymous u
 Get an anonymous access token by sending a request to the [Requesting an anonymous token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#get-customerlogin-auth-anonymous-login) endpoint.
 
 ```bash
-curl -i -X GET 
+curl -i -X GET \
   'https://api.emporix.io/customerlogin/auth/anonymous/login?tenant={tenant}&client_id={client_id}'
 ```
 {% endstep %}
@@ -51,9 +51,9 @@ Send an authorization request to the [Logging in a customer](https://developer.e
 
 ```bash
 curl -i -X POST \
-  'https://api.emporix.io/customer/{tenant}/login' 
-  -H 'Authorization: string' 
-  -H 'Content-Type: application/json' 
+  'https://api.emporix.io/customer/{tenant}/login' \
+  -H 'Authorization: string' \
+  -H 'Content-Type: application/json' \
   -d '{
     "email": "customer@emporix.com",
     "password": "Qwurmdch673;'\''"
@@ -85,11 +85,11 @@ Each country that you operate in may have different tax rules for different prod
 Send a request to the [Creating a new tax configuration](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/tax-service/api-reference/taxes#post-tax-tenant-taxes) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/tax/{tenant}/taxes' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: *' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/tax/{tenant}/taxes' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Language: *' \
+  -H 'Content-Type: application/json' \
   -d '{
     "location": {
       "countryCode": "DE"
@@ -143,11 +143,11 @@ Delivery zone is the area where you ship your goods to. You can define a country
 Send a request to the [Creating a shipping zone](https://developer.emporix.io/api-documentation/api-guides/delivery-and-shipping/shipping-1/api-reference/shipping-zones#post-shipping-tenant-site-zones) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/shipping/{tenant}/{site}/zones' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: fr' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/shipping/{tenant}/{site}/zones' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Language: fr' \
+  -H 'Content-Type: application/json' \
   -d '{
     "shipTo": [
       {
@@ -168,11 +168,11 @@ curl -i -X POST
 Send a request to the [Creating a shipping method](https://developer.emporix.io/api-documentation/api-guides/delivery-and-shipping/shipping-1/api-reference/shipping-methods#post-shipping-tenant-site-zones-zoneid-methods) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/shipping/{tenant}/{site}/zones/{zoneId}/methods' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: fr' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/shipping/{tenant}/{site}/zones/{zoneId}/methods' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Language: fr' \
+  -H 'Content-Type: application/json' \
   -d '{
     "id": "fedex-2dayground",
     "name": "FedEx 2Day",
@@ -225,10 +225,10 @@ curl -i -X POST
 The delivery time is matched with the delivery method and zone by sending the request to the [Creating a delivery time](https://developer.emporix.io/api-documentation/api-guides/delivery-and-shipping/shipping-1/api-reference/delivery-times-management#post-shipping-tenant-delivery-times) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/shipping/{tenant}/delivery-times?validateOverlap=true' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/shipping/{tenant}/delivery-times?validateOverlap=true' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "siteCode": "main",
     "name": "deliverytime1",
@@ -274,11 +274,11 @@ curl -i -X POST
 Send the request to the [Creating multiple products](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/product-service/api-reference/products#post-product-tenant-products-bulk) endpoint.
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/product/{tenant}/products/bulk' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/product/{tenant}/products/bulk' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '[
     {
       "id": "abc-123",
@@ -320,11 +320,11 @@ Price model defines your pricing strategy. You can specify how you want to go ab
 Send a request to the [Creating a new price model](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/price-models#post-price-tenant-pricemodels) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/price/{tenant}/priceModels' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: en' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/price/{tenant}/priceModels' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Language: en' \
+  -H 'Content-Type: application/json' \
   -d '{
     "includesTax": true,
     "includesMarkup": true,
@@ -355,10 +355,10 @@ curl -i -X POST
 Send a request to the [Creating a new price](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/prices#post-price-tenant-prices) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/price/{tenant}/prices' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/price/{tenant}/prices' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "id": "6245aa0a78a8576e338fa9c4",
     "itemId": {
@@ -399,10 +399,10 @@ curl -i -X POST
 Allow your customers find the best price based on information retrieved from the session context. Send the request to the [Matching prices for session context](https://developer.emporix.io/api-documentation/api-guides/prices-and-taxes/price-service/api-reference/price-matching#post-price-tenant-match-prices-by-context) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/price/{tenant}/match-prices-by-context' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/price/{tenant}/match-prices-by-context' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "items": [
       {
@@ -442,12 +442,12 @@ Creating a cart takes care of things like gathering customer's session details, 
 * Create a cart by sending a request to the [Creating a new cart](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/carts#post-cart-tenant-carts) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/cart/{tenant}/carts' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
-  -H 'saas-token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI2MTQ0MzU2MyIsImV4cCI6MTY5Nzk3MDUyOH0.F0b5jr6KeSoBCj-suTLuasmydaJEudc1ZrESkQXSCGk' 
-  -H 'session-id: string' 
+curl -i -X POST \
+  'https://api.emporix.io/cart/{tenant}/carts' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -H 'saas-token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI2MTQ0MzU2MyIsImV4cCI6MTY5Nzk3MDUyOH0.F0b5jr6KeSoBCj-suTLuasmydaJEudc1ZrESkQXSCGk' \
+  -H 'session-id: string' \
   -d '{
     "customerId": "87413250",
     "siteCode": "main",
@@ -468,12 +468,12 @@ curl -i -X POST
 * Create a cart by sending a `GET` request with `create=true` parameter to the [Retrieving a cart's details by criteria](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/carts#get-cart-tenant-carts) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/cart/{tenant}/carts' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
-  -H 'saas-token: string' 
-  -H 'session-id: string' 
+curl -i -X POST \
+  'https://api.emporix.io/cart/{tenant}/carts' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -H 'saas-token: string' \
+  -H 'session-id: string' \
   -d '{
     "siteCode": "main",
     "currency": "EUR",
@@ -493,10 +493,10 @@ curl -i -X POST
 Send a request to the [Creating a new cart](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/carts#post-cart-tenant-carts) endpoint.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/cart/{tenant}/carts/{cartId}/items?siteCode=string' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/cart/{tenant}/carts/{cartId}/items?siteCode=string' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "itemYrn": "{productYrn}",
     "price": {

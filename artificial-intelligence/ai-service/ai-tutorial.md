@@ -45,7 +45,7 @@ curl -L \
       "version": 1,
       "secured": false
     }
-]
+]'
 ```
 
 ## How to generate an AI supported text for a product
@@ -140,7 +140,7 @@ curl -L \
       "en": "Complaint Agent"
     },
     "description": {
-      "de": "Agent which is responsible for reading emails and base on that resolve the customer's complaints"
+      "de": "Agent which is responsible for reading emails and base on that resolve the customer'\''s complaints"
     },
     "id": "a81bc81b-dead-4e5d-abff-90865d1e13b1"
   }'

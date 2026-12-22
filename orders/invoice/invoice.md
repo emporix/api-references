@@ -25,11 +25,11 @@ The required scopes can be found in the description of each endpoint, each clien
 Example request:
 
 ```bash
-curl --location --request POST 'https://api.emporix.io/oauth/token' 
---header 'Content-Type: application/x-www-form-urlencoded' 
---data-urlencode 'grant_type=client_credentials' 
---data-urlencode 'client_id={SET_ME}' 
---data-urlencode 'client_secret={SET_ME}' 
+curl --location --request POST 'https://api.emporix.io/oauth/token' \
+--header 'Content-Type: application/x-www-form-urlencoded' \
+--data-urlencode 'grant_type=client_credentials' \
+--data-urlencode 'client_id={SET_ME}' \
+--data-urlencode 'client_secret={SET_ME}' \
 --data-urlencode 'scope={SET_ME}'
 ```
 
@@ -64,10 +64,10 @@ To set up the invoice configuration, call the [Creating new configurations](http
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/configuration/{tenant}/configurations' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/configuration/{tenant}/configurations' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "key": "invoiceSettings",
     "secured": false,
@@ -91,10 +91,10 @@ This configuration is used to set up the format of invoice numbers. Set up the n
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  https://api.emporix.io/sequential-id/sequenceSchemas 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  https://api.emporix.io/sequential-id/sequenceSchemas \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "name": "invoiceNoSequence",
     "schemaType": "invoiceNoSequence",
@@ -122,10 +122,10 @@ Add your company logo to the invoice with the [Creating a site mixin](https://de
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' 
--H 'Authorization: Bearer ' 
--H 'Content-Type: application/json' 
+curl -i -X POST \
+'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' \
+-H 'Authorization: Bearer ' \
+-H 'Content-Type: application/json' \
 -d '{
 "testMixin": {
 "active": true,

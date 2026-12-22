@@ -30,10 +30,10 @@ When creating a free shipping coupon, set `categoryRestricted` to `false`. Do no
 {% endhint %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/coupon/{tenant}/coupons' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/coupon/{tenant}/coupons' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
   "code": "ENG2OC0",
   "name": "Winter Sale 2022",
@@ -62,10 +62,10 @@ curl -i -X POST
 To limit a coupon to a specific customer, you need to provide the customer ID in the `restrictions.validFor` array and `issuedTo` field.
 
 ```bash
-curl -i -X POST 
- 'https://api.emporix.io/coupon/{tenant}/coupons' 
- -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
- -H 'Content-Type: application/json' 
+curl -i -X POST \
+ 'https://api.emporix.io/coupon/{tenant}/coupons' \
+ -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+ -H 'Content-Type: application/json' \
  -d '{
    "code": "ENG2OC0",
    "name": "Winter Sale 2022",
@@ -100,10 +100,10 @@ curl -i -X POST
 To limit a coupon to a specific category, you need to set the `categoryRestricted` parameter to `true` and provide the category ID in the `restrictions.includedCategories` array.
 
 ```bash
-curl -i -X POST 
- 'https://api.emporix.io/coupon/{tenant}/coupons' 
- -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
- -H 'Content-Type: application/json' 
+curl -i -X POST \
+ 'https://api.emporix.io/coupon/{tenant}/coupons' \
+ -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+ -H 'Content-Type: application/json' \
  -d '{
    "code": "ENG2OC0",
    "name": "Winter Sale 2022",
@@ -182,10 +182,10 @@ To update an existing coupon, you need to send a request to the [Partially updat
 {% endcontent-ref %}
 
 ```bash
-curl -i -X PATCH 
-  'https://api.emporix.io/coupon/{tenant}/coupons/{code}' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PATCH \
+  'https://api.emporix.io/coupon/{tenant}/coupons/{code}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "name": "Winter Sale 2022",
     "description": "",
@@ -235,10 +235,10 @@ In the following example, we are changing the maximum number of coupons that can
 {% endcontent-ref %}
 
 ```bash
-curl -i -X PUT 
-  'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PUT \
+  'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "key": "maxNumberOfCouponsPerCart",
     "secured": false,
@@ -262,10 +262,10 @@ If you want to apply more than one coupon to a cart, you need to send a separate
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/cart/{tenant}/carts/{cartId}/discounts' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/cart/{tenant}/carts/{cartId}/discounts' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "code": "CVMTRE"
   }'
@@ -339,10 +339,10 @@ Redeem a coupon on behalf of a customer by sending a request to the [Redeeming t
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/coupon/{tenant}/coupons/{code}/redemptions' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/coupon/{tenant}/coupons/{code}/redemptions' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "customerNumber": "CustomerId",
     "orderTotal": {
@@ -375,8 +375,8 @@ First, check if your `couponSettings` mixin has already been configured by sendi
 {% endcontent-ref %}
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' 
+curl -i -X GET \
+  'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -391,10 +391,10 @@ In this case, to configure referral coupons, you need to send a request to the [
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "testMixin": {
       "active": true,
@@ -429,10 +429,10 @@ In this case, to configure referral coupons, you need to send a request to the [
 {% endcontent-ref %}
 
 ```bash
-curl -i -X PATCH 
-  'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PATCH \
+  'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "active": true
   }'
@@ -451,8 +451,8 @@ First, check if your `emailTemplates` have already been configured by sending a 
 {% endcontent-ref %}
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' 
+curl -i -X GET \
+  'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -467,10 +467,10 @@ In this case, to configure referral email templates, you need to send a request 
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/configuration/{tenant}/configurations' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/configuration/{tenant}/configurations' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
   "key": "emailTemplates",
   "secured": false,
@@ -532,10 +532,10 @@ To add referral email templates to an existing `emailTemplates` configuration, y
 {% endcontent-ref %}
 
 ```bash
-curl -i -X PUT 
-  'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PUT \
+  'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "key": "emailTemplates",
     "secured": false,
@@ -579,8 +579,8 @@ To manually generate a referral coupon for a specific customer, you need to send
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/coupon/{tenant}/referral-coupons/{customerNumber}' 
+curl -i -X POST \
+  'https://api.emporix.io/coupon/{tenant}/referral-coupons/{customerNumber}' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 

@@ -84,8 +84,8 @@ To retrieve your tenant's language configuration, send a request to the [Retriev
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' \
   --header 'Accept: */*'
 ```
 
@@ -104,10 +104,10 @@ Language IDs in the request body must be compliant with the [IETF BCP-47 standar
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request PUT 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/project_lang' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/project_lang' \
+  --header 'Content-Type: application/json' \
   --data '{
     "key": "project_lang",
     "secured": false,
@@ -127,8 +127,8 @@ To retrieve a particular site's language configuration, send a request to the [R
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' 
+curl -L \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
   --header 'Accept: */*'
 ```
 
@@ -147,10 +147,10 @@ Language codes must be compliant with the [IETF BCP-47 standard](https://en.wiki
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request PATCH 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PATCH \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "defaultLanguage": "fr-ca",
     "languages": [

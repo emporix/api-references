@@ -40,12 +40,12 @@ To create a new cart, send a request to the [Creating a new cart](https://develo
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/cart/{tenant}/carts' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
-  -H 'saas-token: string' 
-  -H 'session-id: string' 
+curl -i -X POST \
+  'https://api.emporix.io/cart/{tenant}/carts' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -H 'saas-token: string' \
+  -H 'session-id: string' \
   -d '{
     "siteCode": "main",
     "currency": "EUR",
@@ -550,10 +550,10 @@ To merge an anonymous cart with a customer cart, send a request to the [Merging 
 
 ```bash
 curl -i -X POST \
-  'https://api.emporix.io/cart/{tenant}/carts/{cartId}/merge' 
-  -H 'Accept-Language: *' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+  'https://api.emporix.io/cart/{tenant}/carts/{cartId}/merge' \
+  -H 'Accept-Language: *' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
   "carts": [
     " "
@@ -595,10 +595,10 @@ Once external pricing is enabled, you can add a product that is available within
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/cart/{tenant}/carts/{cartId}/items?siteCode=string' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/cart/{tenant}/carts/{cartId}/items?siteCode=string' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "itemYrn": "urn:yaas:saasag:caasproduct:product:mytenant;1600A016BF",
     "price": {
@@ -645,10 +645,10 @@ To add a product outside Commerce Engine, send the request to the Adding a produ
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/cart/{tenant}/carts/{cartId}/items?siteCode={siteCode}' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/cart/{tenant}/carts/{cartId}/items?siteCode={siteCode}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "price": {
       "effectiveAmount": 49.99,
@@ -694,10 +694,10 @@ To add a custom fee to the cart, send the request to the [Adding a product to ca
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/cart/{tenant}/carts/{cartId}/items?siteCode=string' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/cart/{tenant}/carts/{cartId}/items?siteCode=string' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "itemYrn": "{productYrn}",
     "price": {
@@ -744,11 +744,11 @@ To apply an external discount to a cart, use the `externalDiscounts` attribute w
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
 ```bash
-curl -L 
-  --request PUT 
-  --url 'https://api.emporix.io/cart/{tenant}/carts/{cartId}' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/cart/{tenant}/carts/{cartId}' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "externalDiscounts": [
         {
@@ -794,11 +794,11 @@ Use the `externalDiscounts` attribute when adding an item to the cart or updatin
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/cart/{tenant}/carts/{cartId}/items?siteCode=text' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/cart/{tenant}/carts/{cartId}/items?siteCode=text' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "externalDiscounts": [
         {

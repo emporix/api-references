@@ -54,10 +54,10 @@ For the configuration steps (tenant setup, data import, and customer setup), the
 To obtain proper access, send the authorization request to the [Requesting a service access token](https://developer.emporix.io/api-documentation/api-guides/authentication/oauth-service/api-reference/service-access-token) endpoint.
 
 ```bash
-curl --location 'https://api.emporix.io/oauth/token' 
---header 'Content-Type: application/x-www-form-urlencoded' 
---data-urlencode 'grant_type=client_credentials' 
---data-urlencode 'client_id={{client_id}}' 
+curl --location 'https://api.emporix.io/oauth/token' \
+--header 'Content-Type: application/x-www-form-urlencoded' \
+--data-urlencode 'grant_type=client_credentials' \
+--data-urlencode 'client_id={{client_id}}' \
 --data-urlencode 'client_secret={{client_secret}}'
 ```
 
@@ -834,12 +834,12 @@ Creating a cart operation gathers the customer's session details, including for 
 Use the `deliveryWindow` values from the delivery times response.
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/cart/{{tenant}}/carts' 
-  -H 'Authorization: Bearer <CUSTOMER_TOKEN>' 
-  -H 'Content-Type: application/json' 
-  -H 'saas-token: string' 
-  -H 'session-id: string' 
+curl -i -X POST \
+  'https://api.emporix.io/cart/{{tenant}}/carts' \
+  -H 'Authorization: Bearer <CUSTOMER_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -H 'saas-token: string' \
+  -H 'session-id: string' \
   -d '{
     "customerId": "C0001",
     "siteCode": "PL",
