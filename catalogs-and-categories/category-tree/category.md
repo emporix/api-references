@@ -34,7 +34,7 @@ Looking for more info on localization? Check out [Standard practices](../../stan
 If you want to create a root category, choose one from the following:
 
 * Omit the `parentId` element.
-* Set the `parentId` element to `"null"`.
+* Set the `parentId` element to `null`, without quotation marks.
 * Set the `parentId` element to `"root"`.
 
 If you want to create a subcategory, include the `parentId` of the root category in the request body.

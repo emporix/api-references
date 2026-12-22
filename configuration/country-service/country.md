@@ -136,15 +136,17 @@ curl -L \
   --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
   --header 'Content-Type: application/json' \
   --data '{
-    "defaultLanguage": "en"
+    "defaultLanguage": "en",
     "homeBase": {
-    "address": {
-      "street": "Platz der Republik",
-      "streetNumber": "1",
-      "zipCode": "11011",
-      "city": "Berlin",
-      "country": "DE",
-      "state": "Berlin"
+      "address": {
+        "street": "Platz der Republik",
+        "streetNumber": "1",
+        "zipCode": "11011",
+        "city": "Berlin",
+        "country": "DE",
+        "state": "Berlin"
+      }
+    }
   }'
 ```
  

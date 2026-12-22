@@ -233,8 +233,7 @@ curl -i -X POST \
     "name": "invoiceNoSequence",
     "schemaType": "invoiceNoSequence",
     "preText": "meinMAKLERstore-__vendorName__",
-    "postText":"-__year__-__month__
-
+    "postText": "-__year__-__month__",
     "maxValue": 999999999,
     "numberOfDigits": 6,
     "startValue": 10000,

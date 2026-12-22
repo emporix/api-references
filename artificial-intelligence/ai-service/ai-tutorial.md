@@ -900,7 +900,7 @@ Choose the chat endpoint based on how you want to receive the agent's response:
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   -d '{
       "agentId": "complaint-agent",
-      "message": Find the details of the customer order \"EON1243\"."
+      "message": "Find the details of the customer order \"EON1243\"."
   }'
   ```
 

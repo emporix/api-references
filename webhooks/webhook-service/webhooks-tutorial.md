@@ -75,26 +75,28 @@ curl -i -X PATCH \
   'https://api.emporix.io/webhook/{tenant}/event-subscriptions' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   -H 'Content-Type: application/json' \
-  -d '{
-    "eventType": "catalog.created",
-    "action": "SUBSCRIBE",
-    "fieldsToSubscribe": [
-      "name"
-    ],
-    "fieldsToUnsubscribe": [
-      "description"
-    ],
-    "metadata": {
-      "version": 1
+  -d '[
+    {
+      "eventType": "catalog.created",
+      "action": "SUBSCRIBE",
+      "fieldsToSubscribe": [
+        "name"
+      ],
+      "fieldsToUnsubscribe": [
+        "description"
+      ],
+      "metadata": {
+        "version": 1
+      }
+    },
+    {
+      "eventType": "catalog.updated",
+      "action": "SUBSCRIBE",
+      "metadata": {
+        "version": 1
+      }
     }
-  },
-  {
-    "eventType": "catalog.updated",
-    "action": "SUBSCRIBE",
-    "metadata": {
-      "version": 1
-    }
-  }'
+  ]'
 ```
 
 **Learn about the `index.item-updated` event's specific behavior:**

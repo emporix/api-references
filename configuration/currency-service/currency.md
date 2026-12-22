@@ -134,12 +134,13 @@ curl -L \
     "key": "project_curr",
     "secured": false,
     "value": [
-    {
-      "id": "PLN",
-      "label": "Polish zloty",
-      "default": "true",
-      "required": "true"
-    }
+      {
+        "id": "PLN",
+        "label": "Polish zloty",
+        "default": "true",
+        "required": "true"
+      }
+    ],
     "version": 1
   }'
 ```
@@ -180,7 +181,7 @@ curl -L \
   --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
   --header 'Content-Type: application/json' \
   --data '{
-    "defaultLanguage": "en"
+    "defaultLanguage": "en",
     "currency": "PLN"
   }'
 ```

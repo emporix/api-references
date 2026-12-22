@@ -67,7 +67,7 @@ curl -L \
   --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
   --header 'Content-Type: application/json' \
   --data '{
-    "defaultLanguage": "en"
+    "defaultLanguage": "en",
     "shipToCountries": [
       "AT",
       "CH",
@@ -325,7 +325,7 @@ curl -L \
       "secured": false,
       "value": "",
       "version": 1
-    },
+    }
   ]'
 ```
 

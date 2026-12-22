@@ -2538,13 +2538,22 @@ components:
       description: Flag indicating whether the product has been published or not.
       default: false
     salePricesData:
-      type: array
-      items:
-        $ref: '#/components/schemas/salePrice'
-    salePrice:
+      type: object
       description: Mixins of the `salePricesData`.
       properties:
-        salePricesAmount:
+        salePrices:
+          type: array
+          nullable: true
+          description: List of sale prices for the product.
+          items:
+            $ref: '#/components/schemas/salePrice'
+    salePrice:
+      type: object
+      description: A single sale price of the product.
+      required:
+        - salePriceAmount
+      properties:
+        salePriceAmount:
           type: number
           description: The sale price for the product.
         salePriceStart:
