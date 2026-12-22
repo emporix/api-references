@@ -130,11 +130,10 @@ To update the existing product with brand information, you need to send a reques
 curl -i -X PATCH 
   'https://api.emporix.io/product/{tenant}/products/{productId}?skipVariantGeneration=false&doIndex=true' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
   -H 'Content-Type: application/json' 
   -d '{
-    "published": true
-    "brandId":"123e06ecf0452c2d6c0b81392"
+    "published": true,
+    "brandId": "123e06ecf0452c2d6c0b81392"
   }'
 ```
  

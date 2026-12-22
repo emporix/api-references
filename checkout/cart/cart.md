@@ -551,11 +551,9 @@ To merge an anonymous cart with a customer cart, send a request to the [Merging 
 ```bash
 curl -i -X POST \
   'https://api.emporix.io/cart/{tenant}/carts/{cartId}/merge' 
-  -H 'Accept-Language: string' 
+  -H 'Accept-Language: *' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
   -H 'Content-Type: application/json' 
-  -H 'languages: string' 
   -d '{
   "carts": [
     " "

@@ -87,7 +87,7 @@ To create a new price model, you need to send a request to the [Creating a new p
 curl -i -X POST 
   'https://api.emporix.io/price/{tenant}/priceModels' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
+  -H 'Content-Language: *' 
   -H 'Content-Type: application/json' 
   -d '{
       "includesTax": true,
@@ -136,7 +136,7 @@ Price models that use the basic pricing strategy have one tier. To retrieve its 
 ```bash
 curl -i -X GET 
   'https://api.emporix.io/price/{tenant}/priceModels/{priceModelId}' 
-  -H 'Accept-Language: string' 
+  -H 'Accept-Language: *' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -156,7 +156,6 @@ To define a new price for a product, you need to send a request to the [Creating
 curl -i -X POST 
   'https://api.emporix.io/price/{tenant}/prices' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
   -H 'Content-Type: application/json' 
   -d '{
     "id": "6245aa0a78a8576e338fa9c4",
@@ -493,7 +492,7 @@ Make sure to set a value for the `currency` field in the request body. Otherwise
 curl -i -X POST 
   'https://api.emporix.io/price/{tenant}/price-lists' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
+  -H 'Content-Language: *' 
   -H 'Content-Type: application/json' 
   -d '{
     "name": {
@@ -733,7 +732,7 @@ Create a sample product through the [Creating a new product](https://developer.e
 curl -i -X POST 
   'https://api.emporix.io/product/{tenant}/products?skipVariantGeneration=false&doIndex=true' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
+  -H 'Content-Language: *' 
   -H 'Content-Type: application/json' 
   -d '{
     "name": {
@@ -745,29 +744,20 @@ curl -i -X POST
     },
     "published": true,
     "taxClasses": {
-      "EN": "STANDARD",
       "DE": "STANDARD"
     },
     "productType": "BASIC",
-    "template": {
-      "id": "634cea2740033d7c2e7b03a8",
-      "version": 1
-    },
-    "relatedItems": [
-      {
-        "refId": "634cea2740033d7c2e7b03a9",
-        "type": "CONSUMABLE"
-      }
-    ],
     "mixins": {
-      "salePricesData": [
-        {
-          "salePriceStart": "2021-07-20T22:00:00.000+0000",
-          "salePriceAmount": 6.7,
-          "salePriceEnd": "2021-07-25T21:59:59.000+0000",
-          "enabled": false
-        }
-      ],
+      "salePricesData": {
+        "salePrices": [
+          {
+            "salePriceStart": "2021-07-20T22:00:00.000Z",
+            "salePriceAmount": 6.7,
+            "salePriceEnd": "2021-07-25T21:59:59.000Z",
+            "enabled": false
+          }
+        ]
+      },
       "productCustomAttributes": {
         "pricingMeasurePrice": 13,
         "unitPricingMeasure": {
@@ -813,7 +803,7 @@ Start with defining a price model with [Creating a price model](https://develope
 curl -i -X POST 
   'https://api.emporix.io/price/{tenant}/priceModels' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
+  -H 'Content-Language: *' 
   -H 'Content-Type: application/json' 
   -d '{
     "includesTax": true,
@@ -855,7 +845,7 @@ Now, retrieve the automatically-generated ID of the pricing tier, use the [Retri
 ```bash
 curl -i -X GET 
   'https://api.emporix.io/price/{tenant}/priceModels/{priceModelId}' 
-  -H 'Accept-Language: string' 
+  -H 'Accept-Language: *' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -871,7 +861,6 @@ Once you know the tier ID, define a price for the bananas, use the [Creating a n
 curl -i -X POST 
   'https://api.emporix.io/price/{tenant}/prices' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
   -H 'Content-Type: application/json' 
   -d '{
     "id": "6245aa0a78a8576e338fa9c4",
@@ -904,7 +893,7 @@ Then, define a price model where the price per kilogram changes based on the ord
 curl -i -X POST 
   'https://api.emporix.io/price/{tenant}/priceModels' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
+  -H 'Content-Language: *' 
   -H 'Content-Type: application/json' 
   -d '{
     "name": {
@@ -950,7 +939,7 @@ Now, retrieve the automatically-generated IDs of the pricing tiers, use the [Ret
 ```bash
 curl -i -X GET 
   'https://api.emporix.io/price/{tenant}/priceModels/{priceModelId}' 
-  -H 'Accept-Language: string' 
+  -H 'Accept-Language: *' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -960,7 +949,6 @@ Once you know the tier IDs, define another price for the bananas, use the [Creat
 curl -i -X POST 
   'https://api.emporix.io/price/{tenant}/prices' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
   -H 'Content-Type: application/json' 
   -d '{
     "id": "6245aa0a78a8576e338fa9c4",
@@ -1077,7 +1065,7 @@ Define sales tax rates for the desired country by sending a request to the [Crea
 curl -i -X POST 
   'https://api.emporix.io/tax/{tenant}/taxes' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
+  -H 'Content-Language: *' 
   -H 'Content-Type: application/json' 
   -d '{
   "location": {
@@ -1137,7 +1125,6 @@ To update a product with applicable tax classes, send a request to the [Partiall
 curl -i -X PATCH 
   'https://api.emporix.io/product/{tenant}/products/{productId}?skipVariantGeneration=false&doIndex=true' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
   -H 'Content-Type: application/json' 
   -d '{
    "published": true,

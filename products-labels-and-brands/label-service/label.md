@@ -93,10 +93,9 @@ To specify a brand for a product, you need to provide the `labelId` field on pro
 curl -i -X PATCH 
   'https://api.emporix.io/product/{tenant}/products/{productId}?skipVariantGeneration=false&doIndex=true' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
   -H 'Content-Type: application/json' 
   -d '{
-    "published": true
+    "published": true,
     "labelIds": ["66fe65e83132e30001e6be29"]
   }'
 ```

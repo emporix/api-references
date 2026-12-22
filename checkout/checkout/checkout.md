@@ -88,7 +88,7 @@ Send a request to the [Creating a new tax configuration](https://developer.empor
 curl -i -X POST 
   'https://api.emporix.io/tax/{tenant}/taxes' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
+  -H 'Content-Language: *' 
   -H 'Content-Type: application/json' 
   -d '{
     "location": {
@@ -323,7 +323,7 @@ Send a request to the [Creating a new price model](https://developer.emporix.io/
 curl -i -X POST 
   'https://api.emporix.io/price/{tenant}/priceModels' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
+  -H 'Content-Language: en' 
   -H 'Content-Type: application/json' 
   -d '{
     "includesTax": true,
@@ -358,7 +358,6 @@ Send a request to the [Creating a new price](https://developer.emporix.io/api-do
 curl -i -X POST 
   'https://api.emporix.io/price/{tenant}/prices' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
   -H 'Content-Type: application/json' 
   -d '{
     "id": "6245aa0a78a8576e338fa9c4",
@@ -378,15 +377,15 @@ curl -i -X POST
     },
     "tierValues": [
       {
-        "id": "{{priceModelId}}"
+        "id": "{{priceModelId}}",
         "priceValue": 15.99
       },
       {
-        "id": "{{priceModelId}}"
+        "id": "{{priceModelId}}",
         "priceValue": 14.99
       },
       {
-        "id": "{{priceModelId}}"
+        "id": "{{priceModelId}}",
         "priceValue": 13.99
       }
     ]

@@ -49,7 +49,7 @@ Send the request to the [Creating a fee](https://developer.emporix.io/api-docume
 curl -i -X POST 
   'https://api.emporix.io/fee/{tenant}/fees' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
+  -H 'Content-Language: *' 
   -H 'Content-Type: application/json' 
   -d '{
     "name": {
@@ -147,7 +147,7 @@ Send the request to the [Creating a fee](https://developer.emporix.io/api-docume
 curl -i -X POST 
   'https://api.emporix.io/fee/{tenant}/fees' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
+  -H 'Content-Language: *' 
   -H 'Content-Type: application/json' 
   -d '{
     "name": {
@@ -180,9 +180,14 @@ To connect the fee to the specific payment type, create the item fee by sending 
 curl -i -X POST 
   'https://api.emporix.io/fee/{tenant}/itemFees' 
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
-  -H 'Content-Type: application:json' 
-  -d '[object Object]'
+  -H 'Content-Type: application/json' 
+  -d '{
+    "siteCode": "main",
+    "itemYrn": "{{itemYrn}}",
+    "feeIds": [
+      "{{feeId}}"
+    ]
+  }'
 ```
 
 Note that the part of `itemYrn` contains the payment mode `code` which is identical with the fee `code`.

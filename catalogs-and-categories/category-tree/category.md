@@ -58,7 +58,7 @@ curl -L \
   --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
-    "parentId": "056bcaf6-66b8-4ddd-9489-65c5f6449e74",
+    "parentId": "root",
     "localizedName": {
       "en": "Floor Care",
       "de": "Bodenpflege"
