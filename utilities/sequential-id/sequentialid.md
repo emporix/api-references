@@ -191,7 +191,7 @@ Now, you can generate the order IDs that follow the new schema. To create a sequ
 ```bash
 curl -i -X POST \
 'https://api.emporix.io/sequential-id/{tenant}/schemas/types/{schemaType}/nextId?siteCode=string' \
--H 'Authorization: Bearer ' \
+-H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
 -H 'Content-Type: application/json' \
 -d '{
 "sequenceKey": "2025-05",

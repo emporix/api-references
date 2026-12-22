@@ -806,7 +806,7 @@ To allow your customers to authorize themselves, enable the [Logging in a custom
 curl -L \
   --request POST \
   --url 'https://api.emporix.io/customer/{{tenant}}/login' \
-  --header 'Authorization: Bearer {{ANONYMOUS_TOKEN}}' \
+  --header 'Authorization: Bearer {{ANONYMOUS_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
     "email": "j.nowak@thermo.com",
@@ -836,7 +836,7 @@ Use the `deliveryWindow` values from the delivery times response.
 ```bash
 curl -i -X POST \
   'https://api.emporix.io/cart/{{tenant}}/carts' \
-  -H 'Authorization: Bearer <CUSTOMER_TOKEN>' \
+  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' \
   -H 'Content-Type: application/json' \
   -H 'saas-token: string' \
   -H 'session-id: string' \
@@ -873,7 +873,7 @@ Use the product `yrn` and price `id` created earlier.
 ```bash
 curl -i -X POST \
   'https://api.emporix.io/cart/{{tenant}}/carts/{{cartId}}/items?siteCode=PL' \
-  -H 'Authorization: Bearer <CUSTOMER_TOKEN>' \
+  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' \
   -H 'Content-Type: application/json' \
   -d '{
     "itemYrn": "{{productYrn}}",
@@ -933,7 +933,7 @@ To enable checkout operation on your storefront, use the [Triggering a checkout]
 ```bash
 curl -i -X POST \
   'https://api.emporix.io/checkout/{{tenant}}/checkouts/order?siteCode=PL' \
-  -H 'Authorization: Bearer <CUSTOMER_TOKEN>' \
+  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' \
   -H 'Content-Type: application/json' \
   -H 'saas-token: string' \
   -d '{

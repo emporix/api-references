@@ -66,7 +66,7 @@ With the employee token, call the [Creating a shopping list](https://developer.e
 curl -L \
   --request POST \
   --url 'https://api.emporix.io/shoppinglist/{tenant}/shopping-lists' \
-  --header 'Authorization: Bearer {EMPLOYEE_TOKEN}' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
     "customerId": "C120043",
@@ -127,7 +127,7 @@ Authenticate with the `CustomerAccessToken` from the previous step and call the 
 curl -L \
   --request POST \
   --url 'https://api.emporix.io/shoppinglist/{tenant}/shopping-lists' \
-  --header 'Authorization: Bearer {CUSTOMER_TOKEN}' \
+  --header 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
     "name": "holiday-menu",
@@ -168,7 +168,7 @@ Use the [Retrieving a shopping list](https://developer.emporix.io/api-documentat
 curl -L \
   --request GET \
   --url 'https://api.emporix.io/shoppinglist/{tenant}/shopping-lists' \
-  --header 'Authorization: Bearer {ACCESS_TOKEN}'
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
 The response is an array where each entry contains the `customerId`, the list `name`, and its `items`.
@@ -189,7 +189,7 @@ To edit a customer’s list, call the [Updating a customer shopping list](https:
 curl -L \
   --request PUT \
   --url 'https://api.emporix.io/shoppinglist/{tenant}/shopping-lists/{customerId}?name=holiday-menu' \
-  --header 'Authorization: Bearer {ACCESS_TOKEN}' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
     "name": "holiday-menu",

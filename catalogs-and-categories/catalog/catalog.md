@@ -28,7 +28,7 @@ You can assign categories to a catalog when creating or updating the catalog. Th
 ### Create a catalog
 
 {% hint style="warning" %}
-Catalog names and descriptions are localized. When creating a new catalog, you must provide the catalog name and description as maps of language codes to values.
+Catalog names and descriptions are localized. When creating a new catalog, you must provide the catalog name and description as maps of language codes to values. Each language that you use must be configured for your tenant.
 
 Looking for more info on localization? Check out [_Standard practices_](../../standard-practices/translations.md).
 {% endhint %}
@@ -48,10 +48,12 @@ curl -i -X POST \
   -H 'Content-Type: application/json' \
   -d '{
   "name": {
-    "en": "Grocery catalog"
+    "en": "Grocery catalog",
+    "de": "Lebensmittelkatalog"
   },
   "description": {
-    "en": "Catalog of grocery products."
+    "en": "Catalog of grocery products.",
+    "de": "Katalog von Lebensmittelprodukten."
   },
   "visibility": {
     "visible": false,
@@ -86,13 +88,16 @@ curl -i -X POST \
   -H 'Content-Type: application/json' \
   -d '{
     "localizedName": {
-      "en": "Floor Care"
+      "en": "Floor Care",
+      "de": "Bodenpflege"
     },
     "localizedDescription": {
-      "en": "Floor Care"
+      "en": "Floor Care",
+      "de": "Bodenpflege"
     },
     "localizedSlug": {
-      "en": "Floor-Care"
+      "en": "Floor-Care",
+      "de": "Bodenpflege"
     },
     "ecn": [
       "AX6784",

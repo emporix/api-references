@@ -124,7 +124,7 @@ Add your company logo to the invoice with the [Creating a site mixin](https://de
 ```bash
 curl -i -X POST \
 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' \
--H 'Authorization: Bearer ' \
+-H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
 -H 'Content-Type: application/json' \
 -d '{
 "testMixin": {
