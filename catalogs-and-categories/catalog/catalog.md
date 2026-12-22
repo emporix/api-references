@@ -68,7 +68,7 @@ curl -i -X POST \
 
 ### Create a category
 
-Only root categories can be assigned to a catalog. To create a root category, omit the `parentId` field from the request body.
+Only [root categories](../category-tree/category.md#how-to-create-a-category) can be assigned to a catalog. To create a root category, omit the `parentId` field from the request body.
 
 {% hint style="warning" %}
 For more information, check out [_How to create a category_](../category-tree/category.md/#how-to-create-a-category).
