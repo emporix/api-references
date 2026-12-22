@@ -51,6 +51,8 @@ The `localizedSlug` field must not contain any diacritics.
 [api-reference](../../catalogs-and-categories/category-tree/api-reference/)
 {% endcontent-ref %}
 
+The following example creates a subcategory. Replace `{{parentCategoryId}}` with the ID of an existing category. To create a root category instead, remove the `parentId` field.
+
 ```bash
 curl -L \
   --request POST \
@@ -58,7 +60,7 @@ curl -L \
   --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
-    "parentId": "root",
+    "parentId": "{{parentCategoryId}}",
     "localizedName": {
       "en": "Floor Care",
       "de": "Bodenpflege"
