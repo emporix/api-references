@@ -25,6 +25,35 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="new-feature" %}
+
+## Schema Service - `minLength` and `maxLength` for `TEXT` attributes
+
+##### Overview
+
+Schema attributes of type `TEXT` now support the optional `minLength` and `maxLength` properties that limit the number of characters of a value, counted as Unicode code points. You can set one limit or both. For a localized `TEXT` attribute, the limits apply to the value in each language. For a list of text, provide the limits in `arrayType` and they apply to each item. For `TEXT` attributes inside an `OBJECT` attribute, provide the limits on the nested attribute.
+
+The service returns `400` for an invalid limit: a negative or non-integer value, a value above `2147483647`, `minLength` greater than `maxLength`, or a limit on an attribute that is not of `TEXT` type, including `ARRAY` and `OBJECT` attributes. To remove a limit, omit it when you update the schema. A new limit applies to custom instances that refer to the new schema version. Stored values are not revalidated.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Creating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas) | Accepts `minLength` and `maxLength` on `TEXT` attributes and in `arrayType` in the request. |
+| [Updating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#put-schema-tenant-schemas-id) | Accepts `minLength` and `maxLength` on `TEXT` attributes and in `arrayType` in the request. |
+| [Retrieving a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#get-schema-tenant-schemas-id) | Returns `minLength` and `maxLength` on `TEXT` attributes and in `arrayType` in the response. |
+| [Retrieving all schemas](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#get-schema-tenant-schemas) | Returns `minLength` and `maxLength` on `TEXT` attributes and in `arrayType` in the response. |
+| [Providing a file](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas-file) | Reads `minLength` and `maxLength` from the uploaded JSON Schema file, including text nested in `OBJECT` attributes, and returns them in the response. Rejects the whole file with `400` when a limit is negative, not an integer, or greater than `2147483647`. |
+| [Creating a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances) | Rejects with `400` a value outside the `minLength` or `maxLength` of the schema. The message names the field and, for localized text, the language. |
+| [Upserting a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#put-schema-tenant-custom-entities-type-instances-id) | Rejects with `400` a value outside the `minLength` or `maxLength` of the schema, with the same message as when creating. |
+| [Patching a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#patch-schema-tenant-custom-entities-type-instances-id) | Rejects with `400` a value outside the `minLength` or `maxLength` of the schema, with the same message as when creating. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-21" tags="new-feature" %}
 
 ## AI Service - built-in Emporix documentation tool
