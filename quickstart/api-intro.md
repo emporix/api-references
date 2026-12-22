@@ -83,7 +83,7 @@ Some endpoints do not require any scopes as they are implicitly readable. -->
 
 Authorized tenant administrators can request audit logs for their tenant by contacting the [Emporix Support Team](mailto:support@emporix.com).
 
-Audit logs provided by the Support Team are retained for 712 days and provide information about create, update, and delete operations. Each record contains the tenant identifier, timestamp, operation type, and the identifier of the user who performed the action.
+These audit logs are retained for 712 days and provide information about create, update, and delete operations. Each record contains the tenant identifier, timestamp, operation type, and the identifier of the user who performed the action.
 
 This retention period does not apply to the change history available in the Management Dashboard and through the [Audit Logs (Changelog) Service](../utilities/audit-logs-changelog/README.md).
 
