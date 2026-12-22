@@ -63,7 +63,7 @@ curl -i -X POST 'https://api.emporix.io/oauth/token' \
   -d 'client_id={{client_id}}' \
   -d 'client_secret={{client_secret}}' \
   -d 'grant_type=client_credentials' \
-  -d 'scope=category.category_manage category.category_publish category.category_read_unpublished category.category_unpublish \
+  -d 'scope=category.category_manage category.category_publish category.category_read_unpublished category.category_unpublish'
 ```
 
 Replace `{client_id}` and `{client_secret}` with your actual values.

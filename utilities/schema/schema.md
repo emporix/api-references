@@ -33,11 +33,11 @@ To extend the product entity in Management Dashboard with some industry-specific
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/schema/{tenant}/schemas' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/schema/{tenant}/schemas' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "name": {
       "en": "Product Custom Attributes"
@@ -116,9 +116,9 @@ Retrieve the created schema to get the schema URL by calling the [Retrieving a s
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/schema/{tenant}/schemas/{id}' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/schema/{tenant}/schemas/{id}' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
@@ -705,12 +705,12 @@ Note that the fields of types that are not supported by default are not displaye
 CURL request example:
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/schema/{tenant}/references' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: multipart/form-data' 
-  --form 'file=[object Object]' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/schema/{tenant}/references' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: multipart/form-data' \
+  --form 'file=[object Object]' \
   --form 'body=[object Object]'
 ```
 

@@ -168,7 +168,7 @@ curl -i -X PATCH \
         "deliveryOptions": "{{schemaURL}}"
       }
     }
-  }
+  }'
 ```
 
 ## Site-aware mixins

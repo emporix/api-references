@@ -68,8 +68,8 @@ To retrieve your tenant's country configuration, you need to send a request to t
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' \
   --header 'Accept: */*'
 ```
 
@@ -88,10 +88,10 @@ The value in the request body must be compliant with the [ISO 3166-1 alpha-2 sta
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request PUT 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "key": "project_country",
     "secured": false,
@@ -111,8 +111,8 @@ To retrieve a particular site's country configuration, you need to send a reques
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' 
+curl -L \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
   --header 'Accept: */*'
 ```
 
@@ -131,20 +131,22 @@ The country code must be compliant with the [ISO 4217 standard](https://en.wikip
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request PATCH 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PATCH \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
+  --header 'Content-Type: application/json' \
   --data '{
-    "defaultLanguage": "en"
+    "defaultLanguage": "en",
     "homeBase": {
-    "address": {
-      "street": "Platz der Republik",
-      "streetNumber": "1",
-      "zipCode": "11011",
-      "city": "Berlin",
-      "country": "DE",
-      "state": "Berlin"
+      "address": {
+        "street": "Platz der Republik",
+        "streetNumber": "1",
+        "zipCode": "11011",
+        "city": "Berlin",
+        "country": "DE",
+        "state": "Berlin"
+      }
+    }
   }'
 ```
  

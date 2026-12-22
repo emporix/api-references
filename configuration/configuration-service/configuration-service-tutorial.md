@@ -177,18 +177,18 @@ To retrieve a list of all tenant configurations, send a request to the [Retrievi
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
 You can also filter configurations by specific keys using the `keys` query parameter, for example:
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations?keys=project_lang' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations?keys=project_lang' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
@@ -203,18 +203,18 @@ To retrieve a specific tenant configuration by its key, send a request to the [R
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
 **Example:** Retrieving the language configuration
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/project_lang' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/project_lang' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
@@ -242,11 +242,11 @@ To create new tenant configurations, send a request to the [Creating configurati
 **Example:** Creating multiple configurations at once
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '[
     {
       "key": "project_country",
@@ -266,11 +266,11 @@ curl -L
 **Example:** Creating invoice settings configuration
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '[
     {
       "key": "invoiceSettings",
@@ -288,11 +288,11 @@ curl -L
 **Example:** Enabling recreation of deleted customers
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '[
     {
       "key": "enableRecreationOfDeletedCustomer",
@@ -328,11 +328,11 @@ To update an existing tenant configuration, send a request to the [Updating a co
 **Example:** Updating the country configuration
 
 ```bash
-curl -L 
-  --request PUT 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/project_country' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/project_country' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "key": "project_country",
     "secured": false,
@@ -348,11 +348,11 @@ The `key` in the request body must match the `propertyKey` in the URL path. Also
 **Example:** Updating customer redirect URLs
 
 ```bash
-curl -L 
-  --request PUT 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/customer.deletion.redirecturl' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/customer.deletion.redirecturl' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "key": "customer.deletion.redirecturl",
     "secured": false,
@@ -384,11 +384,11 @@ Switch the scope only on a tenant without live customers, for example a test or 
 **Example:** Updating tax configuration
 
 ```bash
-curl -L 
-  --request PUT 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/taxConfiguration' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/taxConfiguration' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "key": "taxConfiguration",
     "secured": false,
@@ -407,11 +407,11 @@ curl -L
 **Example:** Updating packaging configuration
 
 ```bash
-curl -L 
-  --request PUT 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/packagingConf' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/packagingConf' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "key": "packagingConf",
     "secured": false,
@@ -435,11 +435,11 @@ curl -L
 **Example:** Updating storefront settings
 
 ```bash
-curl -L 
-  --request PUT 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/storefront.host' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/storefront.host' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "key": "storefront.host",
     "secured": false,
@@ -451,11 +451,11 @@ curl -L
 **Example:** Updating email notification settings
 
 ```bash
-curl -L 
-  --request PUT 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/cust.notification.email.from' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/cust.notification.email.from' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "key": "cust.notification.email.from",
     "secured": false,
@@ -475,9 +475,9 @@ To delete a tenant configuration, send a request to the [Deleting a configuratio
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request DELETE 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' 
+curl -L \
+  --request DELETE \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' \
   --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -496,9 +496,9 @@ To retrieve a list of available clients for your tenant, send a request to the [
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/clients' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/clients' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
@@ -521,18 +521,18 @@ To retrieve all configurations for a specific client, send a request to the [Ret
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/clients/{client}/configurations' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/clients/{client}/configurations' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
 **Example:** Retrieving indexing service client configurations
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/clients/saas-ag.caas-indexing-service-client/configurations' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/clients/saas-ag.caas-indexing-service-client/configurations' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
@@ -561,9 +561,9 @@ The example response looks like:
 You can also filter client configurations by specific keys using the `keys` query parameter:
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/clients/{client}/configurations?keys=algolia_activation' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/clients/{client}/configurations?keys=algolia_activation' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
@@ -578,18 +578,18 @@ To retrieve a specific client configuration by its key, send a request to the [R
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/clients/{client}/configurations/{propertyKey}' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/clients/{client}/configurations/{propertyKey}' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
 **Example:** Retrieving a specific indexing configuration
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/clients/saas-ag.caas-indexing-service-client/configurations/indexing_configuration' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/clients/saas-ag.caas-indexing-service-client/configurations/indexing_configuration' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
@@ -618,11 +618,11 @@ To create new client configurations, send a request to the [Creating client conf
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/configuration/{tenant}/clients/{client}/configurations' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/configuration/{tenant}/clients/{client}/configurations' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '[
     {
       "client": "test_client",
@@ -634,11 +634,11 @@ curl -L
 **Example:** Creating a client configuration
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/configuration/{tenant}/clients/client_one/configurations' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/configuration/{tenant}/clients/client_one/configurations' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '[
     {
       "client": "example_client",
@@ -676,11 +676,11 @@ To update an existing client configuration, send a request to the [Updating a cl
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request PUT 
-  --url 'https://api.emporix.io/configuration/{tenant}/clients/{client}/configurations/{propertyKey}' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/configuration/{tenant}/clients/{client}/configurations/{propertyKey}' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "client": "example_client",
     "key": "example_key",
@@ -699,9 +699,9 @@ To delete a client configuration, send a request to the [Deleting a client confi
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request DELETE 
-  --url 'https://api.emporix.io/configuration/{tenant}/clients/{client}/configurations/{propertyKey}' 
+curl -L \
+  --request DELETE \
+  --url 'https://api.emporix.io/configuration/{tenant}/clients/{client}/configurations/{propertyKey}' \
   --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -720,18 +720,18 @@ To retrieve a list of global configurations, send a request to the [Retrieving g
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/global-configurations' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/global-configurations' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
 You can also filter global configurations by specific keys using the `keys` query parameter:
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/global-configurations?keys=project_lang,project_curr' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/global-configurations?keys=project_lang,project_curr' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
