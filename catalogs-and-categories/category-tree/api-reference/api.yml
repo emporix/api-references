@@ -119,7 +119,7 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
@@ -825,7 +825,7 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
@@ -1190,7 +1190,7 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
@@ -1461,7 +1461,7 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
@@ -2226,7 +2226,7 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
@@ -2860,7 +2860,7 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
@@ -3040,7 +3040,7 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
