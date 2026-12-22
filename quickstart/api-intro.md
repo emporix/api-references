@@ -81,11 +81,20 @@ Some endpoints do not require any scopes as they are implicitly readable. -->
 
 ## Audit logs
 
+Emporix provides two types of audit logs. They differ in how you access them and how long they are retained.
+
+### Audit logs from the Audit Logs (Changelog) Service
+
+These audit logs are retained for 90 days. You can access them yourself in the following ways:
+
+* **Management Dashboard** – Admin users can review the changes of a single object on its **Audit Logs** tab, and the changes across entities in **Administration** -> **Audit Logs**. See [Audit Logs](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/management-dashboard/administration/audit-logs).
+* **API** – You can retrieve the change history with the [Audit Logs (Changelog) Service](../utilities/audit-logs-changelog/README.md).
+
+### Audit logs on request
+
 Authorized tenant administrators can request audit logs for their tenant by contacting the [Emporix Support Team](mailto:support@emporix.com).
 
 These audit logs are retained for 712 days and provide information about create, update, and delete operations. Each record contains the tenant identifier, timestamp, operation type, and the identifier of the user who performed the action.
-
-This retention period does not apply to the change history available in the Management Dashboard and through the [Audit Logs (Changelog) Service](../utilities/audit-logs-changelog/README.md).
 
 ## Quick start guide for developers
 
