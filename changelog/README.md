@@ -33,7 +33,7 @@ layout:
 
 You can now limit the number of characters in text values of mixin schemas. Set the optional `minLength` and `maxLength` properties on `TEXT` attributes, or in `arrayType` for a list of text, where they apply to each item. The limits are not available for localized attributes.
 
-The limits work for all entities that use mixins. When you create or update an entity, a value outside the limits is rejected with `400`. Stored values are not validated again when you update a schema.
+The limits are enforced for entities whose service validates mixin values against the schema. In those services, a value outside the limits is rejected with `400` when you create or update an entity. Stored values are not validated again when you update a schema.
 
 For an example, see [How to limit the length of text values](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/schema#how-to-limit-the-length-of-text-values).
 
