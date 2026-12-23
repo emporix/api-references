@@ -198,7 +198,7 @@ For the workflow, localization rules, and migration notes, see [How to use local
 
 ## Text length limits
 
-In mixin schemas created with Schema Service, you can set a minimum and a maximum length for `TEXT` attributes and for the items of a text list. If a value is outside the limits when you create or update an entity that uses the schema, the request is rejected with `400`. The limits work for all entities that use mixins. They are not available for localized attributes.
+In mixin schemas created with Schema Service, you can set a minimum and a maximum length for `TEXT` attributes and for the items of a text list. If a value is outside the limits when you create or update an entity that uses the schema, the request is rejected with `400`. The limits are enforced for entities whose service validates mixin values against the schema. They are not available for localized attributes.
 
 {% hint style="info" %}
 To learn how to set the limits, see [How to limit the length of text values](../utilities/schema/schema.md#how-to-limit-the-length-of-text-values).
