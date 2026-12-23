@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="new-feature" %}
+{% update date="2026-12-23" tags="new-feature" %}
 
 ## Schema Service - `minLength` and `maxLength` for `TEXT` attributes
 
