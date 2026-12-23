@@ -23,19 +23,7 @@ paths:
 
         Set `siteAware` to `true` when custom instances or products that use this mixin may store per-site overlays. Overlay keys use the form `{mixinName}__{siteCode}`. On custom instances, only schemas with `siteAware: true` accept those overlay keys.
 
-        You can set `minLength` and `maxLength` on `TEXT` attributes that are not localized to limit the number of characters of a value. For a list of text, set them in `arrayType`. For a `TEXT` attribute inside an `OBJECT` attribute, set them on the nested attribute. Length limits are not available for localized attributes.
-
-        Schema Service returns `400` in the following cases:
-
-        * A limit is not an integer, for example `5.9` or `"20"`, or is greater than `2147483647`.
-        * A limit is negative.
-        * `minLength` is greater than `maxLength`.
-        * A limit is set on an attribute that is not of `TEXT` type. For a list of text, set the limits in `arrayType`, not on the `ARRAY` attribute itself.
-        * A limit is set on localized text: a `TEXT` attribute with `metadata.localized` set to `true`, an `arrayType` with `localized` set to `true`, or a `TEXT` attribute nested at any depth in a localized `OBJECT` attribute or in the items of a list of localized `OBJECT`s.
-
-        For a negative limit, a `minLength` greater than `maxLength`, or a limit on an attribute that does not support it, the error message names the attribute.
-
-        The limits apply to entities that use the schema, for example products, customers, and custom instances. When you create or update such an entity, a value outside the limits is rejected with `400`. The error message names the field.
+        To limit the number of characters in text values, set `minLength` and `maxLength` on `TEXT` attributes, or in `arrayType` for a list of text. Length limits are not available for localized attributes. The limits apply to entities that use the schema, for example products, customers, and custom instances. For an example, see [How to limit the length of text values](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/schema#how-to-limit-the-length-of-text-values).
 
         The tenant's `languageSchemaVersion` configuration determines how localized attributes are generated. Set that Configuration Service key to `v2` before you send localized `OBJECT` attributes. See [Creating configurations](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#post-configuration-tenant-configurations) and [Updating a configuration](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#put-configuration-tenant-configurations-propertykey). The following rules apply:
 
