@@ -2775,6 +2775,7 @@ components:
 
         * A restriction does not grant access. A user still needs a scope that allows reading or managing custom instances of the type.
         * A restriction applies regardless of how the user got access, including through `schema.custominstance_read` and `schema.custominstance_manage`.
+        * If the user can access only their own custom instances of the type, for example through `custom.{lowerCaseType}_read_own`, a custom instance must be their own and match the restriction.
         * If a user belongs to several groups that restrict the same type, the user can access the custom instances that match the restriction of any of these groups.
         * Changing the restrictions of a group affects its members with their next request.
       required:
@@ -2826,6 +2827,11 @@ components:
         The whole value is compared, regardless of upper and lower case. For a list, one matching element is enough. Numbers, localized texts, and missing attributes never match.
       required:
         - field
+      oneOf:
+        - required:
+            - in
+        - required:
+            - is
       properties:
         field:
           type: string

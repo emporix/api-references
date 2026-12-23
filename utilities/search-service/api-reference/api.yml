@@ -174,6 +174,18 @@ paths:
                     code: 502
                     status: '502'
                     message: Error while fetching custom entity='VEHICLE' for tenant='acme'. Error=Connection refused
+        '503':
+          description: The custom instance restrictions of the user's groups cannot be checked at the moment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+              examples:
+                Restrictions cannot be read:
+                  value:
+                    code: 503
+                    status: '503'
+                    message: Custom instance restrictions cannot be read. Retry later.
         '404':
           description: No saved search with this id exists for the tenant and type. Returned when the body contains `searchQueryId`.
           content:

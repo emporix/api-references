@@ -1158,8 +1158,12 @@ paths:
                     message: You need to choose the required scope to complete this action.
                     details:
                       - message: 'Required scope(s): schema.custominstance_manage'
+        '404':
+          $ref: '#/components/responses/Not_Found_404'
         '409':
           $ref: '#/components/responses/Conflict_409'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       security:
         - OAuth2:
             - schema.custominstance_manage
@@ -1325,6 +1329,8 @@ paths:
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: GET-schema-retrieve-custom-instances
       security:
         - OAuth2:
@@ -1498,6 +1504,8 @@ paths:
           $ref: '#/components/responses/Forbidden_403'
         '404':
           $ref: '#/components/responses/Not_Found_404'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: GET-schema-retrieve-custom-instance
       security:
         - OAuth2:
@@ -1518,6 +1526,10 @@ paths:
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
+        '404':
+          $ref: '#/components/responses/Not_Found_404'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: DELETE-schema-remove-custom-instance
       security:
         - OAuth2:
@@ -1588,6 +1600,8 @@ paths:
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
+        '404':
+          $ref: '#/components/responses/Not_Found_404'
         '409':
           description: Conflict.
           content:
@@ -1598,6 +1612,8 @@ paths:
                 code: 409
                 status: Conflict
                 message: 'Cannot find the entity with an id: 123 and version: 2. It is possible to update an entity with the latest version only. Fetch the entity to get the latest version.'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: PUT-schema-upsert-custom-instance
       security:
         - OAuth2:
@@ -1658,6 +1674,8 @@ paths:
           $ref: '#/components/responses/Forbidden_403'
         '404':
           $ref: '#/components/responses/Not_Found_404'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: PATCH-schema-patch-custom-instance
       security:
         - OAuth2:
@@ -1807,6 +1825,8 @@ paths:
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: POST-schema-search-custom-instances
       security:
         - OAuth2:
@@ -1878,6 +1898,8 @@ paths:
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: PATCH-schema-bulk-patch-custom-instances
       security:
         - OAuth2:
@@ -1939,6 +1961,8 @@ paths:
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: POST-schema-create-custom-instances-bulk
       security:
         - OAuth2:
@@ -1999,6 +2023,8 @@ paths:
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: PUT-schema-create-custom-instances-bulk
       security:
         - OAuth2:
@@ -2035,6 +2061,8 @@ paths:
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: DELETE-schema-create-custom-instances-bulk
       security:
         - OAuth2:
@@ -3530,6 +3558,18 @@ components:
                 code: 404
                 status: Not Found
                 message: Entity with id 084bcaf6-66b8-4ddd-9489-65c5f6449e94 is not present in the database.
+    Restrictions_Unavailable_503:
+      description: The custom instance restrictions of the user's groups cannot be checked at the moment.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            Restrictions not available:
+              value:
+                code: 503
+                status: Service Unavailable
+                message: The custom instance restrictions are not available at the moment. Try again later.
     Not_Found_404:
       description: Given resource cannot be found.
       content:
@@ -3559,6 +3599,8 @@ tags:
       For a member of such a group:
       * Lists, search results, total counts, and expanded references contain only the accessible custom instances.
       * Reading or changing any other custom instance returns `404`.
-      * Creating a custom instance outside the limits is rejected.
+      * An update is checked against the stored custom instance. It can change a restricted attribute so that the custom instance is no longer accessible to the user.
+      * If the user can access only their own custom instances, a custom instance must be their own and match the limits.
+      * Creating a custom instance outside the limits is rejected with `404`.
       * If the restrictions cannot be checked at the moment, the request returns `503`.
   - name: Export / Import
