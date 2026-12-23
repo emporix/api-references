@@ -2545,6 +2545,15 @@ components:
               description: Identifier of the assigned legal entity.
         restrictions:
           $ref: '#/components/schemas/Restrictions'
+        customInstanceRestrictions:
+          type: array
+          nullable: true
+          description: |
+            Limits which custom instances the group members can view and manage. The list contains each custom entity type at most once.
+
+            Restrictions cannot be set on predefined groups or on groups that have `b2b.legalEntityId`.
+          items:
+            $ref: '#/components/schemas/CustomInstanceRestriction'
       required:
         - name
     GroupUpdateRequest:
@@ -2611,6 +2620,19 @@ components:
               description: identifier of the assigned legal entity
         restrictions:
           $ref: '#/components/schemas/Restrictions'
+        customInstanceRestrictions:
+          type: array
+          nullable: true
+          description: |
+            Limits which custom instances the group members can view and manage. The list contains each custom entity type at most once.
+
+            * If the field is missing or `null`, the stored restrictions stay unchanged.
+            * An empty list removes all restrictions.
+            * A non-empty list replaces all stored restrictions.
+
+            Restrictions cannot be set on predefined groups or on groups that have `b2b.legalEntityId`.
+          items:
+            $ref: '#/components/schemas/CustomInstanceRestriction'
         metadata:
           type: object
           properties:
@@ -2700,6 +2722,11 @@ components:
               description: identifier of the assigned legal entity
         restrictions:
           $ref: '#/components/schemas/Restrictions'
+        customInstanceRestrictions:
+          type: array
+          description: Limits which custom instances the group members can view and manage. The field is missing if the group has no such restrictions, or if the request is authorized only with the `iam.group_read_own` scope.
+          items:
+            $ref: '#/components/schemas/CustomInstanceRestriction'
         mixins:
           type: object
           additionalProperties:
@@ -2741,6 +2768,96 @@ components:
         example:
           - DE
           - FR
+    CustomInstanceRestriction:
+      type: object
+      description: |
+        Limits the custom instances of one custom entity type for the members of a group.
+
+        * A restriction does not grant access. A user still needs a scope that allows reading or managing custom instances of the type.
+        * A restriction applies regardless of how the user got access, including through `schema.custominstance_read` and `schema.custominstance_manage`.
+        * If the user can access only their own custom instances of the type, for example through `custom.{lowerCaseType}_read_own`, a custom instance must be their own and match the restriction.
+        * If a user belongs to several groups that restrict the same type, the user can access the custom instances that match the restriction of any of these groups.
+        * Changing the restrictions of a group affects its members with their next request.
+      required:
+        - type
+        - anyOf
+      properties:
+        type:
+          type: string
+          maxLength: 97
+          pattern: '^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$'
+          description: Identifier of the custom entity type.
+          example: PO_INVOICE
+        anyOf:
+          type: array
+          minItems: 1
+          maxItems: 10
+          description: Alternatives. A custom instance is accessible if at least one of them matches.
+          items:
+            type: object
+            required:
+              - allOf
+            properties:
+              allOf:
+                type: array
+                minItems: 1
+                maxItems: 10
+                description: Conditions that all have to match.
+                items:
+                  $ref: '#/components/schemas/CustomInstanceRestrictionCondition'
+      example:
+        type: PO_INVOICE
+        anyOf:
+          - allOf:
+              - field: mixins.poInvoice.companyCode
+                in:
+                  - '0101'
+                  - '0102'
+              - field: mixins.poInvoice.vendorId
+                in:
+                  - V100005
+          - allOf:
+              - field: mixins.poInvoice.approverId
+                is: CURRENT_USER
+    CustomInstanceRestrictionCondition:
+      type: object
+      description: |
+        Compares one text attribute of the custom instance. A condition has either `in` or `is`, not both.
+
+        The whole value is compared, regardless of upper and lower case. For a list, one matching element is enough. Numbers, localized texts, and missing attributes never match.
+      required:
+        - field
+      oneOf:
+        - required:
+            - in
+        - required:
+            - is
+      properties:
+        field:
+          type: string
+          maxLength: 256
+          description: Path of a text attribute in the mixins of the custom instance.
+          example: mixins.poInvoice.companyCode
+        in:
+          type: array
+          minItems: 1
+          description: Allowed values. One restriction can have at most 200 values in total.
+          items:
+            type: string
+            maxLength: 128
+          example:
+            - '0101'
+            - '0102'
+        is:
+          type: string
+          description: |
+            Dynamic value:
+
+            * `CURRENT_USER` - the identifier of the user who sends the request.
+            * `THIS_GROUP` - the identifier of the group that has the restriction.
+          enum:
+            - CURRENT_USER
+            - THIS_GROUP
     UserScopesResponse:
       type: object
       properties:

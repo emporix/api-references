@@ -25,6 +25,35 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="new-feature" %}
+
+## IAM Service, Schema Service, Search Service - custom instance restrictions for user groups
+
+##### Overview
+
+You can now limit which custom instances the members of a user group can view and manage. Set the new `customInstanceRestrictions` field on the group: for each custom entity type, define the attribute values that a custom instance must have. The values can be fixed, or refer to the current user or the group.
+
+The restriction applies regardless of how the user got access, including through `schema.custominstance_read` and `schema.custominstance_manage`. It does not grant access. If several groups of a user restrict the same type, the user can access the custom instances that match any of these restrictions. Groups without restrictions work as before.
+
+If the restrictions of a user cannot be checked at the moment, the Schema Service and the Search Service return `503 Service Unavailable`. In a bulk request with `validateReferences=true`, the response can also be `207` with the code `503` for single items. Send the request or these items again later.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| • [Creating a new group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#post-iam-tenant-groups)<br>• [Upserting a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#put-iam-tenant-groups-groupid) | Accepts `customInstanceRestrictions`. Rejects an invalid restriction with `400`. |
+| • [Retrieving a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#get-iam-tenant-groups-groupid)<br>• [Retrieving all groups](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#get-iam-tenant-groups) | Returns `customInstanceRestrictions`. |
+| • [Retrieving all custom instances](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#get-schema-tenant-custom-entities-type-instances)<br>• [Searching for custom instances](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances-search) | Returns only the custom instances that match the restrictions. |
+| • [Creating a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances)<br>• [Retrieving a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#get-schema-tenant-custom-entities-type-instances-id)<br>• [Upserting a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#put-schema-tenant-custom-entities-type-instances-id)<br>• [Patching a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#patch-schema-tenant-custom-entities-type-instances-id)<br>• [Deleting a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#delete-schema-tenant-custom-entities-type-instances-id) | Returns `404` for a custom instance that does not match the restrictions. |
+| • [Creating custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances-bulk)<br>• [Upserting custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#put-schema-tenant-custom-entities-type-instances-bulk)<br>• [Patching custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#patch-schema-tenant-custom-entities-type-instances-bulk)<br>• [Deleting custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#delete-schema-tenant-custom-entities-type-instances-bulk) | Returns `207`. An item that does not match the restrictions has the code `404` in the response, the other items are processed. |
+| [Searching documents](https://developer.emporix.io/api-documentation/api-guides/utilities/search-service/api-reference/search#post-search-tenant-search-type) | For a custom entity type, returns only the documents that match the restrictions. Exact search on a restricted attribute ignores upper and lower case. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-23" tags="new-feature" %}
 
 ## Schema Service - `minLength` and `maxLength` for `TEXT` attributes
