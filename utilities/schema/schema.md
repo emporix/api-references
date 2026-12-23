@@ -234,6 +234,104 @@ For example, you created a schema with **size** attribute and it got assigned a 
 
 The product you created has already the custom fields added in the separate **Product Custom Attributes** tab.
 
+## How to limit the length of text values
+
+Set a minimum length, a maximum length, or both on a `TEXT` attribute when the length of its values must stay within limits, for example a product code of exactly six characters or a label of up to 30 characters. The limits apply to entities that use the schema, for example products, customers, and custom instances. They are not available for localized attributes.
+
+### Create a schema with length limits
+
+Send a request to the [Creating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas) endpoint. The request requires the `schema.schema_manage` scope.
+
+Where you set `minLength` and `maxLength` depends on the attribute:
+
+* For a text value, set the limits on the attribute. In the example, `articleCode` must have exactly six characters.
+* For a `TEXT` attribute inside an `OBJECT` attribute that is not localized, set the limits on the nested attribute.
+* For a list of text, set the limits in `arrayType`. The limits apply to each item, not to the number of items. In the example, each item of `careLabels` must have from 2 to 30 characters.
+
+{% include "../../.gitbook/includes/example-hint-text.md" %}
+
+```bash
+curl -i -X POST \
+  'https://api.emporix.io/schema/{tenant}/schemas' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": {
+      "en": "Product Labeling"
+    },
+    "types": [
+      "PRODUCT"
+    ],
+    "attributes": [
+      {
+        "key": "articleCode",
+        "name": {
+          "en": "Article code"
+        },
+        "type": "TEXT",
+        "minLength": 6,
+        "maxLength": 6,
+        "metadata": {
+          "required": false
+        }
+      },
+      {
+        "key": "careLabels",
+        "name": {
+          "en": "Care labels"
+        },
+        "type": "ARRAY",
+        "arrayType": {
+          "type": "TEXT",
+          "minLength": 2,
+          "maxLength": 30
+        },
+        "metadata": {
+          "required": false
+        }
+      }
+    ]
+  }'
+```
+
+The response contains the `id` of the new schema.
+
+{% hint style="info" %}
+To get the schema URL, see [Retrieve a schema](#retrieve-a-schema).
+{% endhint %}
+
+### Check the limits on a product
+
+Create a product with the [Creating a new product](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/product-service/api-reference/products#post-product-tenant-products) endpoint. The request requires the `product.product_manage` scope.
+
+Add the following part to the request body together with the other product fields. Replace `694a5b1e2f7c3d0012ab34cd` with your schema `id`, and use the `metadata.url` value from the retrieved schema as the URL. The values in the example are within the limits:
+
+```json
+{
+  "mixins": {
+    "694a5b1e2f7c3d0012ab34cd": {
+      "articleCode": "TS1042",
+      "careLabels": ["Hand wash", "Do not bleach"]
+    }
+  },
+  "metadata": {
+    "mixins": {
+      "694a5b1e2f7c3d0012ab34cd": "https://res.cloudinary.com/saas-ag/raw/upload/schemata2/{tenant}/694a5b1e2f7c3d0012ab34cd_v1.json"
+    }
+  }
+}
+```
+
+If you change `articleCode` to `TS10`, the value is shorter than six characters. The request is rejected with `400`, and the error message names the `articleCode` field.
+
+The limits are not checked when an optional attribute is omitted. An empty string counts as zero characters, so it is rejected when the minimum length is greater than zero.
+
+### Change or remove a length limit
+
+Send a request to the [Updating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#put-schema-tenant-schemas-id) endpoint with all current attributes and the current `metadata.version`. Change the values of `minLength` or `maxLength`, or omit them to remove the limits.
+
+The update creates a new schema version with a new URL. An entity keeps the limits of the version whose URL is in its `metadata.mixins`. To apply the new limits, retrieve the schema again and replace the URL in the entity.
+
 ## How to create a site-aware mixin schema
 
 Set `siteAware` to `true` when you create or update a mixin schema so products and custom instances can store per-site overlays for that schema. After the schema exists, attach it to a product or custom instance as usual: declare only the base mixin name in `metadata.mixins`, and store overlays under keys in the form `{mixinName}__{siteCode}`.
