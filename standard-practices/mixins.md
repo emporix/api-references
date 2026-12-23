@@ -196,6 +196,14 @@ Mixin schemas can mark `TEXT` attributes as localized. With the tenant configura
 
 For the workflow, localization rules, and migration notes, see [How to use localized OBJECT mixin attributes](../utilities/schema/schema.md#how-to-use-localized-object-mixin-attributes). For first-class localized fields such as product `name`, see [Translations](translations.md).
 
+## Text length limits
+
+In mixin schemas created with Schema Service, you can set a minimum and a maximum length for `TEXT` attributes and for the items of a text list. If a value is outside the limits when you create or update an entity that uses the schema, the request is rejected with `400`. The limits work for all entities that use mixins. They are not available for localized attributes.
+
+{% hint style="info" %}
+To learn how to set the limits, see [How to limit the length of text values](../utilities/schema/schema.md#how-to-limit-the-length-of-text-values).
+{% endhint %}
+
 ## Read-only mixin attributes
 
 If you mark a mixin attribute as read-only, its value can still be set and changed through the API. Management Dashboard uses the flag to show the attribute as a non-editable field, so its value cannot be modified there.
