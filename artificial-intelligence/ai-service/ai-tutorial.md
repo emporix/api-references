@@ -29,7 +29,7 @@ The tutorials on this page use two different kinds of tokens:
 
 ### Get an Emporix access token
 
-In the Developer Portal, open **Manage API Keys** and check that your API key contains the scopes that your requests need. If a scope is missing, add it, or create a **Custom API** key with only the scopes you need. The **Emporix API** key gives access to all services, which is more than most integrations need.
+In the Developer Portal, open **Manage API Keys** and check that your API key contains the scopes that your requests need. If a scope is missing, create a new **Custom API** key with only the scopes you need. The **Emporix API** key gives access to all services, which is more than most integrations need.
 
 Copy the Client ID and Secret of the key. The API key is not an access token, so exchange it for a service access token first.
 
