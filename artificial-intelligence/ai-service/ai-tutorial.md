@@ -33,7 +33,7 @@ In the Developer Portal, open **Manage API Keys** and check that your API key co
 
 Copy the Client ID and Secret of the key. The API key is not an access token, so exchange it for a service access token first.
 
-In `scope`, list the scopes that your requests need. If you leave out `scope`, the token gets all scopes assigned to the key. The following example requests the scope for communicating with an agent:
+In `scope`, list the scopes that your requests need, separated by spaces. Each tutorial on this page names its scopes. If you leave out `scope`, the token gets all scopes assigned to the key. The following example requests a token only for communicating with an agent:
 
 ```bash
 curl -X POST 'https://api.emporix.io/oauth/token' \
@@ -44,7 +44,7 @@ curl -X POST 'https://api.emporix.io/oauth/token' \
   -d 'scope=ai.agentexecution_manage'
 ```
 
-Use the `access_token` value from the response in place of `{{OAUTH2_ACCESS_TOKEN}}` in the example requests.
+Use the `access_token` value from the response in place of `{{OAUTH2_ACCESS_TOKEN}}` in the example requests. For a tutorial that needs other scopes, request a new token with those scopes. Otherwise, the request fails with a `403` error.
 
 {% hint style="info" %}
 To find your keys or create a custom one, see [Manage API Keys](https://app.gitbook.com/s/6GTRpjfleJymwcc6AX3v/getting-started/developer-portal/manage-apikeys#creating-custom-api-keys). For more about the token request, see [OAuth Service](../../authentication/oauth-service/oauth.md). For the token types and their scopes, see [Tokens and Scopes](../../quickstart/authentication-and-authorization/tokens-and-scopes.md).
@@ -54,7 +54,7 @@ To find your keys or create a custom one, see [Manage API Keys](https://app.gitb
 
 Complete this step only for text generation and AI completions. Use the [Configuration Service](../../configuration/configuration-service/api-reference/) to store your OpenAI API token under the `openAiApiToken` key.
 
-Send the request to the [Creating Configurations](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#post-configuration-tenant-configurations) endpoint.
+Send the request to the [Creating Configurations](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#post-configuration-tenant-configurations) endpoint. The access token must include the `configuration.configuration_manage` scope.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -80,7 +80,7 @@ curl -L \
 
 ## How to generate an AI supported text for a product
 
-You can generate the text by sending a request based on a provided prompt. To send the request, use the [Text Generation](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/text-generation) endpoint.
+You can generate the text by sending a request based on a provided prompt. To send the request, use the [Text Generation](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/text-generation) endpoint. The access token must include the `ai.text_manage` scope.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -102,7 +102,7 @@ curl -i -X POST \
 
 ## How to generate an AI completion
 
-Completion is generated based on chat history. It's a generated response or continuation of a conversation, crafted by the AI to address the given input in context. It can include answering questions, providing suggestions, or completing a sentence or thought. The currently supported AI engine for the completion is [OpenAI](https://platform.openai.com/). To generate the AI completion, send the request using the [AI Completions](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/ai-completions) endpoint.
+Completion is generated based on chat history. It's a generated response or continuation of a conversation, crafted by the AI to address the given input in context. It can include answering questions, providing suggestions, or completing a sentence or thought. The currently supported AI engine for the completion is [OpenAI](https://platform.openai.com/). To generate the AI completion, send the request using the [AI Completions](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/ai-completions) endpoint. The access token must include the `ai.completion_manage` scope.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -1469,7 +1469,7 @@ You can use the export and import to:
 {% step %}
 ##### Export agents
 
-Collect the `agentIds` you want to export, then call the [Exporting agents](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/import-export#post-ai-service-tenant-agentic-agents-export) endpoint.
+Collect the `agentIds` you want to export, then call the [Exporting agents](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/import-export#post-ai-service-tenant-agentic-agents-export) endpoint. Export requires the `ai.agent_read` scope.
 
 ```bash
 curl -L \
