@@ -35,7 +35,7 @@ You can now limit which custom instances the members of a user group can view an
 
 The restriction applies regardless of how the user got access, including through `schema.custominstance_read` and `schema.custominstance_manage`. It does not grant access. If several groups of a user restrict the same type, the user can access the custom instances that match any of these restrictions. Groups without restrictions work as before.
 
-If the restrictions of a user cannot be checked at the moment, the Schema Service and the Search Service return `503 Service Unavailable`. Send the request again later.
+If the restrictions of a user cannot be checked at the moment, the Schema Service and the Search Service return `503 Service Unavailable`. In a bulk request with `validateReferences=true`, the response can also be `207` with the code `503` for single items. Send the request or these items again later.
 
 ##### Updated endpoints
 
