@@ -3456,4 +3456,12 @@ tags:
   - name: Reference
   - name: Custom Schema Type
   - name: Custom Instance
+    description: |
+      A user group can limit which custom instances of a type its members can access. You define these limits in the `customInstanceRestrictions` field of the group in the IAM Service.
+
+      For a member of such a group:
+      * Lists, search results, total counts, and expanded references contain only the accessible custom instances.
+      * Reading or changing any other custom instance returns `404`.
+      * Creating a custom instance outside the limits is rejected.
+      * If the restrictions cannot be checked at the moment, the request returns `503`.
   - name: Export / Import
