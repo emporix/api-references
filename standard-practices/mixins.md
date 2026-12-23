@@ -168,7 +168,7 @@ curl -i -X PATCH \
         "deliveryOptions": "{{schemaURL}}"
       }
     }
-  }
+  }'
 ```
 
 ## Site-aware mixins
@@ -195,6 +195,14 @@ Custom instances use the same overlay key pattern and `emporix-site` read behavi
 Mixin schemas can mark `TEXT` attributes as localized. With the tenant configuration `languageSchemaVersion` set to `v2`, you can also localize `OBJECT` attributes and array items of localized `TEXT` or `OBJECT`. Under `v2`, those fields store language-keyed maps. Under `v1`, localized mixin `TEXT` values can still use `[{language,value}]` arrays. On product and custom-instance reads, `Accept-Language` filters v2 maps to a single preferred language key and leaves v1 arrays unchanged.
 
 For the workflow, localization rules, and migration notes, see [How to use localized OBJECT mixin attributes](../utilities/schema/schema.md#how-to-use-localized-object-mixin-attributes). For first-class localized fields such as product `name`, see [Translations](translations.md).
+
+## Text length limits
+
+In mixin schemas created with Schema Service, you can set a minimum and a maximum length for `TEXT` attributes and for the items of a text list. If a value is outside the limits when you create or update an entity that uses the schema, the request is rejected with `400`. The limits work for all entities that use mixins. They are not available for localized attributes.
+
+{% hint style="info" %}
+To learn how to set the limits, see [How to limit the length of text values](../utilities/schema/schema.md#how-to-limit-the-length-of-text-values).
+{% endhint %}
 
 ## Read-only mixin attributes
 

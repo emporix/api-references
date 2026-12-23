@@ -85,11 +85,11 @@ Shipping zones are countries that your business delivers products to. You can cr
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/shipping/{tenant}/{site}/zones' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: fr' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/shipping/{tenant}/{site}/zones' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Language: fr' \
+  -H 'Content-Type: application/json' \
   -d '{
     "shipTo": [
       {
@@ -112,11 +112,10 @@ You can set up shipping groups for customers and define different shipping metho
 {% include "../.gitbook/includes/example-hint-text.md" %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/shipping/{tenant}/{site}/groups' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: fr' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/shipping/{tenant}/{site}/groups' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "id": "group1",
     "description": {
@@ -139,10 +138,10 @@ By adding customers to shipping groups, you can offer them different shipping me
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/shipping/{tenant}/{site}/cgrelations' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/shipping/{tenant}/{site}/cgrelations' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "customerId": "C001",
     "groupId": "group1"
@@ -162,11 +161,11 @@ Add shipping methods and configure shipping fees by calling the [Creating a ship
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/shipping/{tenant}/{site}/zones/{zoneId}/methods' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: fr'
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/shipping/{tenant}/{site}/zones/{zoneId}/methods' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Language: fr' \
+  -H 'Content-Type: application/json' \
   -d '{
     "id": "fedex-2dayground",
     "name": "FedEx 2Day",
@@ -227,11 +226,11 @@ Add delivery times by calling the [Creating a delivery time](https://developer.e
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/shipping/{tenant}/{site}/zones/{zoneId}/methods' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: fr'
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/shipping/{tenant}/{site}/zones/{zoneId}/methods' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Language: fr' \
+  -H 'Content-Type: application/json' \
   -d '{
     "id": "fedex-2dayground",
     "name": "FedEx 2Day",
@@ -292,10 +291,10 @@ Add delivery time slots by calling the [Creating a delivery time slot](https://d
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/shipping/{tenant}/delivery-times/{deliveryTimeId}/slots?validateOverlap=true' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/shipping/{tenant}/delivery-times/{deliveryTimeId}/slots?validateOverlap=true' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "shippingMethod": "method2",
     "deliveryTimeRange": {
@@ -347,8 +346,8 @@ Shipping times for particular postal codes are automatically calculated based on
 {% include "../.gitbook/includes/example-hint-text.md" %}
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/shipping/{tenant}/actualDeliveryWindows/{cartId}' 
+curl -i -X GET \
+  'https://api.emporix.io/shipping/{tenant}/actualDeliveryWindows/{cartId}' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 {% endstep %}
@@ -365,10 +364,10 @@ Do not write `methodId`, `zoneId`, or a shipping amount to the cart. Send the se
 {% include "../.gitbook/includes/example-hint-text.md" %}
 
 ```bash
-curl -i -X PUT 
-  'https://api.emporix.io/cart/{tenant}/carts/{cartId}' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PUT \
+  'https://api.emporix.io/cart/{tenant}/carts/{cartId}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "customerId": "87413250",
     "currency": "EUR",

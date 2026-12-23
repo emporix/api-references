@@ -28,8 +28,8 @@ The following scope is required: `site.site_manage`.
 {% endcontent-ref %}
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' 
+curl -i -X GET \
+  'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -59,10 +59,10 @@ The following scope is required: `site.site_manage`.
 {% endcontent-ref %}
 
 ```bash
-curl -i -X PATCH 
-  'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PATCH \
+  'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "active": true
   }'
@@ -91,10 +91,10 @@ The following scope is required: `rewardspoints.rewardpoints_manage`.
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/reward-points/customer/{customerId}/addPoints?siteCode=main' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/reward-points/customer/{customerId}/addPoints?siteCode=main' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "id": "12345fee-0b83-48aa-95dc-11e3dcf84aaa",
     "reference-id": "123456",
@@ -122,10 +122,10 @@ To achieve that, you must send a request to the [Creating redemption options](ht
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/reward-points/{tenant}/redeemOptions' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/reward-points/{tenant}/redeemOptions' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "type": "coupon",
     "name": "10 Euro Gutschein",
@@ -161,8 +161,8 @@ If the customer wants to redeem reward points in exchange for a coupon, first th
 {% endcontent-ref %}
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/reward-points/{tenant}/redeemOptions' 
+curl -i -X GET \
+  'https://api.emporix.io/reward-points/{tenant}/redeemOptions' \
   -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}'
 ```
 
@@ -181,10 +181,10 @@ Reward points can only be exchanged for percentage and absolute coupons.
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/reward-points/public/customer/redeem?siteCode=main' 
-  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/reward-points/public/customer/redeem?siteCode=main' \
+  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "id": "575937654bf757001d8496c9"
   }'
@@ -207,8 +207,8 @@ To check the reward points balance and history, the customer sends a request to 
 {% endcontent-ref %}
 
 ```bash
-curl -i -X GET 
-  https://api.emporix.io/reward-points/public/customer/summary 
+curl -i -X GET \
+  https://api.emporix.io/reward-points/public/customer/summary \
   -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}'
 ```
  

@@ -66,6 +66,36 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-12-23" tags="new-feature" %}
+
+## Schema Service - `minLength` and `maxLength` for `TEXT` attributes
+
+##### Overview
+
+You can now limit the number of characters in text values of mixin schemas. Set the optional `minLength` and `maxLength` properties on `TEXT` attributes, or in `arrayType` for a list of text, where they apply to each item. The limits are not available for localized attributes.
+
+The limits work for all entities that use mixins. When you create or update an entity, a value outside the limits is rejected with `400`. Stored values are not validated again when you update a schema.
+
+For an example, see [How to limit the length of text values](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/schema#how-to-limit-the-length-of-text-values).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| • [Creating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas)<br>• [Updating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#put-schema-tenant-schemas-id) | Accepts `minLength` and `maxLength` on `TEXT` attributes and in `arrayType`. Rejects an invalid limit, or a limit on an attribute that does not support it, with `400`. |
+| • [Retrieving a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#get-schema-tenant-schemas-id)<br>• [Retrieving all schemas](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#get-schema-tenant-schemas) | Returns `minLength` and `maxLength` on `TEXT` attributes and in `arrayType`. |
+| [Providing a file](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas-file) | Reads `minLength` and `maxLength` from the uploaded JSON Schema file and returns them in the response. Limits on localized fields are ignored. Rejects the whole file with `400` when a limit is negative, not an integer, or greater than `2147483647`. |
+| • [Creating a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances)<br>• [Upserting a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#put-schema-tenant-custom-entities-type-instances-id)<br>• [Patching a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#patch-schema-tenant-custom-entities-type-instances-id) | Rejects a value outside the limits with `400`. The error message names the field. |
+| • [Creating custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances-bulk)<br>• [Upserting custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#put-schema-tenant-custom-entities-type-instances-bulk)<br>• [Patching custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#patch-schema-tenant-custom-entities-type-instances-bulk) | Reports `400` in the `207` response for each item with a value outside the limits. |
+| [Exporting Custom Entities](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/export-import#post-schema-tenant-custom-entities-export) | Returns `minLength` and `maxLength` in the exported schemas. |
+| [Importing Custom Entities](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/export-import#post-schema-tenant-custom-entities-import) | Accepts `minLength` and `maxLength` in the imported schemas. Rejects an invalid limit with `400`. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-21" tags="new-feature" %}
 
 ## AI Service - built-in Emporix documentation tool
