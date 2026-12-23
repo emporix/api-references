@@ -29,7 +29,9 @@ The tutorials on this page use two different kinds of tokens:
 
 ### Get an Emporix access token
 
-In the Developer Portal, open **Manage API Keys** and copy the Client ID and Secret of the **Emporix API** key. The API key is not an access token, so exchange it for a service access token first. The **Emporix API** key includes the scopes for AI agents, so you do not need a separate key.
+In the Developer Portal, open **Manage API Keys** and check that your API key contains the scopes that your requests need. If a scope is missing, add it, or create a **Custom API** key with only the scopes you need. The **Emporix API** key gives access to all services, which is more than most integrations need.
+
+Copy the Client ID and Secret of the key. The API key is not an access token, so exchange it for a service access token first.
 
 In `scope`, list the scopes that your requests need. If you leave out `scope`, the token gets all scopes assigned to the key. The following example requests the scope for communicating with an agent:
 
@@ -45,7 +47,7 @@ curl -X POST 'https://api.emporix.io/oauth/token' \
 Use the `access_token` value from the response in place of `{{OAUTH2_ACCESS_TOKEN}}` in the example requests.
 
 {% hint style="info" %}
-To find your keys, see [Manage API Keys](https://app.gitbook.com/s/6GTRpjfleJymwcc6AX3v/getting-started/developer-portal/manage-apikeys). For more about the token request, see [OAuth Service](../../authentication/oauth-service/oauth.md). For the token types and their scopes, see [Tokens and Scopes](../../quickstart/authentication-and-authorization/tokens-and-scopes.md).
+To find your keys or create a custom one, see [Manage API Keys](https://app.gitbook.com/s/6GTRpjfleJymwcc6AX3v/getting-started/developer-portal/manage-apikeys#creating-custom-api-keys). For more about the token request, see [OAuth Service](../../authentication/oauth-service/oauth.md). For the token types and their scopes, see [Tokens and Scopes](../../quickstart/authentication-and-authorization/tokens-and-scopes.md).
 {% endhint %}
 
 ### Configure an OpenAI API token
@@ -783,7 +785,7 @@ To get an access token, see [Get an Emporix access token](#get-an-emporix-access
 If the request is rejected, check the status code:
 
 * `401` – The access token was not accepted, for example with the `Invalid access token` message. Check that you send the `access_token` value, not the Client ID or Secret, and that the token belongs to the tenant in the URL. If the token has expired, request a new one.
-* `403` – The token is valid, but a scope is missing, or the caller does not meet the agent's `requiredScopes`. A service access token meets the `integration` restriction, but not the `employee` restriction.
+* `403` – The token is valid, but a scope is missing from your API key or token request, or the caller does not meet the agent's `requiredScopes`. A service access token meets the `integration` restriction, but not the `employee` restriction.
 
 When the agent invokes a dynamic MCP tool during chat, Emporix forwards the caller's identity to the Cloud Function:
 
