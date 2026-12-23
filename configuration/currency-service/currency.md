@@ -91,8 +91,8 @@ To retrieve your tenant's currency configuration, you need to send a request to 
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' 
+curl -L \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' \
   --header 'Accept: */*'
 ```
 
@@ -105,9 +105,9 @@ You can also get a list of all the currencies for your tenant by sending a reque
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/currency/{tenant}/currencies' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/currency/{tenant}/currencies' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
@@ -126,20 +126,21 @@ The id in the request body must be compliant with the [ISO 4217 standard](https:
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request PUT 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "key": "project_curr",
     "secured": false,
     "value": [
-    {
-      "id": "PLN",
-      "label": "Polish zloty",
-      "default": "true",
-      "required": "true"
-    }
+      {
+        "id": "PLN",
+        "label": "Polish zloty",
+        "default": "true",
+        "required": "true"
+      }
+    ],
     "version": 1
   }'
 ```
@@ -155,8 +156,8 @@ To retrieve a particular site's currency configuration, you need to call the [Re
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' 
+curl -L \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
   --header 'Accept: */*'
 ```
 
@@ -175,12 +176,12 @@ The currency code must be compliant with the [ISO 4217 standard](https://en.wiki
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request PATCH 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PATCH \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
+  --header 'Content-Type: application/json' \
   --data '{
-    "defaultLanguage": "en"
+    "defaultLanguage": "en",
     "currency": "PLN"
   }'
 ```
