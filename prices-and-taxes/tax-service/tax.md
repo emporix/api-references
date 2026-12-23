@@ -47,10 +47,10 @@ Then, send a request to the [Calculating net and gross values for prices](https:
 {% endcontent-ref %}
 
 ```bash
-curl -i -X PUT 
-  'https://api.emporix.io/tax/{tenant}/taxes/calculation-commands' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PUT \
+  'https://api.emporix.io/tax/{tenant}/taxes/calculation-commands' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "input": {
       "targetLocation": {
@@ -92,10 +92,10 @@ Then, send a request to the [Calculating net and gross values for prices](https:
 
 
 ```bash
-curl -i -X PUT 
-  'https://api.emporix.io/tax/{tenant}/taxes/calculation-commands' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PUT \
+  'https://api.emporix.io/tax/{tenant}/taxes/calculation-commands' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "input": {
       "targetLocation": {
@@ -159,10 +159,10 @@ Then, send a request to the [Calculating net and gross values for prices](https:
 
 
 ```bash
-curl -i -X PUT 
-  'https://api.emporix.io/tax/{tenant}/taxes/calculation-commands' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PUT \
+  'https://api.emporix.io/tax/{tenant}/taxes/calculation-commands' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "input": {
       "sourceLocation": {

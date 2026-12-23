@@ -164,7 +164,7 @@ curl -i -X POST \
     "code": "WRONG_SIZE",
     "type": "Change",
     "message": {
-      "en": "The size is wrong",
+      "en": "The size is wrong"
     }
   }'
 ```

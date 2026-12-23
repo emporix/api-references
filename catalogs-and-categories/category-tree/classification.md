@@ -51,10 +51,10 @@ The `code` field is mandatory for classification categories. It's used to constr
 To create a classification category, send a request to the [Creating a new category](https://developer.emporix.io/api-documentation/api-guides/catalogs-and-categories/category-tree/api-reference/category-resources#post-category-tenant-categories) endpoint, set the `type` field to `"CLASSIFICATION"`, provide a `code`, and define `ownClassificationMixins`.
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/category/{tenant}/categories' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/category/{tenant}/categories' \
+  --header 'Content-Type: application/json' \
   --data '{
     "type": "CLASSIFICATION",
     "parentId": "root",
@@ -130,10 +130,10 @@ Power Tools (CLASSIFICATION)
 If you create a classification category "Corded Power Tools" as a child of "Power Tools" with the following request:
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/category/{tenant}/categories' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/category/{tenant}/categories' \
+  --header 'Content-Type: application/json' \
   --data '{
     "type": "CLASSIFICATION",
     "parentId": "7d2b0d76-3628-46b3-ac92-34c903f5c3cb",
@@ -204,10 +204,10 @@ When you assign a product to a classification category, the product automaticall
 Send a request to the [Assigning a resource to a category](https://developer.emporix.io/api-documentation/api-guides/catalogs-and-categories/category-tree/api-reference/category-assignment-resources#post-category-tenant-categories-categoryid-assignments) endpoint with the defined `type` and `id`.
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/category/{tenant}/categories/{categoryId}/assignments' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/category/{tenant}/categories/{categoryId}/assignments' \
+  --header 'Content-Type: application/json' \
   --data '{
     "ref": {
       "id": "product-123",
@@ -316,11 +316,11 @@ This autopopulation feature is tested in the codebase and ensures that classific
 For example, use the [Partially updating a product](https://developer.emporix.io/api-documentation/api-guides/products-labels-and-brands/product-service/api-reference/products#patch-product-tenant-products-productid) endpoint without the schema URL in the request.
 
 ```bash
-curl -L 
-  --request PATCH 
-  --url 'https://api.emporix.io/product/{tenant}/products/{productId}' 
-  --header 'X-Version: v2' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PATCH \
+  --url 'https://api.emporix.io/product/{tenant}/products/{productId}' \
+  --header 'X-Version: v2' \
+  --header 'Content-Type: application/json' \
   --data '{
     "mixins": {
       "class_CATEGORYC_nameC": {
