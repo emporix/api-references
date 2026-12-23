@@ -50,7 +50,7 @@ An anonymous user session starts when a non-logged user enters the storefront an
 {% endcontent-ref %}
 
 ```bash
-curl -i -X GET 
+curl -i -X GET \
   'https://api.emporix.io/customerlogin/auth/anonymous/login?tenant={tenant}&client_id={client_id}'
 ```
 
@@ -86,10 +86,10 @@ If a session context already existed for the anonymous session (for example when
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/customer/{tenant}/login' 
-  -H 'Authorization: string' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/customer/{tenant}/login' \
+  -H 'Authorization: string' \
+  -H 'Content-Type: application/json' \
   -d '{
     "email": "customer@emporix.com",
     "password": "Qwurmdch673;'\''"
@@ -158,8 +158,8 @@ Retrieve the session context by sending a request to the [Retrieving a session c
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/session-context/{tenant}/context/01736216-39a9-4801-b6f0-90a977453b75' 
+curl -i -X GET \
+  'https://api.emporix.io/session-context/{tenant}/context/01736216-39a9-4801-b6f0-90a977453b75' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -225,10 +225,10 @@ In the following example, we add an attribute by sending a request to the [Addin
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/session-context/{tenant}/context/{sessionId}/attributes' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/session-context/{tenant}/context/{sessionId}/attributes' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "key": "additional attribute name",
     "value": "61079711ce0eb90861357045"

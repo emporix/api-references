@@ -28,7 +28,7 @@ You can assign categories to a catalog when creating or updating the catalog. Th
 ### Create a catalog
 
 {% hint style="warning" %}
-Catalog names and descriptions are localized. When creating a new catalog, you must provide the catalog name and description as maps of language codes to values.
+Catalog names and descriptions are localized. When creating a new catalog, you must provide the catalog name and description as maps of language codes to values. Each language that you use must be configured for your tenant.
 
 Looking for more info on localization? Check out [_Standard practices_](../../standard-practices/translations.md).
 {% endhint %}
@@ -42,10 +42,10 @@ To create a new catalog, you need to send a request to the [Creating a new catal
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/catalog/{tenant}/catalogs' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/catalog/{tenant}/catalogs' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
   "name": {
     "en": "Grocery catalog",
@@ -62,14 +62,13 @@ curl -i -X POST
   },
   "publishedSites": [
     "Main"
-  ],
-  "categoryIds": [
-    "3249485"
   ]
-}
+}'
 ```
 
 ### Create a category
+
+Only [root categories](../category-tree/category.md#how-to-create-a-category) can be assigned to a catalog. To create a root category, omit the `parentId` field from the request body.
 
 {% hint style="warning" %}
 For more information, check out [_How to create a category_](../category-tree/category.md/#how-to-create-a-category).
@@ -82,13 +81,12 @@ For more information, check out [_How to create a category_](../category-tree/ca
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/category/{tenant}/categories?publish=true' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: `*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  'https://api.emporix.io/category/{tenant}/categories?publish=true' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Language: *' \
+  -H 'Content-Type: application/json' \
   -d '{
-    "parentId": "056bcaf6-66b8-4ddd-9489-65c5f6449e74",
     "localizedName": {
       "en": "Floor Care",
       "de": "Bodenpflege"
@@ -129,10 +127,10 @@ In the request body, insert the ID of the category into the `categoryIds` array.
 {% endcontent-ref %}
 
 ```bash
-curl -i -X PATCH 
-  'https://api.emporix.io/catalog/{tenant}/catalogs/{catalogId}' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PATCH \
+  'https://api.emporix.io/catalog/{tenant}/catalogs/{catalogId}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "name": {
       "en": "This is the same catalog"
@@ -149,7 +147,7 @@ curl -i -X PATCH
       "Main"
     ],
     "categoryIds": [
-      "3249485"
+      "{{categoryId}}"
     ],
     "metadata": {
       "version": 1

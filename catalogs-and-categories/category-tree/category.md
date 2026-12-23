@@ -31,13 +31,15 @@ Looking for more info on localization? Check out [Standard practices](../../stan
 
 **Root categories vs. subcategories**
 
+A root category is a top-level category that has no parent. It is the starting point of a category tree, and only root categories can be assigned to a catalog. A subcategory is a category that has a parent, which can be a root category or another subcategory.
+
 If you want to create a root category, choose one from the following:
 
 * Omit the `parentId` element.
-* Set the `parentId` element to `"null"`.
+* Set the `parentId` element to `null`, without quotation marks.
 * Set the `parentId` element to `"root"`.
 
-If you want to create a subcategory, include the `parentId` of the root category in the request body.
+If you want to create a subcategory, set `parentId` to the ID of its parent category.
 
 To create a new category, you need to send a request to the [Creating a new category](https://developer.emporix.io/api-documentation/api-guides/catalogs-and-categories/category-tree/api-reference/category-resources#post-category-tenant-categories) endpoint.
 
@@ -51,6 +53,8 @@ The `localizedSlug` field must not contain any diacritics.
 [api-reference](../../catalogs-and-categories/category-tree/api-reference/)
 {% endcontent-ref %}
 
+The following example creates a subcategory. Replace `{{parentCategoryId}}` with the ID of an existing category. To create a root category instead, remove the `parentId` field.
+
 ```bash
 curl -L \
   --request POST \
@@ -58,7 +62,7 @@ curl -L \
   --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
-    "parentId": "056bcaf6-66b8-4ddd-9489-65c5f6449e74",
+    "parentId": "{{parentCategoryId}}",
     "localizedName": {
       "en": "Floor Care",
       "de": "Bodenpflege"
@@ -304,7 +308,7 @@ curl -L \
 
 ### How to build and manage category trees
 
-Category trees are built every time you create or update a category. The `parentId` is the identifier of the root category. Depending on your needs, you can manage the order of categories in a category tree by modifying the `parentId` and `position` elements of a particular category.
+Category trees are built every time you create or update a category. The `parentId` is the identifier of the parent category. Depending on your needs, you can manage the order of categories in a category tree by modifying the `parentId` and `position` elements of a particular category.
 
 #### Retrieving category trees
 

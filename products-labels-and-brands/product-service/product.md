@@ -60,7 +60,7 @@ To define sales tax rates for a country, send a request to the [Creating a new t
 curl -i -X POST \
   'https://api.emporix.io/tax/{{tenant}}/taxes' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
-  -H 'Content-Language: string' \
+  -H 'Content-Language: *' \
   -H 'Content-Type: application/json' \
   -d '{
     "location": {
@@ -115,7 +115,7 @@ curl -i -X POST \
     "description": "The world best camera and camcorder in a waterproof smartphone.",
     "published": false,
     "taxClasses": {
-      "EN": "STANDARD"
+      "DE": "STANDARD"
     },
     "productType": "BASIC"
   }'
@@ -185,7 +185,7 @@ To create a new product template, call the [Creating a new product template](htt
 curl -i -X POST \
   'https://api.emporix.io/product/{{tenant}}/product-templates' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
-  -H 'Content-Language: string' \
+  -H 'Content-Language: *' \
   -H 'Content-Type: application/json' \
   -d '{
     "id": "545b4e3dfaee4c10def3db24",
@@ -242,7 +242,7 @@ curl -i -X POST \
     "description": "The world best camera and camcorder in a waterproof smartphone.",
     "published": false,
     "taxClasses": {
-      "EN": "STANDARD"
+      "DE": "STANDARD"
     },
     "productType": "BASIC",
     "template": {
@@ -294,7 +294,6 @@ curl -i -X POST \
   "description": "A bundle of t-shirt and socks.",
   "published": false,
   "taxClasses": {
-    "EN": "STANDARD",
     "DE": "STANDARD"
   },
   "bundledProducts": [
@@ -342,7 +341,7 @@ The `product.product_update` scope is required. The `product.product_publish` an
 curl -i -X PUT \
   'https://api.emporix.io/product/{{tenant}}/products/bulk?skipVariantGeneration=false&doIndex=true' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
-  -H 'Content-Language: string' \
+  -H 'Content-Language: *' \
   -H 'Content-Type: application/json' \
   -d '[
   {
@@ -576,7 +575,7 @@ Call the [Creating a new product template](https://developer.emporix.io/api-docu
 curl -i -X POST \
   'https://api.emporix.io/product/{{tenant}}/product-templates' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
-  -H 'Content-Language: string' \
+  -H 'Content-Language: *' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": {
@@ -649,7 +648,7 @@ To create a single `parent_variant` type of product with variants, send a reques
 curl -i -X POST \
   'https://api.emporix.io/product/{{tenant}}/products?skipVariantGeneration=false&doIndex=true' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
-  -H 'Content-Language: string' \
+  -H 'Content-Language: en' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "T-shirt with variants",
@@ -657,7 +656,7 @@ curl -i -X POST \
     "description": "Plain cotton T-shirt.",
     "published": false,
     "taxClasses": {
-      "EN": "STANDARD"
+      "DE": "STANDARD"
     },
     "productType": "PARENT_VARIANT",
     "template": {
@@ -693,7 +692,7 @@ If you want to create multiple `parent_variant` products at the same time, send 
 curl -i -X POST \
   'https://api.emporix.io/product/{{tenant}}/products/bulk?skipVariantGeneration=false&doIndex=true' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
-  -H 'Content-Language: string' \
+  -H 'Content-Language: en' \
   -H 'Content-Type: application/json' \
   -d '[
   {
@@ -704,7 +703,7 @@ curl -i -X POST \
     "description": "Plain cotton dress",
     "published": false,
     "taxClasses": {
-      "EN": "STANDARD"
+      "DE": "STANDARD"
     },
     "template": {
       "id": "{{product_template_Id}}",
@@ -733,7 +732,7 @@ curl -i -X POST \
     "description": "Pleaded cotton dress",
     "published": false,
     "taxClasses": {
-      "EN": "STANDARD"
+      "DE": "STANDARD"
     },
     "template": {
       "id": "{{product_template_Id}}",
@@ -762,7 +761,7 @@ curl -i -X POST \
     "description": "Cotton dress with lace",
     "published": false,
     "taxClasses": {
-      "EN": "STANDARD"
+      "DE": "STANDARD"
     },
     "template": {
       "id": "{{product_template_Id}}",
@@ -814,7 +813,7 @@ Each of the attributes has its own metadata element, where you can specify wheth
 curl -i -X PUT \
   'https://api.emporix.io/product/{{tenant}}/product-templates/{{product-template-id}}' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
-  -H 'Content-Language: string' \
+  -H 'Content-Language: *' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": {
@@ -903,7 +902,6 @@ When creating or updating a product of the `PARENT_VARIANT` type, by default, pr
 curl -i -X PATCH \
   'https://api.emporix.io/product/{{tenant}}/products/{{productId}}?skipVariantGeneration=false&doIndex=true' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
-  -H 'Content-Language: string' \
   -H 'Content-Type: application/json' \
   -d '{
     "published": true,
@@ -966,7 +964,7 @@ In the following example, we override the following fields:
 curl -i -X PUT \
   'https://api.emporix.io/product/{{tenant}}/products/{{productId}}?partial=false&skipVariantGeneration=false&doIndex=true' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
-  -H 'Content-Language: string' \
+  -H 'Content-Language: en' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": "Blue T-shirt M",
@@ -974,7 +972,7 @@ curl -i -X PUT \
     "description": "The best T-shirt ever.",
     "published": true,
     "taxClasses": {
-      "EN": "STANDARD",
+      "DE": "STANDARD",
       "PL": "STANDARD"
     },
     "productType": "VARIANT",
@@ -1065,7 +1063,7 @@ curl -i -X POST \
       "de": "Flaggschiff-Smartphone mit Titan-Design und fortschrittlichem Kamerasystem."
     },
     "published": true,
-    "taxClasses": { "EN": "STANDARD" },
+    "taxClasses": { "DE": "STANDARD" },
     "productType": "DYNAMIC_VARIANT"
   }'
 ```
@@ -1096,7 +1094,7 @@ curl -i -X POST \
     "name": { "en": "Mobile Phone 15 Pro – 256 GB Blue", "de": "Mobile Phone 15 Pro – 256 GB Blau" },
     "code": "MOBILE-15-PRO-L1",
     "published": true,
-    "taxClasses": { "EN": "STANDARD" },
+    "taxClasses": { "DE": "STANDARD" },
     "productType": "DYNAMIC_VARIANT",
     "parentVariantId": "mobile-15-pro",
     "dynamicVariantType": "H1_L1",
@@ -1150,7 +1148,7 @@ curl -i -X POST \
     "name": { "en": "Mobile Phone 15 Pro – 256 GB Blue – Retail box", "de": "Mobile Phone 15 Pro – 256 GB Blau – Einzelhandelsbox" },
     "code": "MOBILE-15-PRO-L2-RETAIL",
     "published": true,
-    "taxClasses": { "EN": "STANDARD" },
+    "taxClasses": { "DE": "STANDARD" },
     "productType": "DYNAMIC_VARIANT",
     "parentVariantId": "mobile-15-pro-l1",
     "dynamicVariantType": "H1_L2",
@@ -1331,7 +1329,7 @@ curl -i -X PUT \
     "name": { "en": "Mobile Phone 15 Pro – 256 GB Blue", "de": "Mobile Phone 15 Pro – 256 GB Blau" },
     "code": "MOBILE-15-PRO-L1",
     "published": true,
-    "taxClasses": { "EN": "STANDARD" },
+    "taxClasses": { "DE": "STANDARD" },
     "productType": "DYNAMIC_VARIANT",
     "dynamicVariantType": "H1_L1",
     "sellable": false,
@@ -1746,7 +1744,7 @@ The response includes the mixins and their schema URLs. Use the current `metadat
   "published": true,
   "productType": "BASIC",
   "taxClasses": {
-    "EN": "STANDARD"
+    "DE": "STANDARD"
   },
   "mixins": {
     "productCustomAttributes": {
@@ -1793,7 +1791,7 @@ curl -i -X PUT \
     "published": true,
     "productType": "BASIC",
     "taxClasses": {
-      "EN": "STANDARD"
+      "DE": "STANDARD"
     },
     "mixins": {
       "productCustomAttributes": {
