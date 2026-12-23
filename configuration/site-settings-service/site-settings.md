@@ -20,10 +20,10 @@ To create a new site, you need to send a request to the [Creating a site](https:
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/site/{tenant}/sites' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/site/{tenant}/sites' \
+  --header 'Content-Type: application/json' \
   --data '{
     "code": "example",
     "name": "ExampleName",
@@ -63,11 +63,11 @@ To update the `shipToCountries` list, you need to send a request to the [Partial
 
 ```bash
 curl -L \
-  --request PATCH 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' 
-  --header 'Content-Type: application/json' 
+  --request PATCH \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
+  --header 'Content-Type: application/json' \
   --data '{
-    "defaultLanguage": "en"
+    "defaultLanguage": "en",
     "shipToCountries": [
       "AT",
       "CH",
@@ -96,8 +96,8 @@ First, check if the `orderProcessSettings` mixin has already been configured by 
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' 
+curl -L \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' \
   --header 'Accept: */*'
 ```
 
@@ -112,10 +112,10 @@ In this case, to enable specific payment methods, you need to send a request to 
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' \
+  --header 'Content-Type: application/json' \
   --data '{
     "testMixin": {
     "active": true,
@@ -146,10 +146,10 @@ In this case, to enable specific payment methods, you need to send a request to 
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request PATCH 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PATCH \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "active": true,
   "paymentSettings": {
@@ -158,7 +158,7 @@ curl -L
     "paymentByCash": true,
     "paymentByCredit": false
   }
-}
+}'
 ```
 
 ## How to set up direct debit payments
@@ -180,8 +180,8 @@ First, check if the `merchantInfo` mixin has already been configured by sending 
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' 
+curl -L \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' \
   --header 'Accept: */*'
 ```
 
@@ -194,10 +194,10 @@ If your site's `merchantInfo` has never been configured before or has been delet
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' \
+  --header 'Content-Type: application/json' \
   --data '{
     "testMixin": {
     "active": true,
@@ -218,7 +218,7 @@ curl -L
       "schema": "https://res.cloudinary.com/saas-ag/raw/upload/emporix-docs/merchantAddressMixin.v10"
     }
   }
-}
+}'
 ```
 
 If your site's `merchantInfo` has already been configured, you will receive it in the response body.
@@ -240,10 +240,10 @@ If you need to update your `merchantInfo`, you need to send a request to the [Pa
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request PATCH 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PATCH \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "active": true,
   "merchantName": " ",
@@ -254,7 +254,7 @@ curl -L
     "merchantBic": " ",
     "sepaCreditorId": " "
   }
-}
+}'
 ```
 
 ### Configure settings for direct debit payments
@@ -268,10 +268,10 @@ Settings for direct debit payments are stored in the `debitSettings` mixin. To c
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' \
+  --header 'Content-Type: application/json' \
   --data '{
     "testMixin": {
     "active": true,
@@ -301,7 +301,7 @@ curl -L
       "schema": "https://res.cloudinary.com/saas-ag/raw/upload/emporix-docs/debitSettingsSiteMixIn.v3"
     }
   }
-}
+}'
 ```
 
 ### Specify your business's SEPA Creditor ID
@@ -315,17 +315,17 @@ Your business's SEPA Creditor ID is stored in your tenant's `sepaCreditor` confi
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/configuration/{tenant}/configurations' \
+  --header 'Content-Type: application/json' \
   --data '[
     {
       "key": "sepaCreditor",
       "secured": false,
       "value": "",
       "version": 1
-    },
+    }
   ]'
 ```
 
@@ -386,10 +386,11 @@ Once your schema is ready, send a request to the [Creating a site mixin](https:/
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' \
+  --header 'Content-Type: application/json' \
+  --data '{
     "testMixin": {
     "active": true,
     "metadata": {
@@ -402,7 +403,7 @@ curl -L
       "phone": "^[0-9\\+][0-9]{7,}$",
       "password": ".{6,}",
       "bic": "^((.{8})|(.{11}))$",
-      "accountOwner": "^[a-zA-Z0-9''':?,()\\-. +/ÄäÜüÖöß&]{0,70}$"
+      "accountOwner": "^[a-zA-Z0-9'\'':?,()\\-. +/ÄäÜüÖöß&]{0,70}$"
     },
     "metadata": {
       "schema": "{schemaURL}"
@@ -422,10 +423,10 @@ You can also add or modify mixins when partially updating a site by sending a re
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request PATCH 
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PATCH \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "metadata": {
       "mixins": {

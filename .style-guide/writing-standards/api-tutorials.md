@@ -58,7 +58,7 @@ Example:
 curl -i -X POST \
   'https://api.emporix.io/fee/{tenant}/fees' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
-  -H 'Content-Language: string' \
+  -H 'Content-Language: *' \
   -H 'Content-Type: application/json' \
   -d '{
     "name": {

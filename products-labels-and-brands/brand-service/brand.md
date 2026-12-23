@@ -58,11 +58,11 @@ To create a brand and add media files to it, you need to send a request to the [
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  https://api.emporix.io/brand/brands 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: en' 
-  -H 'Content-Type: application/json' 
+curl -i -X POST \
+  https://api.emporix.io/brand/brands \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Language: en' \
+  -H 'Content-Type: application/json' \
   -d '{
     "name": "Sample brand",
     "description": "Description of the sample brand.",
@@ -89,10 +89,10 @@ The `brandId` is necessary to provide.
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/media/{tenant}/assets' 
-  --header 'Content-Type: multipart/form-data' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/media/{tenant}/assets' \
+  --header 'Content-Type: multipart/form-data' \
   --data '{
     "file": {
       "externalValue": "https://res.cloudinary.com/saas-ag/image/upload/v1695804155/emporix-logo-white-2f5e621206edefea6015fb4793959376_nswfbz.png"
@@ -127,14 +127,13 @@ To update the existing product with brand information, you need to send a reques
 {% endcontent-ref %}
 
 ```bash
-curl -i -X PATCH 
-  'https://api.emporix.io/product/{tenant}/products/{productId}?skipVariantGeneration=false&doIndex=true' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Language: string' 
-  -H 'Content-Type: application/json' 
+curl -i -X PATCH \
+  'https://api.emporix.io/product/{tenant}/products/{productId}?skipVariantGeneration=false&doIndex=true' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
-    "published": true
-    "brandId":"123e06ecf0452c2d6c0b81392"
+    "published": true,
+    "brandId": "123e06ecf0452c2d6c0b81392"
   }'
 ```
  

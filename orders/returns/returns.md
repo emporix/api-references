@@ -26,10 +26,10 @@ In the following example, we are changing the expiration date offset to 14 days.
 {% endcontent-ref %}
 
 ```bash
-curl -i -X PUT 
-  'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
+curl -i -X PUT \
+  'https://api.emporix.io/configuration/{tenant}/configurations/{propertyKey}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
   -d '{
     "key": "return.defaultExpiryDate",
     "secured": false,
@@ -79,11 +79,11 @@ The `returns.returns_read` and `returns.returns_manage` scopes are only required
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/return/{tenant}/returns' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
-  -H 'saas-token: string' 
+curl -i -X POST \
+  'https://api.emporix.io/return/{tenant}/returns' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -H 'saas-token: string' \
   -d '{
     "orders": [
       {
@@ -145,11 +145,11 @@ The `returns.returns_read_own` and `returns.returns_manage_own` scopes are only 
 {% endcontent-ref %}
 
 ```bash
-curl -i -X POST 
-  'https://api.emporix.io/return/{tenant}/returns' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
-  -H 'saas-token: string' 
+curl -i -X POST \
+  'https://api.emporix.io/return/{tenant}/returns' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -H 'saas-token: string' \
   -d '{
     "orders": [
       {
@@ -218,8 +218,8 @@ To list the returns for one site, call [Retrieving a list of returns](https://de
 {% endcontent-ref %}
 
 ```bash
-curl -i -X GET 
-  'https://api.emporix.io/return/{tenant}/returns?q=siteCode:{siteCode}' 
+curl -i -X GET \
+  'https://api.emporix.io/return/{tenant}/returns?q=siteCode:{siteCode}' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
 ```
 
@@ -272,11 +272,11 @@ In this scenario, the customer updates the reason for the return.
 {% endcontent-ref %}
 
 ```bash
-curl -i -X PUT 
-  'https://api.emporix.io/return/{tenant}/returns/{returnId}' 
-  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
-  -H 'saas-token: string' 
+curl -i -X PUT \
+  'https://api.emporix.io/return/{tenant}/returns/{returnId}' \
+  -H 'Authorization: Bearer {{CUSTOMER_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -H 'saas-token: string' \
   -d '{
     "id": "6369140c5c6de75d9e84c97f",
     "orders": [
@@ -336,11 +336,11 @@ In this scenario, the employee updates the approval status of the return request
 {% endcontent-ref %}
 
 ```bash
-curl -i -X PUT 
-  'https://api.emporix.io/return/{tenant}/returns/{returnId}' 
-  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  -H 'Content-Type: application/json' 
-  -H 'saas-token: string' 
+curl -i -X PUT \
+  'https://api.emporix.io/return/{tenant}/returns/{returnId}' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -H 'saas-token: string' \
   -d '{
     "id": "6369140c5c6de75d9e84c97f",
     "orders": [
