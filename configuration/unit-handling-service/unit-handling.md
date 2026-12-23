@@ -42,11 +42,11 @@ If you need more info on localization, see the [_Standard practices_](../../stan
 {% endcontent-ref %}
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/unit-handling/{tenant}/units' 
-  --header 'Content-Language: fr' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/unit-handling/{tenant}/units' \
+  --header 'Content-Language: fr' \
+  --header 'Content-Type: application/json' \
   --data '{
     "code": "kg",
     "name": "kilogram",
@@ -98,20 +98,20 @@ When creating or updating a price model, the `unitCode` in the `measurementUnit`
 Before creating a price model with `unitCode: "kg"`, first verify if the unit exists, by sending a request to the [Finding units by filters with sorting and paging](https://developer.emporix.io/api-documentation/api-guides/configuration/unit-handling-service/api-reference/unit-management#get-unit-handling-tenant-units) endpoint.
 
 ```bash
-curl -L 
-  --url 'https://api.emporix.io/unit-handling/{tenant}/units' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
+curl -L \
+  --url 'https://api.emporix.io/unit-handling/{tenant}/units' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
 If the unit exists, proceed with creating the price model:
 
 ```bash
-curl -L 
-  --request POST 
-  --url 'https://api.emporix.io/price/{tenant}/priceModels' 
-  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request POST \
+  --url 'https://api.emporix.io/price/{tenant}/priceModels' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Content-Type: application/json' \
   --data '{
     "includesTax": true,
     "includesMarkup": true,
@@ -169,10 +169,10 @@ Request a price match for 10 kg, but the price model uses grams:
 If the price model's `measurementUnit.unitCode` is `g` but you request `kg`, the Price Service internally calls the [Converting a unit](https://api.emporix.io/unit-handling/{tenant}/units/convert-unit-commands) enpoint:
 
 ```bash
-curl -L 
-  --request PUT 
-  --url 'https://api.emporix.io/unit-handling/{tenant}/units/convert-unit-commands' 
-  --header 'Content-Type: application/json' 
+curl -L \
+  --request PUT \
+  --url 'https://api.emporix.io/unit-handling/{tenant}/units/convert-unit-commands' \
+  --header 'Content-Type: application/json' \
   --data '{
     "commandUuid": "83ddc478-89d7-48e1-8b6c-527f4c67fb56",
     "input": {
