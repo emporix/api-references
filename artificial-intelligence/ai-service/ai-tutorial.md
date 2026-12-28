@@ -22,9 +22,39 @@ With Emporix support for AI, you can enhance text for product descriptions and g
 
 ## Before you start
 
-Make sure to configure your API token. To do that, you can use the [Configuration Service](../../configuration/configuration-service/api-reference/) and store the token under `openAiApiToken` key.
+The tutorials on this page use two different kinds of tokens:
 
-Send the request to the [Creating Configurations](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#post-configuration-tenant-configurations) endpoint.
+* **Emporix access token** – authorizes every request to the Emporix API.
+* **OpenAI API token** – lets Emporix call OpenAI for text generation and AI completions. You do not need it for agents, because they use the model and token from their own configuration.
+
+### Get an Emporix access token
+
+In the Developer Portal, open **Manage API Keys** and check that your API key contains the scopes that your requests need. If a scope is missing, create a new **Custom API** key with only the scopes you need. The **Emporix API** key gives access to all services, which is more than most integrations need.
+
+Copy the Client ID and Secret of the key. The API key is not an access token, so exchange it for a service access token first.
+
+In `scope`, list the scopes that your requests need, separated by spaces. Each tutorial on this page names its scopes. If you leave out `scope`, the token gets all scopes assigned to the key. The following example requests a token only for communicating with an agent:
+
+```bash
+curl -X POST 'https://api.emporix.io/oauth/token' \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  -d 'client_id={{client_id}}' \
+  -d 'client_secret={{client_secret}}' \
+  -d 'grant_type=client_credentials' \
+  -d 'scope=ai.agentexecution_manage'
+```
+
+Use the `access_token` value from the response in place of `{{OAUTH2_ACCESS_TOKEN}}` in the example requests. For a tutorial that needs other scopes, request a new token with those scopes. Otherwise, the request fails with a `403` error.
+
+{% hint style="info" %}
+To find your keys or create a custom one, see [Manage API Keys](https://app.gitbook.com/s/6GTRpjfleJymwcc6AX3v/getting-started/developer-portal/manage-apikeys#creating-custom-api-keys). For more about the token request, see [OAuth Service](../../authentication/oauth-service/oauth.md). For the token types and their scopes, see [Tokens and Scopes](../../quickstart/authentication-and-authorization/tokens-and-scopes.md).
+{% endhint %}
+
+### Configure an OpenAI API token
+
+Complete this step only for text generation and AI completions. Use the [Configuration Service](../../configuration/configuration-service/api-reference/) to store your OpenAI API token under the `openAiApiToken` key.
+
+Send the request to the [Creating Configurations](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#post-configuration-tenant-configurations) endpoint. The access token must include the `configuration.configuration_manage` scope.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -50,7 +80,7 @@ curl -L \
 
 ## How to generate an AI supported text for a product
 
-You can generate the text by sending a request based on a provided prompt. To send the request, use the [Text Generation](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/text-generation) endpoint.
+You can generate the text by sending a request based on a provided prompt. To send the request, use the [Text Generation](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/text-generation) endpoint. The access token must include the `ai.text_manage` scope.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -72,7 +102,7 @@ curl -i -X POST \
 
 ## How to generate an AI completion
 
-Completion is generated based on chat history. It's a generated response or continuation of a conversation, crafted by the AI to address the given input in context. It can include answering questions, providing suggestions, or completing a sentence or thought. The currently supported AI engine for the completion is [OpenAI](https://platform.openai.com/). To generate the AI completion, send the request using the [AI Completions](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/ai-completions) endpoint.
+Completion is generated based on chat history. It's a generated response or continuation of a conversation, crafted by the AI to address the given input in context. It can include answering questions, providing suggestions, or completing a sentence or thought. The currently supported AI engine for the completion is [OpenAI](https://platform.openai.com/). To generate the AI completion, send the request using the [AI Completions](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/ai-completions) endpoint. The access token must include the `ai.completion_manage` scope.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -98,7 +128,7 @@ curl -i -X POST \
 
 ## How to create an AI agent using a template
 
-Create an AI agent using one of Emporix agent template.
+Create an AI agent using one of the Emporix agent templates. The access token must include the `ai.agent_read` scope to read templates and the `ai.agent_manage` scope to create an agent.
 
 #### Get the agent template ID
 
@@ -109,6 +139,7 @@ To create an agent, you'll need a template ID.
 ```bash
 curl -L \
   --url 'https://api.emporix.io/ai-service/{tenant}/agentic/templates' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
@@ -118,6 +149,7 @@ curl -L \
 curl -L \
   --request POST \
   --url 'https://api.emporix.io/ai-service/{tenant}/agentic/templates/search' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
     "q": "name:~Complaint"
@@ -128,12 +160,13 @@ Copy and note down the template ID of your interest.
 
 #### Create an agent
 
-Call the [Creating agent instance based on the template](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-template#post-ai-service-tenant-agentic-templates-templateid-agent) endpoint to add an agent to your system. In the path parameter, provide the `templateID` you have copied.
+Call the [Creating agent instance based on the template](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-template#post-ai-service-tenant-agentic-templates-templateid-agents) endpoint to add an agent to your system. In the path parameter, provide the `templateID` you have copied.
 
 ```bash
 curl -L \
   --request POST \
-  --url 'https://api.emporix.io/ai-service/mytenant/agentic/templates/123/agent' \
+  --url 'https://api.emporix.io/ai-service/mytenant/agentic/templates/123/agents' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
     "name": {
@@ -148,7 +181,7 @@ curl -L \
 
 ## How to search for AI agents
 
-When you want to add a trigger for an enabled AI agent through API, for example as a part of a digital process or from an external system, you need to fetch the specific agent details.
+When you want to add a trigger for an enabled AI agent through API, for example as a part of a digital process or from an external system, you need to fetch the specific agent details. The access token must include the `ai.agent_read` scope.
 
 * Use the [Searching agents](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent#post-ai-service-tenant-agentic-agents-search) endpoint to pass a query parameter against the agents in your system.
 
@@ -158,6 +191,7 @@ For example, to find agents of `Complaint` type:
 curl -L \
   --request POST \
   --url 'https://api.emporix.io/ai-service/mytenant/agentic/agents/search' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
     "q": "name:~Complaint"
@@ -169,6 +203,7 @@ curl -L \
 ```bash
 curl -L \
   --url 'https://api.emporix.io/ai-service/mytenant/agentic/agents/invoice-complaint' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Accept: */*'
 ```
 
@@ -688,8 +723,13 @@ You can also set `nativeTools` when you create or replace an agent with the [Ups
 
 When a commerce event triggers an agent, for example `product.product-created`, there is no caller token to pass to a Cloud Function on a dynamic MCP server. Set `eventScopes` on the `commerce_events` trigger so AI Service can obtain an Emporix token with those IAM scopes and forward it as `emporix-token`.
 
-* If you omit `eventScopes` or leave it empty, the Cloud Function receives no `emporix-token`.
+* If you omit `eventScopes` or leave it empty, the Cloud Function receives no `emporix-token`. The built-in domain tools keep their default access.
+* If you set `eventScopes`, the listed scopes replace the default access of the built-in domain tools. List every scope the tools need. For example, to update unpublished products, list both `product.product_read_unpublished` and `product.product_manage`.
 * Each listed scope must be a scope the caller is allowed to grant.
+
+{% hint style="warning" %}
+For agents started by commerce events, leave the agent's `requiredScopes` empty. The event run is not linked to the user who made the change, so a restriction such as `employee` makes the run fail with the `User does not have required scopes to access this agent` error.
+{% endhint %}
 
 {% hint style="info" %}
 The `eventScopes` field is not the same as `requiredScopes`. On the agent, `requiredScopes` controls who may trigger the agent. On a dynamic MCP tool, `requiredScopes` controls who may invoke the tool.
@@ -722,7 +762,8 @@ curl -L \
             "product.product-created"
           ],
           "eventScopes": [
-            "product.product_read"
+            "product.product_read_unpublished",
+            "product.product_manage"
           ]
         }
       }
@@ -735,6 +776,16 @@ If the agent already has a `commerce_events` trigger, replace the `triggers` arr
 ## How to communicate with an agent
 
 For some agents, it is convenient to trigger their actions by API calls. To allow communication with the selected agent, you can use the dedicated endpoints. If the agent has a custom, dynamic, or predefined MCP server attached, it can invoke those tools during the chat without extra fields in the request body.
+
+To get an access token, see [Get an Emporix access token](#get-an-emporix-access-token). The token must include one of the following scopes:
+
+* `ai.agentexecution_manage` – for employees and integrations, including calls with a service access token
+* `ai.agentexecution_manage_own` – for customers
+
+If the request is rejected, check the status code:
+
+* `401` – The access token was not accepted, for example with the `Invalid access token` message. Check that you send the `access_token` value, not the Client ID or Secret, and that the token belongs to the tenant in the URL. If the token has expired, request a new one.
+* `403` – The token is valid, but a scope is missing from your API key or token request, or the caller does not meet the agent's `requiredScopes`. A service access token meets the `integration` restriction, but not the `employee` restriction.
 
 When the agent invokes a dynamic MCP tool during chat, Emporix forwards the caller's identity to the Cloud Function:
 
@@ -914,11 +965,12 @@ Choose the chat endpoint based on how you want to receive the agent's response:
   }
   ```
 
-  Use the `jobId` to check details of the job through the [Retrieving agent job by its ID](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/job#get-ai-service-tenant-jobs-jobid) endpoint. For example:
+  Use the `jobId` to check details of the job through the [Retrieving agent job by its ID](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/job#get-ai-service-tenant-jobs-jobid) endpoint. The access token must include the `ai.agent_read` scope. For example:
 
   ```bash
   curl -X 'GET' \
     'https://api.emporix.io/ai-service/{tenant}/jobs/68e3a593b2cb061e36630849' \
+    -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
     -H 'accept: application/json'
   ```
 
@@ -1417,7 +1469,7 @@ You can use the export and import to:
 {% step %}
 ##### Export agents
 
-Collect the `agentIds` you want to export, then call the [Exporting agents](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/import-export#post-ai-service-tenant-agentic-agents-export) endpoint.
+Collect the `agentIds` you want to export, then call the [Exporting agents](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/import-export#post-ai-service-tenant-agentic-agents-export) endpoint. Export requires the `ai.agent_read` scope.
 
 ```bash
 curl -L \
