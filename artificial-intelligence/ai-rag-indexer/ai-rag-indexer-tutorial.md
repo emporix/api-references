@@ -733,9 +733,5 @@ Assign the tool ID (for example, `rag-product`, `rag-order`, `rag-customer`, `ra
 For broader agent setup and chat flows, see the [AI Service Tutorial](../ai-service/ai-tutorial.md).
 {% endhint %}
 
-{% hint style="warning" %}
-A user group can restrict the custom instances of a custom entity type in its `customInstanceRestrictions` field. When an agent answers a member of such a group, it cannot use `rag_emporix` tools for this type, not even for the custom instances that match the restriction. This applies regardless of the member's scopes. To learn how to set the field, see [Upserting a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#put-iam-tenant-groups-groupid).
-{% endhint %}
-
 {% endstep %}
 {% endstepper %}

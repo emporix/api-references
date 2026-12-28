@@ -27,15 +27,13 @@ layout:
 
 {% update date="RELEASE_DATE" tags="new-feature" %}
 
-## IAM Service, Schema Service, Search Service, AI Service - custom instance restrictions for user groups
+## IAM Service, Schema Service, Search Service - custom instance restrictions for user groups
 
 ##### Overview
 
 You can now limit which custom instances the members of a user group can view and manage. Set the new `customInstanceRestrictions` field on the group: for each custom entity type, define the attribute values that a custom instance must have. The values can be fixed, or refer to the current user or the group.
 
 The restriction applies regardless of how the user got access, including through `schema.custominstance_read` and `schema.custominstance_manage`. It does not grant access. If several groups of a user restrict the same type, the user can access the custom instances that match any of these restrictions. A group without restrictions does not lift the restrictions of another group. The access of users who are in no restricted group does not change.
-
-AI agents cannot use `rag_emporix` tools for a restricted custom entity type when they answer the members of the group, not even for the custom instances that match the restriction.
 
 If the restrictions of a user cannot be checked at the moment, the Schema Service and the Search Service return `503 Service Unavailable`. In a bulk request with `validateReferences=true`, the response can also be `207` with the code `503` for single items. Send the request or these items again later.
 
