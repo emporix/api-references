@@ -236,7 +236,7 @@ The product you created has already the custom fields added in the separate **Pr
 
 ## How to limit the length of text values
 
-Set a minimum length, a maximum length, or both on a `TEXT` attribute when the length of its values must stay within limits, for example a product code of exactly six characters or a label of up to 30 characters. The limits work for all entities that use mixins. They are not available for localized attributes.
+Set a minimum length, a maximum length, or both on a `TEXT` attribute when the length of its values must stay within limits, for example a product code of exactly six characters or a label of up to 30 characters. The limits are enforced for entities whose service validates mixin values against the schema. They are not available for localized attributes.
 
 ### Create a schema with length limits
 

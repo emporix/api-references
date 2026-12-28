@@ -46,6 +46,30 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Customer Service - support for `jwks_uri` in token exchange
+
+##### Overview
+
+Token exchange can now verify external access tokens with the current signing keys of your identity provider. The optional `jwks_uri` field in the `tokenExchange` configuration entry contains the HTTPS address where the identity provider publishes its keys. Emporix loads the keys from that address, so a key rotation does not require a configuration change. The keys are cached for about 5 minutes. A token signed with a new key can be rejected until the cache expires.
+
+With `jwks_uri`, the `issuer` and `audience` fields are required. The `jwks_uri` field takes precedence over the static `jwks` object and the token introspection. Configuration entries without `jwks_uri` work as before.
+
+To add `jwks_uri` to a configuration entry, contact [Emporix Support](mailto:support@emporix.com). For the configuration details and examples, see [SSO with Token Exchange](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/quickstart/authentication-and-authorization/customer-authentication/token-exchange#configuration).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Exchanging an external access token for an Emporix customer token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-exchangeauthtoken) | Verifies the token with the keys from `jwks_uri` when the selected configuration entry contains the field. Returns `400` when `jwks_uri` is not an HTTPS address, or when `issuer` or `audience` is missing next to it. Returns the new `502` response with the `token_exchange_keys_unavailable` error code when the keys cannot be loaded. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-23" tags="new-feature" %}
 
 ## Schema Service - `minLength` and `maxLength` for `TEXT` attributes
@@ -54,7 +78,7 @@ There are no known problems.
 
 You can now limit the number of characters in text values of mixin schemas. Set the optional `minLength` and `maxLength` properties on `TEXT` attributes, or in `arrayType` for a list of text, where they apply to each item. The limits are not available for localized attributes.
 
-The limits work for all entities that use mixins. When you create or update an entity, a value outside the limits is rejected with `400`. Stored values are not validated again when you update a schema.
+The limits are enforced for entities whose service validates mixin values against the schema. In those services, a value outside the limits is rejected with `400` when you create or update an entity. Stored values are not validated again when you update a schema.
 
 For an example, see [How to limit the length of text values](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/schema#how-to-limit-the-length-of-text-values).
 
@@ -64,11 +88,9 @@ For an example, see [How to limit the length of text values](https://developer.e
 | --- | --- |
 | • [Creating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas)<br>• [Updating a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#put-schema-tenant-schemas-id) | Accepts `minLength` and `maxLength` on `TEXT` attributes and in `arrayType`. Rejects an invalid limit, or a limit on an attribute that does not support it, with `400`. |
 | • [Retrieving a schema](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#get-schema-tenant-schemas-id)<br>• [Retrieving all schemas](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#get-schema-tenant-schemas) | Returns `minLength` and `maxLength` on `TEXT` attributes and in `arrayType`. |
-| [Providing a file](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas-file) | Reads `minLength` and `maxLength` from the uploaded JSON Schema file and returns them in the response. Limits on localized fields are ignored. Rejects the whole file with `400` when a limit is negative, not an integer, or greater than `2147483647`. |
-| • [Creating a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances)<br>• [Upserting a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#put-schema-tenant-custom-entities-type-instances-id)<br>• [Patching a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#patch-schema-tenant-custom-entities-type-instances-id) | Rejects a value outside the limits with `400`. The error message names the field. |
-| • [Creating custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances-bulk)<br>• [Upserting custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#put-schema-tenant-custom-entities-type-instances-bulk)<br>• [Patching custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#patch-schema-tenant-custom-entities-type-instances-bulk) | Reports `400` in the `207` response for each item with a value outside the limits. |
-| [Exporting Custom Entities](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/export-import#post-schema-tenant-custom-entities-export) | Returns `minLength` and `maxLength` in the exported schemas. |
-| [Importing Custom Entities](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/export-import#post-schema-tenant-custom-entities-import) | Accepts `minLength` and `maxLength` in the imported schemas. Rejects an invalid limit with `400`. |
+| • [Providing a file](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/schema#post-schema-tenant-schemas-file) | Reads `minLength` and `maxLength` from the uploaded JSON Schema file and returns them in the response. Limits on localized fields are ignored. Rejects the whole file with `400` when a limit is negative, not an integer, or greater than `2147483647`. |
+| • [Exporting Custom Entities](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/export-import#post-schema-tenant-custom-entities-export) | Returns `minLength` and `maxLength` in the exported schemas. |
+| • [Importing Custom Entities](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/export-import#post-schema-tenant-custom-entities-import) | Accepts `minLength` and `maxLength` in the imported schemas. Rejects an invalid limit with `400`. |
 
 ##### Known problems
 
