@@ -936,6 +936,11 @@ Custom instance responses include the immutable `owner` object, which is used fo
 - `owner.userId`: creator identifier (for service flows, client identifier)
 - `owner.legalEntityId`: present for customer-owned instances
 
+A user group can also limit which custom instances of a type its members can access, regardless of these scopes. You define the limits in the `customInstanceRestrictions` field of the group. Lists and search results leave out the custom instances outside the limits, and a request for one of them returns `404`.
+
 {% hint style="info" %}
- For the end-to-end IAM and Schema flow, see [Custom scopes for custom entities](../../quickstart/authentication-and-authorization/tokens-and-scopes.md#scopes-for-custom-entities) in the Tokens and Scopes guide.
+The following pages contain more details:
+
+* To learn about the end-to-end IAM and Schema flow, see [Custom scopes for custom entities](../../quickstart/authentication-and-authorization/tokens-and-scopes.md#scopes-for-custom-entities) in the Tokens and Scopes guide.
+* To learn how to set `customInstanceRestrictions`, see [Upserting a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#put-iam-tenant-groups-groupid).
 {% endhint %}

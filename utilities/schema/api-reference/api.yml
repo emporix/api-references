@@ -1515,7 +1515,7 @@ paths:
     delete:
       summary: Deleting a custom instance
       description: |-
-        Deletes a custom instance.
+        Deletes a custom instance. If the custom instance does not exist, the request returns `204`. If it exists but does not match the restrictions of the user's groups, the request returns `404`.
 
       tags:
         - Custom Instance
@@ -1858,7 +1858,7 @@ paths:
         - Custom Instance
       parameters:
         - $ref: '#/components/parameters/trait_contentLanguage_header'
-        - $ref: '#/components/parameters/trait_validateReferences'
+        - $ref: '#/components/parameters/trait_validateReferences_bulk'
       requestBody:
         content:
           application/json:
@@ -3571,20 +3571,22 @@ components:
                 status: Service Unavailable
                 message: The custom instance restrictions are not available at the moment. Try again later.
     Not_Found_404:
-      description: Given resource cannot be found.
+      description: The custom instance cannot be found, or it does not match the restrictions of the user's groups. The second case also applies to a new custom instance.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           examples:
-            Schema does not exists:
+            Custom instance not found or not accessible:
               value:
-                resourceId: 084bcag6-66b8-4ddd-9489-65c5f6449e94
                 code: 404
                 status: Not Found
-                message: Error while getting resource.
-                details:
-                  - message: Resource with id '084bcaf6-66b8-4ddd-9489-65c5f6449e94' not found
+                message: "Custom instance of 'CUSTOM_DOCUMENT' type with id: '123' is not present in the database."
+            New custom instance does not match the restrictions:
+              value:
+                code: 404
+                status: Not Found
+                message: "Custom instance of 'CUSTOM_DOCUMENT' type with id: '123' would be outside the area the caller may manage."
 security:
   - OAuth2: []
 tags:
@@ -3596,12 +3598,16 @@ tags:
     description: |
       A user group can limit which custom instances of a type its members can access. You define these limits in the `customInstanceRestrictions` field of the group in the IAM Service.
 
-      For a member of such a group:
-      * Lists, search results, total counts, and expanded references contain only the accessible custom instances.
-      * Reading or changing any other custom instance returns `404`.
+      The following rules apply to the members of such a group:
+      * Lists, search results, and total counts contain only the accessible custom instances.
+      * Reading or changing a custom instance outside the limits returns `404`.
       * An update is checked against the stored custom instance. It can change a restricted attribute so that the custom instance is no longer accessible to the user.
-      * If the user can access only their own custom instances, a custom instance must be their own and match the limits.
+      * If the user can access only their own custom instances, a custom instance must be their own and match the limits. Changing a custom instance that matches the limits but is not their own returns `403`.
       * Creating a custom instance outside the limits is rejected with `404`.
-      * Bulk requests return `207`. Each item that is outside the limits has the code `404` in the response, the other items are processed.
-      * If the restrictions cannot be checked at the moment, the request returns `503`. In a bulk request with `validateReferences=true`, single items can have the code `503` for the same reason.
+      * Bulk requests return `207`. Each item that is outside the limits has the code `404` in the response. The other items are processed.
+      * A reference to a custom instance outside the limits stays in the response with its ID. If you use the `expand` parameter, this reference has `expandStatus: FAILURE` and the error `Entity not found`.
+      * When a single create, upsert, or patch request validates references (`validateReferences=true`, the default), a reference to a custom instance outside the limits is treated as missing and the request returns `400`. A patch request validates all references of the custom instance, also those that it does not change.
+      * If the restrictions cannot be checked at the moment, the request returns `503`.
+      * If the restrictions of a referenced type cannot be checked during a bulk request with `validateReferences=true`, single items can have the code `503`.
+      * If you use the `expand` parameter and only the restrictions of a referenced type cannot be checked, the request returns `200`. The affected references have `expandStatus: FAILURE` and the error `Internal error`.
   - name: Export / Import
