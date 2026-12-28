@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-28" tags="improvement" %}
 
 ## Customer Service - support for `jwks_uri` in token exchange
 
