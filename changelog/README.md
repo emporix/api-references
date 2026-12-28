@@ -25,6 +25,30 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Customer Service - support for `jwks_uri` in token exchange
+
+##### Overview
+
+Token exchange can now verify external access tokens with the current signing keys of your identity provider. The optional `jwks_uri` field in the `tokenExchange` configuration entry contains the HTTPS address where the identity provider publishes its keys. Emporix loads the keys from that address, so a key rotation does not require a configuration change. The keys are cached for about 5 minutes. A token signed with a new key can be rejected until the cache expires.
+
+With `jwks_uri`, the `issuer` and `audience` fields are required. The `jwks_uri` field takes precedence over the static `jwks` object and the token introspection. Configuration entries without `jwks_uri` work as before.
+
+To add `jwks_uri` to a configuration entry, contact [Emporix Support](mailto:support@emporix.com). For the configuration details and examples, see [SSO with Token Exchange](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/quickstart/authentication-and-authorization/customer-authentication/token-exchange#configuration).
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Exchanging an external access token for an Emporix customer token](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-exchangeauthtoken) | Verifies the token with the keys from `jwks_uri` when the selected configuration entry contains the field. Returns `400` when `jwks_uri` is not an HTTPS address, or when `issuer` or `audience` is missing next to it. Returns the new `502` response with the `token_exchange_keys_unavailable` error code when the keys cannot be loaded. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-23" tags="new-feature" %}
 
 ## Schema Service - `minLength` and `maxLength` for `TEXT` attributes

@@ -128,7 +128,7 @@ Emporix verifies the token using one of two methods:
 
 ### Online verification
 
-Having the right configuration (or the default one as a fallback), the Authentication Service runs the token introspection to receive its details. **Online verification** uses the token introspection results. 
+Based on the selected configuration entry (the default one when the request has no `config` parameter), the Authentication Service runs the token introspection to receive the token details. **Online verification** uses the token introspection results.
 
 {% hint style="success" %}
 Online verification is the recommended approach because it ensures the highest security level as it actively checks if a token has been explicitly invalidated before its expiration time.
@@ -136,14 +136,37 @@ Online verification is the recommended approach because it ensures the highest s
 
 ### Offline verification
 
-If your setup cannot expose an introspection endpoint (for example, where there is VPN proxy), you can use **offline verification**. To trigger this method, you must include the JSON Web Key Set (`jwks`) object within your configuration. The verification checks the fidelity of the `jwks` object that contains an array of keys used to cryptographically verify the token's signature. Each key in the array typically includes attributes like the key ID (`kid`), key type (`kty`), algorithm (`alg`), and certificate chain (`x5c`). 
+If your setup cannot expose an introspection endpoint (for example, where there is VPN proxy), you can use **offline verification**. Emporix then verifies the signature and the expiration time of the token with the public signing keys of your identity provider. The external access token must be a signed JSON Web Token (JWT). Opaque access tokens require online verification.
+
+The following options are available to provide the signing keys:
+
+* `jwks_uri` – The address where your identity provider publishes its current keys. The address must be publicly available, so that Emporix can load the keys. For offline verification, this is the recommended option, because a key rotation at the identity provider does not require a configuration change.
+* `jwks` – A static JSON Web Key Set object stored in your configuration. Use this option when the address of the keys is not publicly available. The object contains an array of keys. Each key typically includes attributes like the key ID (`kid`), key type (`kty`), algorithm (`alg`), and certificate chain (`x5c`). After each key rotation, the object must be updated. Otherwise, tokens signed with a new key are rejected.
+
+Emporix caches the keys from `jwks_uri` for about 5 minutes. A token signed with a new key can be rejected until the cache expires.
+
+Emporix reads the customer data from the claims of the token. When customers are identified by `EMAIL`, the token must contain the `email` claim.
+
+{% hint style="info" %}
+To learn how customers are identified, see [Customer autoprovisioning and identification](#customer-autoprovisioning-and-identification).
+{% endhint %}
+
+{% hint style="warning" %}
+Offline verification does not check whether a token has been revoked. A revoked token is accepted until it expires.
+{% endhint %}
 
 ## Configuration
 
 To configure whether Emporix uses online or offline token verification, you need to adjust your tenant's `tokenExchange` configuration object. 
 
 {% hint style="info" %}
-The system decides which validation method to use based on the received configuration - if the `jwks` (JSON Web Key Set) configuration is provided, offline verification is run. If it is omitted, the system defaults to online verification through the token introspection.
+The selected configuration entry decides which validation method is used:
+
+1. If the entry contains `jwks_uri`, offline verification runs with the keys from that address.
+2. If the entry contains `jwks` and no `jwks_uri`, offline verification runs with the static keys.
+3. If the entry contains neither, online verification runs through the token introspection.
+
+When verification with `jwks_uri` fails, Emporix does not try another method.
 {% endhint %}
 
 The configuration is stored at the tenant level under the `tokenExchange` document. You can define a default configuration, as well as site-specific overrides (such as `Site_DE` or `Site_PL`).
@@ -178,17 +201,80 @@ The `token_client_id`, `audience`, and `issuer` fields are optional but recommen
 Provide the following information to use **offline verification**:
 
 * `token_client_id` - Optional. Used to validate the `azp` (Authorized Party) claim. It recognizes if the token has been issued for the specific client, especially when a token has multiple potential recipients. For example, `my-backend-service`.
-* `audience` - Optional. Used to validate the `aud` claim. It recognizes the dedicated recipient of the token, such as a system, API or a service that accepts the token. For example, `https://your-api-url.some-domain.io`, `product-service`, `commerce-system`. It secures the token authorized usage.
-* `issuer` - Optional. Used to validate the `iss` claim. It represents the authentication server that issued the token. 
-* `jwks` object with the array of necessary keys.
+* `audience` - Required with `jwks_uri`, optional with `jwks`. With `jwks_uri`, provide a single value as a string. Used to validate the `aud` claim. It recognizes the dedicated recipient of the token, such as a system, API or a service that accepts the token. For example, `https://your-api-url.some-domain.io`, `product-service`, `commerce-system`. It secures the token authorized usage.
+* `issuer` - Required with `jwks_uri`, optional with `jwks`. Used to validate the `iss` claim. It represents the authentication server that issued the token.
+* `jwks_uri` - The HTTPS address of the identity provider's JSON Web Key Set. Provide either `jwks_uri` or `jwks`.
+* `jwks` - The object with the array of necessary keys. Provide it only if you cannot use `jwks_uri`.
+* `storefront_client_id` - Your storefront Client ID credential, can be checked in the [Developer Portal](https://app.gitbook.com/s/6GTRpjfleJymwcc6AX3v/getting-started/developer-portal/manage-apikeys). Emporix uses it to issue and refresh the customer token.
+* `storefront_client_secret` - Your storefront Client Secret credential, can be checked in the [Developer Portal](https://app.gitbook.com/s/6GTRpjfleJymwcc6AX3v/getting-started/developer-portal/manage-apikeys). Emporix uses it to issue and refresh the customer token.
 
 {% hint style="warning" %}
-The `token_client_id`, `audience`, and `issuer` fields are optional but recommended. When provided, Emporix validates their conformity; if not, the validation for these fields is skipped. For security reasons, Emporix recommends to always provide these parameters.
+With `jwks_uri`, a configuration entry without `issuer` or `audience` is invalid, and the token exchange request returns `400`. With `jwks`, Emporix skips the validation of `issuer` and `audience` when they are not provided. The validation of `token_client_id` is skipped for both options when the field is not provided. For security reasons, Emporix recommends always providing all three fields.
 {% endhint %}
+
+The tokens must be signed with one of the following algorithms: `RS256`, `RS384`, `RS512`, `PS256`, `PS384`, or `PS512`.
 
 {% endtab %}
 {% endtabs %}
 
+### Example: Microsoft Entra ID
+
+The following fields of a `tokenExchange` configuration entry set up offline verification of access tokens from Microsoft Entra ID. The storefront credentials are not shown:
+
+```json
+{
+  "jwks_uri": "https://login.microsoftonline.com/{tenant_id}/discovery/v2.0/keys",
+  "issuer": "https://login.microsoftonline.com/{tenant_id}/v2.0",
+  "audience": "{api_client_id}",
+  "token_client_id": "{requesting_app_client_id}"
+}
+```
+
+Replace the placeholders with the following values:
+
+* `{tenant_id}` – The ID of your Microsoft Entra tenant.
+* `{api_client_id}` – The client ID of the app registration that the token is issued for. In v2.0 tokens, the `aud` claim always contains this ID.
+* `{requesting_app_client_id}` – The client ID of the application that requests the token. The `azp` claim contains this ID.
+
+The access token must meet the following requirements:
+
+* The token is a v2.0 access token. Set `requestedAccessTokenVersion` to `2` in the manifest of the app registration that the token is issued for. The `azp` claim exists only in v2.0 tokens.
+* The token is issued for your own app registration. Access tokens for Microsoft Graph cannot be verified.
+* The token contains the `email` claim when Emporix identifies customers by `EMAIL`. Microsoft Entra ID does not include the claim by default for users managed in your tenant, so add it as an optional claim of the access token.
+
+{% hint style="info" %}
+To learn how to set the token version and the claims in Microsoft Entra ID, see [Access tokens](https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens) and [Optional claims reference](https://learn.microsoft.com/en-us/entra/identity-platform/optional-claims-reference).
+{% endhint %}
+
+### Example: Switch edu-ID
+
+Switch edu-ID issues opaque access tokens by default. To use offline verification, configure your client in the Switch edu-ID Resource Registry to obtain access tokens as JWT. Without this setting, use online verification.
+
+The following fields of a `tokenExchange` configuration entry set up offline verification of JWT access tokens from Switch edu-ID. The storefront credentials are not shown:
+
+```json
+{
+  "jwks_uri": "https://login.eduid.ch/idp/profile/oidc/keyset",
+  "issuer": "https://login.eduid.ch/",
+  "audience": "{audience}"
+}
+```
+
+Replace `{audience}` with the value of the `aud` claim in your access tokens. If the tokens contain the `azp` claim, also provide its value in `token_client_id`.
+
+{% hint style="info" %}
+To learn more about the token formats, see [Switch edu-ID tokens](https://help.switch.ch/eduid/service/oidc/tokens/).
+{% endhint %}
+
+## Error responses
+
+The token exchange endpoint returns the following responses when the exchange fails because of the configuration or the token:
+
+| Status | Reason | Solution |
+| --- | --- | --- |
+| `400` | The configuration entry does not exist or is invalid. For example, `jwks_uri` is not an HTTPS address, or `issuer` or `audience` is missing next to `jwks_uri`. The status is also returned when the site is missing, unknown, or not allowed. | Check the `config` parameter and the fields of the configuration entry. For the site, see [Site-scoped customer accounts](#site-scoped-customer-accounts). |
+| `401` | The external access token is not valid. For example, the token is expired, its signature does not match the keys, or its `iss`, `aud`, or `azp` claim does not match the configuration. | Request a new token from the identity provider. If the error remains, compare the claims of the token with the configuration entry. After a key rotation, wait about 5 minutes when you use `jwks_uri`, or update the static `jwks` object. For offline verification, also check that the token is a JWT signed with a supported algorithm. |
+| `502` | The signing keys could not be loaded from `jwks_uri`. The response contains the `token_exchange_keys_unavailable` error code. | Check that the address is publicly available and returns a valid JSON Web Key Set, then retry the request. |
 
 ## Customer autoprovisioning and identification
 
