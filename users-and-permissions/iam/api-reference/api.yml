@@ -893,7 +893,7 @@ paths:
                     message: 'Cannot find the entity with an id: 084bcaf6-66b8-4ddd-9489-65c5f6449e94 and version: 2. It is possible to update an entity with the latest version only. Fetch the entity to get the latest version.'
       security:
         - OAuth2:
-            - iam.group_read
+            - iam.group_manage
     parameters:
       - $ref: '#/components/parameters/tenant'
       - $ref: '#/components/parameters/groupId'
@@ -3186,6 +3186,7 @@ components:
             iam.assignment_create_own: ''
             iam.assignment_manage: ''
             iam.assignment_delete_own: ''
+            iam.group_manage: ''
             iam.group_read: ''
             iam.group_read_own: ''
             iam.user_read: ''
