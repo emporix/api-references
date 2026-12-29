@@ -118,6 +118,7 @@ classDiagram
     }
 
     CustomerGroup <-- LegalEntity : customerGroups
+    LegalEntity --> LegalEntity : parentId
     LegalEntity <-- ContactAssignment : legalEntity
     LegalEntity --> ContactAssignment : approvalGroup
     LegalEntity --> Location : entitiesAddresses
