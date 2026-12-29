@@ -1099,17 +1099,15 @@ flowchart TD
     MORE -->|Yes| NEXT["Take the next rank"]
     NEXT --> HAS
     MORE -->|No| CATALOG
-    style START fill:#A1BDDC,stroke:#4C5359
-    style LOWEST fill:#A1BDDC,stroke:#4C5359
-    style CATALOG fill:#A1BDDC,stroke:#4C5359
-    style FIND fill:#F2F6FA,stroke:#4C5359
-    style RANK fill:#F2F6FA,stroke:#4C5359
-    style TOP fill:#F2F6FA,stroke:#4C5359
-    style NEXT fill:#F2F6FA,stroke:#4C5359
-    style ANY fill:#DDE6EE,stroke:#4C5359
-    style HAS fill:#DDE6EE,stroke:#4C5359
-    style CALC fill:#DDE6EE,stroke:#4C5359
-    style MORE fill:#DDE6EE,stroke:#4C5359
+
+    classDef terminal fill:#A1BDDC,stroke:#4C5359,color:#4C5359
+    classDef step fill:#F2F6FA,stroke:#4C5359,color:#4C5359
+    classDef search fill:#DDE6EE,stroke:#4C5359,color:#4C5359
+    classDef decision fill:#FFC128,stroke:#4C5359,color:#4C5359
+    class START,LOWEST,CATALOG terminal
+    class RANK,TOP,NEXT step
+    class FIND search
+    class ANY,HAS,CALC,MORE decision
 ```
 
 For example, a customer belongs to customer groups A and B and buys for the legal entity L. The price matching request contains the customer as the `principal` with the `CUSTOMER` type, `L` as the `legalEntityId`, and `DE` as the target country. All of the following price lists are assigned to the `main` site and the `DE` country, use the `EUR` currency, and contain a price for the requested product:
