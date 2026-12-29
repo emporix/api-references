@@ -876,33 +876,29 @@ flowchart TD
     LOWEST -.- SITE
 
     subgraph CALCULATOR ["`**PRICE CALCULATOR**`"]
-        SITE("<b>SiteSettingPopulator</b><br/>Fetches the includesTax property from site settings")
-        SITE --> BASE("<b>BaseFieldPopulator</b><br/>Prepares the price object for further processing and returning:<br/>- itemId, metadata, priceId, tierValues, salePrice, currency, location, mixins (from price)<br/>- quantity (from request)<br/>- includesTax (from price model)")
-        BASE --> TIER_BASE("<b>TierBasePopulator</b><br/>Only if priceModel.tierType is BASIC.<br/>Assigns priceValue from the price to originalValue")
-        TIER_BASE --> TIER_VOLUME("<b>TierVolumePopulator</b><br/>Only if priceModel.tierType is VOLUME.<br/>Finds the appropriate tier and assigns its priceValue to originalValue")
-        TIER_VOLUME --> TIER_TIERED("<b>TierTieredPopulator</b><br/>Only if priceModel.tierType is TIERED.<br/>Calculates an average price based on the tiers and assigns it to originalValue")
-        TIER_TIERED --> EFFECTIVE("<b>EffectiveValuePopulator</b><br/>If price.salePrice is defined, calculates the discounted price<br/>(based on discount rate or discount amount) and assigns it to effectiveValue.<br/>Otherwise, copies originalValue to effectiveValue")
-        EFFECTIVE --> CURRENCY("<b>CurrencyPopulator</b><br/>If request.currency is the same as price.currency, does nothing.<br/>Otherwise, recalculates originalValue and effectiveValue based on the exchangeRate<br/>from the currency service. If the exchangeRate is not defined, rejects the price")
-        CURRENCY --> TAX("<b>TaxPopulator</b><br/>Fetches the product with its tax configuration (Country to TaxClass)<br/>and calculates taxes for originalValue and effectiveValue.<br/>Tax calculation request:<br/>- sourceTax class from price.location.countryCode<br/>- targetTax from request.targetLocation<br/>- includesTax from priceModel.includesTax<br/>The tax service returns the net and gross values.<br/>If the target includesTax is true (siteSettings.includesTax, or priceModel.includesTax if not defined),<br/>uses the gross value for originalValue and effectiveValue. Otherwise, uses the net value.<br/>If a tax class or tax rate is not defined, or any tax calculation error occurs, rejects the price")
-        TAX --> TOTAL("<b>TotalValuePopulator</b><br/>Gets request.quantity and priceModel.measurementUnit<br/>and converts the unit if needed (for example, kilograms to grams).<br/>totalValue = effectiveValue * requestQuantity / priceQuantity<br/>Example: effectiveValue 1.99, requestQuantity 1.2 kg, priceQuantity 100 g<br/>1.99 * 1200 / 100 = 23.88")
+        SITE("<b>SITE SETTINGS POPULATOR</b><br/>Fetches the includesTax property from site settings")
+        SITE --> BASE("<b>BASE FIELD POPULATOR</b><br/>Prepares the price object for further processing and returning:<br/>- itemId, metadata, priceId, tierValues, salePrice, currency, location, mixins (from price)<br/>- quantity (from request)<br/>- includesTax (from price model)")
+        BASE --> TIER_BASE("<b>TIER BASE POPULATOR</b><br/>Only if priceModel.tierType is BASIC.<br/>Assigns priceValue from the price to originalValue")
+        TIER_BASE --> TIER_VOLUME("<b>TIER VOLUME POPULATOR</b><br/>Only if priceModel.tierType is VOLUME.<br/>Finds the appropriate tier and assigns its priceValue to originalValue")
+        TIER_VOLUME --> TIER_TIERED("<b>TIER TIERED POPULATOR</b><br/>Only if priceModel.tierType is TIERED.<br/>Calculates an average price based on the tiers and assigns it to originalValue")
+        TIER_TIERED --> EFFECTIVE("<b>EFFECTIVE VALUE POPULATOR</b><br/>If price.salePrice is defined, calculates the discounted price<br/>(based on discount rate or discount amount) and assigns it to effectiveValue.<br/>Otherwise, copies originalValue to effectiveValue")
+        EFFECTIVE --> CURRENCY("<b>CURRENCY POPULATOR</b><br/>If request.currency is the same as price.currency, does nothing.<br/>Otherwise, recalculates originalValue and effectiveValue based on the exchangeRate<br/>from the currency service. If the exchangeRate is not defined, rejects the price")
+        CURRENCY --> TAX("<b>TAX POPULATOR</b><br/>Fetches the product with its tax configuration (Country to TaxClass)<br/>and calculates taxes for originalValue and effectiveValue.<br/>Tax calculation request:<br/>- sourceTax class from price.location.countryCode<br/>- targetTax from request.targetLocation<br/>- includesTax from priceModel.includesTax<br/>The tax service returns the net and gross values.<br/>If the target includesTax is true (siteSettings.includesTax, or priceModel.includesTax if not defined),<br/>uses the gross value for originalValue and effectiveValue. Otherwise, uses the net value.<br/>If a tax class or tax rate is not defined, or any tax calculation error occurs, rejects the price")
+        TAX --> TOTAL("<b>TOTAL VALUE POPULATOR</b><br/>Gets request.quantity and priceModel.measurementUnit<br/>and converts the unit if needed (for example, kilograms to grams).<br/>totalValue = effectiveValue * requestQuantity / priceQuantity<br/>Example: effectiveValue 1.99, requestQuantity 1.2 kg, priceQuantity 100 g<br/>1.99 * 1200 / 100 = 23.88")
     end
 
     classDef terminal fill:#A1BDDC,stroke:#4C5359,color:#4C5359
     classDef step fill:#F2F6FA,stroke:#4C5359,color:#4C5359
-    classDef search fill:#DDE6EE,stroke:#4C5359,color:#4C5359
     classDef decision fill:#FFC128,stroke:#4C5359,color:#4C5359
-    classDef result fill:#FFFFFF,stroke:#3B73BB,stroke-width:2px,color:#4C5359
-    classDef rejected fill:#FFFFFF,stroke:#E86C07,stroke-width:2px,color:#4C5359
-    classDef calculation fill:#3B73BB,stroke:#4C5359,color:#FFFFFF
-    classDef note fill:#FFFFFF,stroke:#99ACBC,stroke-dasharray:5,color:#4C5359
-    classDef group fill:#F2FAFE,stroke:#A1BDDC,color:#4C5359
+    classDef response fill:#A1BDDC,stroke:#4C5359,color:#4C5359
+    classDef rejected fill:#99ACBC,stroke:#4C5359
+    classDef note fill:#F2FAFE,stroke:#4C5359,color:#4C5359
+    classDef group fill:#DDE6EE,stroke:#DDE6EE,color:#4C5359
     class START,RESPONSE terminal
-    class REQUEST,SESSION,SET_MAIN,SITE,BASE step
-    class FIND_LISTS,BEST,FIND_PRICES,LOWEST search
+    class REQUEST,SESSION,SET_MAIN,SITE,BASE,FIND_LISTS,BEST,FIND_PRICES,LOWEST,TIER_BASE,TIER_VOLUME,TIER_TIERED,EFFECTIVE,CURRENCY,TAX,TOTAL step
     class FOUND_LIST,FOUND_CATALOG,FALLBACK decision
-    class ADD_LIST,ADD_CATALOG,COLLECT result
+    class ADD_LIST,ADD_CATALOG,COLLECT response
     class NO_PRICE rejected
-    class TIER_BASE,TIER_VOLUME,TIER_TIERED,EFFECTIVE,CURRENCY,TAX,TOTAL calculation
     class REQUEST_NOTE,SESSION_NOTE note
     class LISTS,CATALOG,CALCULATOR group
 ```
@@ -961,20 +957,18 @@ flowchart TD
 
     classDef terminal fill:#A1BDDC,stroke:#4C5359,color:#4C5359
     classDef step fill:#F2F6FA,stroke:#4C5359,color:#4C5359
-    classDef search fill:#DDE6EE,stroke:#4C5359,color:#4C5359
     classDef decision fill:#FFC128,stroke:#4C5359,color:#4C5359
-    classDef result fill:#FFFFFF,stroke:#3B73BB,stroke-width:2px,color:#4C5359
-    classDef rejected fill:#FFFFFF,stroke:#E86C07,stroke-width:2px,color:#4C5359
-    classDef calculation fill:#3B73BB,stroke:#4C5359,color:#FFFFFF
-    classDef note fill:#FFFFFF,stroke:#99ACBC,stroke-dasharray:5,color:#4C5359
-    classDef group fill:#F2FAFE,stroke:#A1BDDC,color:#4C5359
+    classDef response fill:#A1BDDC,stroke:#4C5359,color:#4C5359
+    classDef rejected fill:#99ACBC,stroke:#4C5359
+    classDef calculator fill:#3B73BB,stroke:#4C5359,color:#FFFFFF
+    classDef note fill:#F2FAFE,stroke:#4C5359,color:#4C5359
+    classDef group fill:#DDE6EE,stroke:#DDE6EE,color:#4C5359
     class START,RESPONSE terminal
-    class REQUEST,SESSION,SET_MAIN step
-    class FIND_LISTS,BEST,FIND_PRICES,LOWEST search
+    class REQUEST,SESSION,SET_MAIN,FIND_LISTS,BEST,FIND_PRICES,LOWEST step
     class FOUND_LIST,FOUND_CATALOG,FALLBACK decision
-    class ADD_LIST,ADD_CATALOG,COLLECT result
+    class ADD_LIST,ADD_CATALOG,COLLECT response
     class NO_PRICE rejected
-    class CALCULATOR calculation
+    class CALCULATOR calculator
     class REQUEST_NOTE,SESSION_NOTE note
     class LISTS,CATALOG group
 ```
@@ -1002,30 +996,28 @@ config:
 flowchart TD
     subgraph CALCULATOR ["`**PRICE CALCULATOR**`"]
         direction TB
-        SITE("<b>SiteSettingPopulator</b><br/>Fetch the site tax setting")
-        SITE --> BASE("<b>BaseFieldPopulator</b><br/>Prepare the price object")
+        SITE("<b>SITE SETTINGS POPULATOR</b><br/>Fetch the site tax setting")
+        SITE --> BASE("<b>BASE FIELD POPULATOR</b><br/>Prepare the price object")
         BASE --> TYPE("Tier type?")
-        TYPE -->|BASIC| TIER_BASE("<b>TierBasePopulator</b><br/>Use the price value")
-        TYPE -->|VOLUME| TIER_VOLUME("<b>TierVolumePopulator</b><br/>Use the matching tier's value")
-        TYPE -->|TIERED| TIER_TIERED("<b>TierTieredPopulator</b><br/>Calculate the average price")
-        TIER_BASE --> EFFECTIVE("<b>EffectiveValuePopulator</b><br/>Apply the discount")
+        TYPE -->|BASIC| TIER_BASE("<b>TIER BASE POPULATOR</b><br/>Use the price value")
+        TYPE -->|VOLUME| TIER_VOLUME("<b>TIER VOLUME POPULATOR</b><br/>Use the matching tier's value")
+        TYPE -->|TIERED| TIER_TIERED("<b>TIER TIERED POPULATOR</b><br/>Calculate the average price")
+        TIER_BASE --> EFFECTIVE("<b>EFFECTIVE VALUE POPULATOR</b><br/>Apply the discount")
         TIER_VOLUME --> EFFECTIVE
         TIER_TIERED --> EFFECTIVE
-        EFFECTIVE --> CURRENCY("<b>CurrencyPopulator</b><br/>Convert the currency")
-        CURRENCY --> TAX("<b>TaxPopulator</b><br/>Calculate taxes")
-        TAX --> TOTAL("<b>TotalValuePopulator</b><br/>Calculate the total value")
+        EFFECTIVE --> CURRENCY("<b>CURRENCY POPULATOR</b><br/>Convert the currency")
+        CURRENCY --> TAX("<b>TAX POPULATOR</b><br/>Calculate taxes")
+        TAX --> TOTAL("<b>TOTAL VALUE POPULATOR</b><br/>Calculate the total value")
         CURRENCY -->|No exchange rate| REJECT(["Reject the price"])
         TAX -->|Tax error| REJECT
     end
 
     classDef step fill:#F2F6FA,stroke:#4C5359,color:#4C5359
     classDef decision fill:#FFC128,stroke:#4C5359,color:#4C5359
-    classDef calculation fill:#FFFFFF,stroke:#3B73BB,stroke-width:2px,color:#4C5359
-    classDef rejected fill:#FFFFFF,stroke:#E86C07,stroke-width:2px,color:#4C5359
-    classDef group fill:#F2FAFE,stroke:#3B73BB,color:#4C5359
-    class SITE,BASE step
+    classDef rejected fill:#99ACBC,stroke:#4C5359
+    classDef group fill:#DDE6EE,stroke:#DDE6EE,color:#4C5359
+    class SITE,BASE,TIER_BASE,TIER_VOLUME,TIER_TIERED,EFFECTIVE,CURRENCY,TAX,TOTAL step
     class TYPE decision
-    class TIER_BASE,TIER_VOLUME,TIER_TIERED,EFFECTIVE,CURRENCY,TAX,TOTAL calculation
     class REJECT rejected
     class CALCULATOR group
 ```
@@ -1034,15 +1026,15 @@ The following table describes the steps in detail:
 
 | Step | Description |
 | ---- | ----------- |
-| `SiteSettingPopulator` | Fetches the `includesTax` property from site settings. |
-| `BaseFieldPopulator` | Prepares the price object for further processing and returning. It takes `itemId`, `metadata`, `priceId`, `tierValues`, `salePrice`, `currency`, `location`, and `mixins` from the price, `quantity` from the request, and `includesTax` from the price model. |
-| `TierBasePopulator` | Runs only if `priceModel.tierType` is `BASIC`. Assigns `priceValue` from the price to `originalValue`. |
-| `TierVolumePopulator` | Runs only if `priceModel.tierType` is `VOLUME`. Finds the appropriate tier and assigns its `priceValue` to `originalValue`. |
-| `TierTieredPopulator` | Runs only if `priceModel.tierType` is `TIERED`. Calculates an average price based on the tiers and assigns it to `originalValue`. |
-| `EffectiveValuePopulator` | If `price.salePrice` is defined, calculates the discounted price based on the discount rate or discount amount, and assigns it to `effectiveValue`. Otherwise, copies `originalValue` to `effectiveValue`. |
-| `CurrencyPopulator` | If `request.currency` is the same as `price.currency`, does nothing. Otherwise, checks in the currency service if an `exchangeRate` is defined between the currencies, and recalculates `originalValue` and `effectiveValue` based on it. If the `exchangeRate` is not defined, rejects the price from further processing. |
-| `TaxPopulator` | <p>Fetches the product, which contains a tax configuration (country to tax class), and calculates taxes for <code>originalValue</code> and <code>effectiveValue</code>.</p><p>In the tax calculation request, the <code>sourceTax</code> class is taken from <code>price.location.countryCode</code>, <code>targetTax</code> from <code>request.targetLocation</code>, and <code>includesTax</code> from <code>priceModel.includesTax</code>. The tax service returns the net and gross values.</p><p>If the target <code>includesTax</code> is <code>true</code>, uses the gross value for <code>originalValue</code> and <code>effectiveValue</code>. Otherwise, uses the net value. The target <code>includesTax</code> is <code>siteSettings.includesTax</code> or, if not defined, <code>priceModel.includesTax</code>.</p><p>Rejects the price if any of the tax classes is not defined, or if any error occurs during tax calculation, for example, when the tax rate is not defined.</p> |
-| `TotalValuePopulator` | <p>Gets <code>request.quantity</code> and <code>priceModel.measurementUnit</code>, and converts the unit if needed, for example, kilograms to grams.</p><p>Calculates <code>totalValue</code> as <code>effectiveValue * requestQuantity / priceQuantity</code>. For example, for an <code>effectiveValue</code> of 1.99, a <code>requestQuantity</code> of 1.2 kg, and a <code>priceQuantity</code> of 100 g, the result is 1.99 * 1200 / 100 = 23.88.</p> |
+| SITE SETTINGS POPULATOR | Fetches the `includesTax` property from site settings. |
+| BASE FIELD POPULATOR | Prepares the price object for further processing and returning. It takes `itemId`, `metadata`, `priceId`, `tierValues`, `salePrice`, `currency`, `location`, and `mixins` from the price, `quantity` from the request, and `includesTax` from the price model. |
+| TIER BASE POPULATOR | Runs only if `priceModel.tierType` is `BASIC`. Assigns `priceValue` from the price to `originalValue`. |
+| TIER VOLUME POPULATOR | Runs only if `priceModel.tierType` is `VOLUME`. Finds the appropriate tier and assigns its `priceValue` to `originalValue`. |
+| TIER TIERED POPULATOR | Runs only if `priceModel.tierType` is `TIERED`. Calculates an average price based on the tiers and assigns it to `originalValue`. |
+| EFFECTIVE VALUE POPULATOR | If `price.salePrice` is defined, calculates the discounted price based on the discount rate or discount amount, and assigns it to `effectiveValue`. Otherwise, copies `originalValue` to `effectiveValue`. |
+| CURRENCY POPULATOR | If `request.currency` is the same as `price.currency`, does nothing. Otherwise, checks in the currency service if an `exchangeRate` is defined between the currencies, and recalculates `originalValue` and `effectiveValue` based on it. If the `exchangeRate` is not defined, rejects the price from further processing. |
+| TAX POPULATOR | <p>Fetches the product, which contains a tax configuration (country to tax class), and calculates taxes for <code>originalValue</code> and <code>effectiveValue</code>.</p><p>In the tax calculation request, the <code>sourceTax</code> class is taken from <code>price.location.countryCode</code>, <code>targetTax</code> from <code>request.targetLocation</code>, and <code>includesTax</code> from <code>priceModel.includesTax</code>. The tax service returns the net and gross values.</p><p>If the target <code>includesTax</code> is <code>true</code>, uses the gross value for <code>originalValue</code> and <code>effectiveValue</code>. Otherwise, uses the net value. The target <code>includesTax</code> is <code>siteSettings.includesTax</code> or, if not defined, <code>priceModel.includesTax</code>.</p><p>Rejects the price if any of the tax classes is not defined, or if any error occurs during tax calculation, for example, when the tax rate is not defined.</p> |
+| TOTAL VALUE POPULATOR | <p>Gets <code>request.quantity</code> and <code>priceModel.measurementUnit</code>, and converts the unit if needed, for example, kilograms to grams.</p><p>Calculates <code>totalValue</code> as <code>effectiveValue * requestQuantity / priceQuantity</code>. For example, for an <code>effectiveValue</code> of 1.99, a <code>requestQuantity</code> of 1.2 kg, and a <code>priceQuantity</code> of 100 g, the result is 1.99 * 1200 / 100 = 23.88.</p> |
 
 {% hint style="warning" %}
 To check out the flowchart for the _Look for the best price in price lists_ subprocess, check out the [Influence of price lists on price matching](price.md#influence-of-price-lists-on-price-matching) section.
@@ -1109,11 +1101,9 @@ flowchart TD
 
     classDef terminal fill:#A1BDDC,stroke:#4C5359,color:#4C5359
     classDef step fill:#F2F6FA,stroke:#4C5359,color:#4C5359
-    classDef search fill:#DDE6EE,stroke:#4C5359,color:#4C5359
     classDef decision fill:#FFC128,stroke:#4C5359,color:#4C5359
     class START,LOWEST,CATALOG terminal
-    class RANK,TOP,NEXT step
-    class FIND search
+    class RANK,TOP,NEXT,FIND step
     class ANY,HAS,CALC,MORE decision
 ```
 
