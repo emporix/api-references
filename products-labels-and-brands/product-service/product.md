@@ -29,9 +29,80 @@ layout:
 This tutorial presents how to create a basic product. To learn more about types of products available in the Emporix Commerce Engine, check out the [Products guide](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/core-commerce/product-user-guide).
 {% endhint %}
 
-Take a look at the relationships between prices and other resources in the Emporix Commerce Engine:
+Take a look at the relationships between products and other resources in the Emporix Commerce Engine:
 
-<figure><img src="../../.gitbook/assets/product_diagram.svg" alt="" width="700"><figcaption></figcaption></figure>
+```mermaid
+---
+config:
+  layout: fixed
+  theme: base
+  look: classic
+  themeVariables:
+    background: transparent
+    lineColor: "#9CBBE3"
+    arrowheadColor: "#9CBBE3"
+    edgeLabelBackground: "#FFC128"
+    edgeLabelTextColor: "#4C5359"
+  flowchart:
+    wrappingWidth: 320
+---
+flowchart LR
+  subgraph Country["Country"]
+    C1["_code : String"]
+    C2["name : LocalizedMap<br/>regions : String[]<br/>active : Boolean"]
+  end
+
+  subgraph TaxConfiguration["TaxConfiguration"]
+    subgraph Location["location"]
+      T1["_countryCode : String"]
+    end
+    subgraph TaxClasses["taxClasses[]"]
+      T2["code : String"]
+      T3["name : LocalizedMap<br/>description : LocalizedMap<br/>order : Integer<br/>rate : Double"]
+    end
+  end
+
+  subgraph Product["Product"]
+    P1["_id : String<br/>code : String<br/>name : LocalizedMap<br/>description : LocalizedMap<br/>published : Boolean<br/>mixins : Map&lt;String, Object&gt;<br/>metadata : Map&lt;String, Object&gt;"]
+    subgraph ProductTaxClasses["taxClasses : Map&lt;String, String&gt;"]
+      P2["key : String"]
+      P3["value : String"]
+    end
+  end
+
+  C1 --> T1
+  T1 --> P2
+  T2 --> P3
+
+  C1@{ shape: rounded}
+  C2@{ shape: rounded}
+  T1@{ shape: rounded}
+  T2@{ shape: rounded}
+  T3@{ shape: rounded}
+  P1@{ shape: rounded}
+  P2@{ shape: rounded}
+  P3@{ shape: rounded}
+
+  Country:::Class_01
+  TaxConfiguration:::Class_01
+  Product:::Class_01
+  Location:::Class_02
+  TaxClasses:::Class_02
+  ProductTaxClasses:::Class_02
+  C1:::Class_03
+  T1:::Class_03
+  T2:::Class_03
+  P2:::Class_03
+  P3:::Class_03
+  C2:::Class_04
+  T3:::Class_04
+  P1:::Class_04
+
+  classDef Class_01 stroke-width:1px, stroke-dasharray: 0, stroke:#4C5359, fill:#F2F6FA, color:#4C5359
+  classDef Class_02 stroke-width:1px, stroke-dasharray: 0, stroke:#4C5359, fill:#DDE6EE, color:#4C5359
+  classDef Class_03 stroke-width:1px, stroke-dasharray: 0, stroke:#E86C07, fill:#FFFFFF, color:#4C5359
+  classDef Class_04 stroke-width:1px, stroke-dasharray: 0, stroke:#A1BDDC, fill:#FFFFFF, color:#4C5359, text-align:left
+```
 
 {% hint style="warning" %}
 Countries and regions are predefined in the Emporix API [Country Service](../../configuration/country-service/). You can check which countries and regions are available by sending requests to the following endpoints:
