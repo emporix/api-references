@@ -926,7 +926,9 @@ config:
 ---
 flowchart TD
     START(["Start"]) --> REQUEST("Match price request")
+    REQUEST_NOTE("Contains a list of items and quantities") -.- REQUEST
     REQUEST --> SESSION("Get session context")
+    SESSION_NOTE("Returns data based on sessionId:<br/>customerId, siteCode, currency,<br/>cartId, targetLocation, context") -.- SESSION
     SESSION --> FIND_LISTS
 
     subgraph LISTS ["`**Match price lists**`"]
@@ -964,6 +966,7 @@ flowchart TD
     classDef result fill:#FFFFFF,stroke:#3B73BB,stroke-width:2px,color:#4C5359
     classDef rejected fill:#FFFFFF,stroke:#E86C07,stroke-width:2px,color:#4C5359
     classDef calculation fill:#3B73BB,stroke:#4C5359,color:#FFFFFF
+    classDef note fill:#FFFFFF,stroke:#99ACBC,stroke-dasharray:5,color:#4C5359
     classDef group fill:#F2FAFE,stroke:#A1BDDC,color:#4C5359
     class START,RESPONSE terminal
     class REQUEST,SESSION,SET_MAIN step
@@ -972,10 +975,9 @@ flowchart TD
     class ADD_LIST,ADD_CATALOG,COLLECT result
     class NO_PRICE rejected
     class CALCULATOR calculation
+    class REQUEST_NOTE,SESSION_NOTE note
     class LISTS,CATALOG group
 ```
-
-The price matching request contains a list of items and quantities. The session context returns the following data based on the `sessionId`: `customerId`, `siteCode`, `currency`, `cartId`, `targetLocation`, and `context`.
 
 The algorithm uses the following matching criteria:
 
