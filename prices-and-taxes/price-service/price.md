@@ -25,7 +25,87 @@ layout:
 
 Take a look at the relationships between prices and other resources in the Emporix Commerce Engine.
 
-<figure><img src="../../.gitbook/assets/pricing_class_diagram.svg" alt=""><figcaption></figcaption></figure>
+```mermaid
+---
+config:
+  layout: fixed
+  theme: base
+  look: classic
+  themeVariables:
+    background: transparent
+    lineColor: "#9CBBE3"
+    arrowheadColor: "#9CBBE3"
+    edgeLabelBackground: "#FFC128"
+    edgeLabelTextColor: "#4C5359"
+---
+classDiagram
+    class Product {
+        _id : String
+        ...
+    }
+
+    class Currency {
+        _code : String
+        name : LocalizedMap
+    }
+
+    class Country {
+        _code : String
+        ...
+    }
+
+    class Price {
+        _id : String
+        itemid.itemType : PRODUCT/SKU
+        itemid.id : String
+        currency : String
+        location.country : String
+        salePrice.discountAmount : Double
+        salePrice.discountRate : Double
+        priceModelId : String
+        restrictions.validity.from : Date
+        restrictions.validity.to : Date
+        restrictions.siteCodes : String[]
+        restrictions.principals[].type : CUSTOMER
+        restrictions.principals[].id : String
+        tierValues[].id : String
+        tierValues[].priceValue : BigDecimal
+    }
+
+    class PriceModel {
+        _id : String
+        name : LocalizedMap
+        description : LocalizedMap
+        includesTax : Boolean
+        includesMarkup : Boolean
+        measurementUnit.quantity : Double
+        measurementUnit.unitCode : String
+        tierDefinition.tierType : BASIC/TIER/VOLUME
+        tierDefinition.tier[].id : String
+        tierDefinition.tier[].minQuantity.quantity : Double
+        tierDefinition.tier[].minQuantity.unitCode : String
+    }
+
+    class MeasurementUnit {
+        _code : String
+        ...
+    }
+
+    Product --> Price : itemid.id
+    Currency --> Price : currency
+    Country --> Price : location.country
+    PriceModel --> Price : priceModelId
+    PriceModel --> Price : tierValues[].id
+    MeasurementUnit --> PriceModel : measurementUnit.unitCode
+    MeasurementUnit --> PriceModel : minQuantity.quantity
+
+    style Product fill:#F2F6FA, stroke:#4C5359
+    style Currency fill:#F2F6FA, stroke:#4C5359
+    style Country fill:#F2F6FA, stroke:#4C5359
+    style Price fill:#F2F6FA, stroke:#4C5359
+    style PriceModel fill:#F2F6FA, stroke:#4C5359
+    style MeasurementUnit fill:#F2F6FA, stroke:#4C5359
+```
 
 This tutorial will walk you through the following steps:
 
@@ -408,7 +488,49 @@ Here's an example of a request body for a tiered and volume-based price:
 
 Take a look at the relationship between prices and customers in the Emporix Commerce Engine:
 
-<figure><img src="../../.gitbook/assets/price_customer.svg" alt="" width="400"><figcaption></figcaption></figure>
+```mermaid
+---
+config:
+  layout: fixed
+  theme: base
+  look: classic
+  themeVariables:
+    background: transparent
+    lineColor: "#9CBBE3"
+    arrowheadColor: "#9CBBE3"
+    edgeLabelBackground: "#FFC128"
+    edgeLabelTextColor: "#4C5359"
+---
+classDiagram
+    class Price {
+        _id : String
+        itemid.itemType : PRODUCT/SKU
+        itemid.id : String
+        currency : String
+        location.countryCode : String
+        salePrice.discountAmount : Double
+        salePrice.discountRate : Double
+        salePrice.description : String
+        priceModelId : String
+        restrictions.validity.from : Date
+        restrictions.validity.to : Date
+        restrictions.siteCodes : String[]
+        restrictions.principals[].type : CUSTOMER
+        restrictions.principals[].id : String
+        tierValues[].id : String
+        tierValues[].priceValue : Double
+    }
+
+    class Customer {
+        _id : String
+        ...
+    }
+
+    Customer --> Price : restrictions.principals[].id
+
+    style Price fill:#F2F6FA, stroke:#4C5359
+    style Customer fill:#F2F6FA, stroke:#4C5359
+```
 
 To make a price valid only for specific customers, you need to add their IDs to the `principals` array inside an applicable `Price` object.
 
@@ -457,7 +579,85 @@ Price lists allow you to create personalized sets of prices for selected product
 
 Take a look at the relationships between price lists and other resources in the Emporix Commerce Engine.
 
-<figure><img src="../../.gitbook/assets/price_list_dependencies.svg" alt=""><figcaption></figcaption></figure>
+```mermaid
+---
+config:
+  layout: fixed
+  theme: base
+  look: classic
+  themeVariables:
+    background: transparent
+    lineColor: "#9CBBE3"
+    arrowheadColor: "#9CBBE3"
+    edgeLabelBackground: "#FFC128"
+    edgeLabelTextColor: "#4C5359"
+---
+classDiagram
+    class Currency {
+        _code : String
+        ...
+    }
+
+    class Country {
+        _code : String
+        name : LocalizedMap
+        regions : String[]
+        active : Boolean
+    }
+
+    class Region {
+        _code : String
+        name : LocalizedMap
+    }
+
+    class PriceList {
+        _id : String
+        siteCode : String
+        name : LocalizedMap
+        currency : String
+        countries : String[]
+        regions : String[]
+        customerGroups* : String[]
+        validity.from : Date
+        validity.to : Date
+    }
+
+    class PriceListPrice {
+        _id : String
+        itemid.itemType : PRODUCT/SKU#42;
+        itemid.id : String
+        priceListId : String
+        priceModelId : String
+        tierValues[].id : String
+        tierValues[].priceValue : BigDecimal
+    }
+
+    class Product {
+        _id : String
+        ...
+    }
+
+    class PriceModel {
+        _id : String
+        ...
+    }
+
+    Currency --> PriceList : currency
+    Country --> PriceList : countries
+    Region --> PriceList : regions
+    Region --> Country : regions
+    PriceList --> PriceListPrice : priceListId
+    Product --> PriceListPrice : itemid.id
+    PriceModel --> PriceListPrice : priceModelId
+
+    style Currency fill:#F2F6FA, stroke:#4C5359
+    style Country fill:#F2F6FA, stroke:#4C5359
+    style Region fill:#F2F6FA, stroke:#4C5359
+    style PriceList fill:#F2F6FA, stroke:#4C5359
+    style PriceListPrice fill:#F2F6FA, stroke:#4C5359
+    style Product fill:#F2F6FA, stroke:#4C5359
+    style PriceModel fill:#F2F6FA, stroke:#4C5359
+```
 
 {% hint style="warning" %}
 Countries and regions are predefined in the Emporix API Country Service. You can check which countries and regions are available by sending requests to the following endpoints:
@@ -626,7 +826,200 @@ The process shown in the flowchart is repeated for each product indicated in the
 
 To find out how the price matching functionality works in detail, check out the flowchart.
 
-<figure><img src="../../.gitbook/assets/price_matching2.svg" alt=""><figcaption></figcaption></figure>
+**Version A: one diagram**
+
+```mermaid
+---
+config:
+  layout: fixed
+  theme: base
+  look: classic
+  themeVariables:
+    background: transparent
+    lineColor: "#9CBBE3"
+    arrowheadColor: "#9CBBE3"
+    edgeLabelBackground: "#FFC128"
+    edgeLabelTextColor: "#4C5359"
+---
+flowchart TD
+    START(["Start"]) --> REQUEST["Match price request"]
+    REQUEST -.- REQUEST_NOTE["Contains a list of items and quantities"]
+    REQUEST --> SESSION["Get session context"]
+    SESSION -.- SESSION_NOTE["Returns data based on sessionId:<br/>customerId, siteCode, currency,<br/>cartId, targetLocation, context"]
+    SESSION --> FIND_LISTS
+
+    subgraph LISTS ["Match price lists"]
+        FIND_LISTS["Find all price lists that match:<br/>- siteCode<br/>- currency<br/>- country and region (if provided)<br/>- customer group<br/>- effective date"]
+        FIND_LISTS --> BEST["For each product:<br/>Find the best price for the product"]
+        BEST --> FOUND_LIST{"Found a price?"}
+        FOUND_LIST -->|Yes| ADD_LIST[/"Add the price to the response"/]
+    end
+
+    FOUND_LIST -->|No| FIND_PRICES
+
+    subgraph CATALOG ["Match catalog price"]
+        FIND_PRICES["For each product without a price list price,<br/>find all prices that match:<br/>- siteCode<br/>- productId<br/>- principal (a customer)<br/>- effective date"]
+        FIND_PRICES --> LOWEST["Find the lowest price for the product"]
+        LOWEST --> FOUND_CATALOG{"Found a price?"}
+        FOUND_CATALOG -->|Yes| ADD_CATALOG[/"Add the price to the response"/]
+        FOUND_CATALOG -->|No| FALLBACK{"Is fallback enabled?"}
+        FALLBACK -->|Yes| SET_MAIN["Set siteCode to main"]
+        SET_MAIN -->|Repeat for this product| FIND_PRICES
+        FALLBACK -->|No| NO_PRICE[/"Do not add any price for the product"/]
+    end
+
+    ADD_LIST --> COLLECT[/"Collect price for each requested product"/]
+    ADD_CATALOG --> COLLECT
+    COLLECT --> RESPONSE(["Return response"])
+
+    BEST -.- SITE
+    LOWEST -.- SITE
+
+    subgraph CALCULATOR ["Price calculator"]
+        SITE["<b>SiteSettingPopulator</b><br/>Fetches the includesTax property from site settings"]
+        SITE --> BASE["<b>BaseFieldPopulator</b><br/>Prepares the price object for further processing and returning:<br/>- itemId, metadata, priceId, tierValues, salePrice, currency, location, mixins (from price)<br/>- quantity (from request)<br/>- includesTax (from price model)"]
+        BASE --> TIER_BASE["<b>TierBasePopulator</b><br/>Only if priceModel.tierType is BASIC.<br/>Assigns priceValue from the price to originalValue"]
+        TIER_BASE --> TIER_VOLUME["<b>TierVolumePopulator</b><br/>Only if priceModel.tierType is VOLUME.<br/>Finds the appropriate tier and assigns its priceValue to originalValue"]
+        TIER_VOLUME --> TIER_TIERED["<b>TierTieredPopulator</b><br/>Only if priceModel.tierType is TIERED.<br/>Calculates an average price based on the tiers and assigns it to originalValue"]
+        TIER_TIERED --> EFFECTIVE["<b>EffectiveValuePopoulator</b><br/>If price.salePrice is defined, calculates the discounted price<br/>(based on discount rate or discount amount) and assigns it to effectiveValue.<br/>Otherwise, copies originalValue to effectiveValue"]
+        EFFECTIVE --> CURRENCY["<b>CurrencyPopoulator</b><br/>If request.currency is the same as price.currency, does nothing.<br/>Otherwise, recalculates originalValue and effectiveValue based on the exchangeRate<br/>from the currency service. If the exchangeRate is not defined, rejects the price"]
+        CURRENCY --> TAX["<b>TaxPopulator</b><br/>Fetches the product with its tax configuration (Country to TaxClass)<br/>and calculates taxes for originalValue and effectiveValue.<br/>Tax calculation request:<br/>- sourceTax class from price.location.countryCode<br/>- targetTax from request.targetLocation<br/>- includesTax from priceModel.includesTax<br/>The tax service returns the net and gross values.<br/>If the target includesTax is true (siteSettings.includesTax, or priceModel.includesTax if not defined),<br/>uses the gross value for originalValue and effectiveValue. Otherwise, uses the net value.<br/>If a tax class or tax rate is not defined, or any tax calculation error occurs, rejects the price"]
+        TAX --> TOTAL["<b>TotalValuePopulator</b><br/>Gets request.quantity and priceModel.measurementUnit<br/>and converts the unit if needed (for example, kilograms to grams).<br/>totalValue = effectiveValue * requestQuantity / priceQuantity<br/>Example: effectiveValue 1.99, requestQuantity 1.2 kg, priceQuantity 100 g<br/>1.99 * 1200 / 100 = 23.88"]
+    end
+
+    classDef terminal fill:#A1BDDC,stroke:#4C5359,color:#4C5359
+    classDef step fill:#F2F6FA,stroke:#4C5359,color:#4C5359
+    classDef decision fill:#DDE6EE,stroke:#4C5359,color:#4C5359
+    classDef group fill:#F2FAFE,stroke:#A1BDDC,color:#4C5359
+    classDef note fill:#FFFFFF,stroke:#99ACBC,color:#4C5359
+    class START,RESPONSE terminal
+    class REQUEST,SESSION,FIND_LISTS,BEST,ADD_LIST,FIND_PRICES,LOWEST,ADD_CATALOG,SET_MAIN,NO_PRICE,COLLECT,SITE,BASE,TIER_BASE,TIER_VOLUME,TIER_TIERED,EFFECTIVE,CURRENCY,TAX,TOTAL step
+    class FOUND_LIST,FOUND_CATALOG,FALLBACK decision
+    class REQUEST_NOTE,SESSION_NOTE note
+    class LISTS,CATALOG,CALCULATOR group
+```
+
+**Version B: two diagrams**
+
+The following flowchart shows the price matching flow:
+
+```mermaid
+---
+config:
+  layout: fixed
+  theme: base
+  look: classic
+  themeVariables:
+    background: transparent
+    lineColor: "#9CBBE3"
+    arrowheadColor: "#9CBBE3"
+    edgeLabelBackground: "#FFC128"
+    edgeLabelTextColor: "#4C5359"
+---
+flowchart TD
+    START(["Start"]) --> REQUEST["Match price request"]
+    REQUEST --> SESSION["Get session context"]
+    SESSION --> FIND_LISTS
+
+    subgraph LISTS ["Match price lists"]
+        FIND_LISTS["Find matching price lists"]
+        FIND_LISTS --> BEST["Find the best price for the product"]
+        BEST --> FOUND_LIST{"Found a price?"}
+        FOUND_LIST -->|Yes| ADD_LIST[/"Add the price to the response"/]
+    end
+
+    FOUND_LIST -->|No| FIND_PRICES
+
+    subgraph CATALOG ["Match catalog price"]
+        FIND_PRICES["Find matching catalog prices"]
+        FIND_PRICES --> LOWEST["Find the lowest price for the product"]
+        LOWEST --> FOUND_CATALOG{"Found a price?"}
+        FOUND_CATALOG -->|Yes| ADD_CATALOG[/"Add the price to the response"/]
+        FOUND_CATALOG -->|No| FALLBACK{"Is fallback enabled?"}
+        FALLBACK -->|Yes| SET_MAIN["Set siteCode to main"]
+        SET_MAIN -->|Repeat for this product| FIND_PRICES
+        FALLBACK -->|No| NO_PRICE[/"Do not add any price for the product"/]
+    end
+
+    ADD_LIST --> COLLECT[/"Collect price for each requested product"/]
+    ADD_CATALOG --> COLLECT
+    COLLECT --> RESPONSE(["Return response"])
+
+    CALCULATOR[["Price calculator"]]
+    BEST -.- CALCULATOR
+    LOWEST -.- CALCULATOR
+
+    classDef terminal fill:#A1BDDC,stroke:#4C5359,color:#4C5359
+    classDef step fill:#F2F6FA,stroke:#4C5359,color:#4C5359
+    classDef decision fill:#DDE6EE,stroke:#4C5359,color:#4C5359
+    classDef group fill:#F2FAFE,stroke:#A1BDDC,color:#4C5359
+    classDef calculator fill:#3B73BB,stroke:#4C5359,color:#FFFFFF
+    class START,RESPONSE terminal
+    class REQUEST,SESSION,FIND_LISTS,BEST,ADD_LIST,FIND_PRICES,LOWEST,ADD_CATALOG,SET_MAIN,NO_PRICE,COLLECT step
+    class FOUND_LIST,FOUND_CATALOG,FALLBACK decision
+    class CALCULATOR calculator
+    class LISTS,CATALOG group
+```
+
+The price matching request contains a list of items and quantities. The session context returns the following data based on the `sessionId`: `customerId`, `siteCode`, `currency`, `cartId`, `targetLocation`, and `context`.
+
+The algorithm uses the following matching criteria:
+
+* Price lists: `siteCode`, currency, country and region (if provided), customer group, and effective date.
+* Catalog prices: `siteCode`, `productId`, principal (a customer), and effective date. The algorithm checks catalog prices only for products without a price list price.
+
+Both price searches use the price calculator. The following flowchart shows its steps:
+
+```mermaid
+---
+config:
+  layout: fixed
+  theme: base
+  look: classic
+  themeVariables:
+    background: transparent
+    lineColor: "#9CBBE3"
+    arrowheadColor: "#9CBBE3"
+    edgeLabelBackground: "#FFC128"
+    edgeLabelTextColor: "#4C5359"
+---
+flowchart TD
+    SITE["<b>SiteSettingPopulator</b><br/>Fetch the site tax setting"]
+    SITE --> BASE["<b>BaseFieldPopulator</b><br/>Prepare the price object"]
+    BASE --> TYPE{"Tier type?"}
+    TYPE -->|BASIC| TIER_BASE["<b>TierBasePopulator</b><br/>Use the price value"]
+    TYPE -->|VOLUME| TIER_VOLUME["<b>TierVolumePopulator</b><br/>Use the matching tier's value"]
+    TYPE -->|TIERED| TIER_TIERED["<b>TierTieredPopulator</b><br/>Calculate the average price"]
+    TIER_BASE --> EFFECTIVE["<b>EffectiveValuePopoulator</b><br/>Apply the discount"]
+    TIER_VOLUME --> EFFECTIVE
+    TIER_TIERED --> EFFECTIVE
+    EFFECTIVE --> CURRENCY["<b>CurrencyPopoulator</b><br/>Convert the currency"]
+    CURRENCY --> TAX["<b>TaxPopulator</b><br/>Calculate taxes"]
+    TAX --> TOTAL["<b>TotalValuePopulator</b><br/>Calculate the total value"]
+    CURRENCY -->|No exchange rate| REJECT(["Reject the price"])
+    TAX -->|Tax error| REJECT
+
+    classDef terminal fill:#A1BDDC,stroke:#4C5359,color:#4C5359
+    classDef step fill:#F2F6FA,stroke:#4C5359,color:#4C5359
+    classDef decision fill:#DDE6EE,stroke:#4C5359,color:#4C5359
+    class REJECT terminal
+    class SITE,BASE,TIER_BASE,TIER_VOLUME,TIER_TIERED,EFFECTIVE,CURRENCY,TAX,TOTAL step
+    class TYPE decision
+```
+
+The following table describes the steps in detail:
+
+| Step | Description |
+| ---- | ----------- |
+| `SiteSettingPopulator` | Fetches the `includesTax` property from site settings. |
+| `BaseFieldPopulator` | Prepares the price object for further processing and returning. It takes `itemId`, `metadata`, `priceId`, `tierValues`, `salePrice`, `currency`, `location`, and `mixins` from the price, `quantity` from the request, and `includesTax` from the price model. |
+| `TierBasePopulator` | Runs only if `priceModel.tierType` is `BASIC`. Assigns `priceValue` from the price to `originalValue`. |
+| `TierVolumePopulator` | Runs only if `priceModel.tierType` is `VOLUME`. Finds the appropriate tier and assigns its `priceValue` to `originalValue`. |
+| `TierTieredPopulator` | Runs only if `priceModel.tierType` is `TIERED`. Calculates an average price based on the tiers and assigns it to `originalValue`. |
+| `EffectiveValuePopoulator` | If `price.salePrice` is defined, calculates the discounted price based on the discount rate or discount amount, and assigns it to `effectiveValue`. Otherwise, copies `originalValue` to `effectiveValue`. |
+| `CurrencyPopoulator` | If `request.currency` is the same as `price.currency`, does nothing. Otherwise, checks in the currency service if an `exchangeRate` is defined between the currencies, and recalculates `originalValue` and `effectiveValue` based on it. If the `exchangeRate` is not defined, rejects the price from further processing. |
+| `TaxPopulator` | <p>Fetches the product, which contains a tax configuration (country to tax class), and calculates taxes for <code>originalValue</code> and <code>effectiveValue</code>.</p><p>In the tax calculation request, the <code>sourceTax</code> class is taken from <code>price.location.countryCode</code>, <code>targetTax</code> from <code>request.targetLocation</code>, and <code>includesTax</code> from <code>priceModel.includesTax</code>. The tax service returns the net and gross values.</p><p>If the target <code>includesTax</code> is <code>true</code>, uses the gross value for <code>originalValue</code> and <code>effectiveValue</code>. Otherwise, uses the net value. The target <code>includesTax</code> is <code>siteSettings.includesTax</code> or, if not defined, <code>priceModel.includesTax</code>.</p><p>Rejects the price if any of the tax classes is not defined, or if any error occurs during tax calculation, for example, when the tax rate is not defined.</p> |
+| `TotalValuePopulator` | <p>Gets <code>request.quantity</code> and <code>priceModel.measurementUnit</code>, and converts the unit if needed, for example, kilograms to grams.</p><p>Calculates <code>totalValue</code> as <code>effectiveValue * requestQuantity / priceQuantity</code>. For example, for an <code>effectiveValue</code> of 1.99, a <code>requestQuantity</code> of 1.2 kg, and a <code>priceQuantity</code> of 100 g, the result is 1.99 * 1200 / 100 = 23.88.</p> |
 
 {% hint style="warning" %}
 To check out the flowchart for the _Look for the best price in price lists_ subprocess, check out the [Influence of price lists on price matching](price.md#influence-of-price-lists-on-price-matching) section.
