@@ -212,6 +212,10 @@ The example response looks as follows:
 ```
 
 {% hint style="info" %}
+Wrong credentials return `401`. A temporarily locked account also returns `401`, even with the correct password. An account is locked after too many failed login attempts in a short time. A customer who is inactive or on hold and sends the correct password receives `403`.
+{% endhint %}
+
+{% hint style="info" %}
 The customer access token is valid for 30 days (2591999 seconds). The SaaS token is a JSON Web Token (JWT) containing encrypted customer data.
 {% endhint %}
 
@@ -521,7 +525,7 @@ curl -i -X POST \
 
 The reset link in the email uses the `customer.passwordreset.redirecturl.{site}` configuration when it exists, and `customer.passwordreset.redirecturl` otherwise. For per-site link configuration, see [Site-specific values](../../configuration/configuration-service/configuration-service-tutorial.md#site-specific-values). The customer completes the reset as in `TENANT` scope. For details, see the Resetting a password using token step in [How to manage customer credentials](#how-to-manage-customer-credentials).
 
-The request returns `401` when `site` is missing, and `404` when the email address has no account on that site. Only the password of the account on that site changes. The accounts of the same email address on other sites keep their passwords.
+The request returns `401` when `site` is missing. When the email address has no account on that site, the request returns `204` and no email is sent. Only the password of the account on that site changes. The accounts of the same email address on other sites keep their passwords.
 {% endstep %}
 
 {% step %}
@@ -851,6 +855,8 @@ Note that to properly handle customer notifications, you need to have a mailing 
 ##### Requesting a password reset
 
 When a customer forgets their password, they can request a password reset. This sends a unique token to their email address that they can use to set a new password.
+
+The request also returns `204` when the email address has no account or the customer is inactive, but no email is sent. Show your customers the same message in every case, for example: "If an account exists for this email address, you receive a reset link."
 
 Send a request to the [Sending a request to reset a customer password](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/credentials#post-customer-tenant-password-reset) endpoint.
 
