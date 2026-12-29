@@ -48,13 +48,13 @@ config:
 ---
 flowchart LR
   subgraph Country["Country"]
-    C1["_code : String"]
+    C1["code : String"]
     C2["name : LocalizedMap<br/>regions : String[]<br/>active : Boolean"]
   end
 
   subgraph TaxConfiguration["TaxConfiguration"]
     subgraph Location["location"]
-      T1["_countryCode : String"]
+      T1["countryCode : String"]
     end
     subgraph TaxClasses["taxClasses[]"]
       T2["code : String"]
@@ -63,7 +63,7 @@ flowchart LR
   end
 
   subgraph Product["Product"]
-    P1["_id : String<br/>code : String<br/>name : LocalizedMap<br/>description : LocalizedMap<br/>published : Boolean<br/>mixins : Map&lt;String, Object&gt;<br/>metadata : Map&lt;String, Object&gt;"]
+    P1["id : String<br/>code : String<br/>name : LocalizedMap<br/>description : LocalizedMap<br/>published : Boolean<br/>mixins : Map&lt;String, Object&gt;<br/>metadata : Map&lt;String, Object&gt;"]
     subgraph ProductTaxClasses["taxClasses : Map&lt;String, String&gt;"]
       P2["key : String"]
       P3["value : String"]
