@@ -889,12 +889,20 @@ flowchart TD
 
     classDef terminal fill:#A1BDDC,stroke:#4C5359,color:#4C5359
     classDef step fill:#F2F6FA,stroke:#4C5359,color:#4C5359
-    classDef decision fill:#DDE6EE,stroke:#4C5359,color:#4C5359
+    classDef search fill:#DDE6EE,stroke:#4C5359,color:#4C5359
+    classDef decision fill:#FFC128,stroke:#4C5359,color:#4C5359
+    classDef result fill:#FFFFFF,stroke:#3B73BB,stroke-width:2px,color:#4C5359
+    classDef rejected fill:#FFFFFF,stroke:#E86C07,stroke-width:2px,color:#4C5359
+    classDef calculation fill:#3B73BB,stroke:#4C5359,color:#FFFFFF
+    classDef note fill:#FFFFFF,stroke:#99ACBC,stroke-dasharray:5,color:#4C5359
     classDef group fill:#F2FAFE,stroke:#A1BDDC,color:#4C5359
-    classDef note fill:#FFFFFF,stroke:#99ACBC,color:#4C5359
     class START,RESPONSE terminal
-    class REQUEST,SESSION,FIND_LISTS,BEST,ADD_LIST,FIND_PRICES,LOWEST,ADD_CATALOG,SET_MAIN,NO_PRICE,COLLECT,SITE,BASE,TIER_BASE,TIER_VOLUME,TIER_TIERED,EFFECTIVE,CURRENCY,TAX,TOTAL step
+    class REQUEST,SESSION,SET_MAIN,SITE,BASE step
+    class FIND_LISTS,BEST,FIND_PRICES,LOWEST search
     class FOUND_LIST,FOUND_CATALOG,FALLBACK decision
+    class ADD_LIST,ADD_CATALOG,COLLECT result
+    class NO_PRICE rejected
+    class TIER_BASE,TIER_VOLUME,TIER_TIERED,EFFECTIVE,CURRENCY,TAX,TOTAL calculation
     class REQUEST_NOTE,SESSION_NOTE note
     class LISTS,CATALOG,CALCULATOR group
 ```
@@ -951,13 +959,19 @@ flowchart TD
 
     classDef terminal fill:#A1BDDC,stroke:#4C5359,color:#4C5359
     classDef step fill:#F2F6FA,stroke:#4C5359,color:#4C5359
-    classDef decision fill:#DDE6EE,stroke:#4C5359,color:#4C5359
+    classDef search fill:#DDE6EE,stroke:#4C5359,color:#4C5359
+    classDef decision fill:#FFC128,stroke:#4C5359,color:#4C5359
+    classDef result fill:#FFFFFF,stroke:#3B73BB,stroke-width:2px,color:#4C5359
+    classDef rejected fill:#FFFFFF,stroke:#E86C07,stroke-width:2px,color:#4C5359
+    classDef calculation fill:#3B73BB,stroke:#4C5359,color:#FFFFFF
     classDef group fill:#F2FAFE,stroke:#A1BDDC,color:#4C5359
-    classDef calculator fill:#3B73BB,stroke:#4C5359,color:#FFFFFF
     class START,RESPONSE terminal
-    class REQUEST,SESSION,FIND_LISTS,BEST,ADD_LIST,FIND_PRICES,LOWEST,ADD_CATALOG,SET_MAIN,NO_PRICE,COLLECT step
+    class REQUEST,SESSION,SET_MAIN step
+    class FIND_LISTS,BEST,FIND_PRICES,LOWEST search
     class FOUND_LIST,FOUND_CATALOG,FALLBACK decision
-    class CALCULATOR calculator
+    class ADD_LIST,ADD_CATALOG,COLLECT result
+    class NO_PRICE rejected
+    class CALCULATOR calculation
     class LISTS,CATALOG group
 ```
 
@@ -999,12 +1013,14 @@ flowchart TD
     CURRENCY -->|No exchange rate| REJECT(["Reject the price"])
     TAX -->|Tax error| REJECT
 
-    classDef terminal fill:#A1BDDC,stroke:#4C5359,color:#4C5359
     classDef step fill:#F2F6FA,stroke:#4C5359,color:#4C5359
-    classDef decision fill:#DDE6EE,stroke:#4C5359,color:#4C5359
-    class REJECT terminal
-    class SITE,BASE,TIER_BASE,TIER_VOLUME,TIER_TIERED,EFFECTIVE,CURRENCY,TAX,TOTAL step
+    classDef decision fill:#FFC128,stroke:#4C5359,color:#4C5359
+    classDef calculation fill:#3B73BB,stroke:#4C5359,color:#FFFFFF
+    classDef rejected fill:#FFFFFF,stroke:#E86C07,stroke-width:2px,color:#4C5359
+    class SITE,BASE step
     class TYPE decision
+    class TIER_BASE,TIER_VOLUME,TIER_TIERED,EFFECTIVE,CURRENCY,TAX,TOTAL calculation
+    class REJECT rejected
 ```
 
 The following table describes the steps in detail:
