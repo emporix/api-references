@@ -1086,17 +1086,17 @@ config:
     edgeLabelTextColor: "#4C5359"
 ---
 flowchart TD
-    START(["Product from the request"]) --> FIND["Find matching price lists"]
+    START(["Product from the request"]) --> FIND("Find matching price lists")
     FIND --> ANY{"Any matching price lists?"}
     ANY -->|No| CATALOG(["Search through catalog prices"])
-    ANY -->|Yes| RANK["Rank the price lists:<br/>1. Match the customer<br/>2. Match the country<br/>3. Match more regions"]
-    RANK --> TOP["Take the highest rank"]
+    ANY -->|Yes| RANK("Rank the price lists:<br/>1. Match the customer<br/>2. Match the country<br/>3. Match more regions")
+    RANK --> TOP("Take the highest rank")
     TOP --> HAS{"Price for the product in this rank?"}
     HAS -->|Yes| CALC{"Can any of these prices be calculated?"}
     CALC -->|Yes| LOWEST(["Return the lowest price in this rank"])
     CALC -->|No| CATALOG
     HAS -->|No| MORE{"Is there a lower rank?"}
-    MORE -->|Yes| NEXT["Take the next rank"]
+    MORE -->|Yes| NEXT("Take the next rank")
     NEXT --> HAS
     MORE -->|No| CATALOG
 
