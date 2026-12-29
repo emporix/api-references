@@ -3559,7 +3559,7 @@ components:
                 status: Not Found
                 message: Entity with id 084bcaf6-66b8-4ddd-9489-65c5f6449e94 is not present in the database.
     Restrictions_Unavailable_503:
-      description: The custom instance restrictions of the user's groups cannot be checked at the moment.
+      description: The custom instance restrictions of the user's groups cannot be checked at the moment. Send the request again later.
       content:
         application/json:
           schema:
@@ -3571,7 +3571,7 @@ components:
                 status: Service Unavailable
                 message: The custom instance restrictions are not available at the moment. Try again later.
     Not_Found_404:
-      description: The custom instance cannot be found, or it does not match the restrictions of the user's groups. The second case also applies to a new custom instance.
+      description: The custom instance does not match the custom instance restrictions of the user's groups. A new custom instance that does not match the restrictions is not created. Retrieving or patching a custom instance that does not exist also returns this response.
       content:
         application/json:
           schema:
@@ -3596,18 +3596,30 @@ tags:
   - name: Custom Schema Type
   - name: Custom Instance
     description: |
-      A user group can limit which custom instances of a type its members can access. You define these limits in the `customInstanceRestrictions` field of the group in the IAM Service.
+      A user group can limit which custom instances of a type its members can access. You define these restrictions in the `customInstanceRestrictions` field of the group in the IAM Service.
 
-      The following rules apply to the members of such a group:
-      * Lists, search results, and total counts contain only the accessible custom instances.
-      * Reading or changing a custom instance outside the limits returns `404`.
-      * An update is checked against the stored custom instance. It can change a restricted attribute so that the custom instance is no longer accessible to the user.
-      * If the user can access only their own custom instances, a custom instance must be their own and match the limits. Changing a custom instance that matches the limits but is not their own returns `403`.
-      * Creating a custom instance outside the limits is rejected with `404`.
-      * Bulk requests return `207`. Each item that is outside the limits has the code `404` in the response. The other items are processed.
-      * A reference to a custom instance outside the limits stays in the response with its ID. If you use the `expand` parameter, this reference has `expandStatus: FAILURE` and the error `Entity not found`.
-      * When a single create, upsert, or patch request validates references (`validateReferences=true`, the default), a reference to a custom instance outside the limits is treated as missing and the request returns `400`. A patch request validates all references of the custom instance, also those that it does not change.
-      * If the restrictions cannot be checked at the moment, the request returns `503`.
-      * If the restrictions of a referenced type cannot be checked during a bulk request with `validateReferences=true`, single items can have the code `503`.
+      The following rules apply to the members of such a group.
+
+      **Reading**
+      * Lists, search results, and total counts contain only the custom instances that match the restrictions.
+      * Retrieving a custom instance that does not match the restrictions returns `404`.
+
+      **Creating, updating, and deleting**
+      * Creating, updating, or deleting a custom instance that does not match the restrictions returns `404`.
+      * When you update an existing custom instance, the stored values are checked, not the new ones. An update can therefore change an attribute so that the custom instance no longer matches the restrictions. The user then loses access to it.
+      * Bulk requests return `207` with a separate code for each item. An item that does not match the restrictions has the code `404`. The other items are still processed.
+
+      **Access only to own custom instances**
+      * If the user can access only their own custom instances, a custom instance must belong to the user and also match the restrictions.
+      * Updating or deleting a custom instance that matches the restrictions but has a different owner returns `403`.
+
+      **References to other custom instances**
+      * A reference to a custom instance that does not match the restrictions stays in the response with its ID. If you use the `expand` parameter, this reference has `expandStatus: FAILURE` and the error `Entity not found`.
+      * Single create, upsert, and patch requests validate references by default (`validateReferences=true`). A reference to a custom instance that does not match the restrictions is treated as missing, and the request returns `400`.
+      * A patch request validates all references of the custom instance, including the ones that it does not change.
+
+      **Restrictions that cannot be checked at the moment**
+      * The request returns `503`. Send it again later.
+      * In a bulk request with `validateReferences=true`, individual items can have the code `503` if the restrictions of a referenced type cannot be checked.
       * If you use the `expand` parameter and only the restrictions of a referenced type cannot be checked, the request returns `200`. The affected references have `expandStatus: FAILURE` and the error `Internal error`.
   - name: Export / Import

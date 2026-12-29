@@ -880,7 +880,7 @@ paths:
                     details:
                       - 'Required scope(s): iam.group_manage'
         '409':
-          description: The `metadata.version` is not the latest version, or another request changed the group at the same time. The second case can also occur without `metadata.version` if the request sets `customInstanceRestrictions` or `b2b.legalEntityId`. The group is not updated. Retrieve the group and send the request again.
+          description: The group is not updated because `metadata.version` is not the latest version, or because another request changed the group at the same time. If the request sets `customInstanceRestrictions` or `b2b.legalEntityId`, this can happen even without `metadata.version`. Retrieve the group and send the request again.
           content:
             application/json:
               schema:
@@ -2607,9 +2607,9 @@ components:
           type: array
           nullable: true
           description: |
-            Limits which custom instances the group members can view and manage. The list contains each custom entity type at most once.
+            Restrictions that limit which custom instances the group members can view and manage. Each custom entity type can appear only once in the list.
 
-            Custom instance restrictions cannot be set on a group that has `b2b.legalEntityId`.
+            You cannot set custom instance restrictions on a group that has `b2b.legalEntityId`.
           items:
             $ref: '#/components/schemas/CustomInstanceRestriction'
       required:
@@ -2682,13 +2682,16 @@ components:
           type: array
           nullable: true
           description: |
-            Limits which custom instances the group members can view and manage. The list contains each custom entity type at most once.
+            Restrictions that limit which custom instances the group members can view and manage. Each custom entity type can appear only once in the list.
 
             * If the field is missing or `null`, the stored restrictions stay unchanged.
             * An empty list removes all restrictions.
             * A non-empty list replaces all stored restrictions.
 
-            Custom instance restrictions cannot be set on groups whose `code` is `CUSTOMER`, `BO_USER`, `BO_MANAGER`, `BO_ADMIN`, or `SUPPORT_USER`, or on groups that have `b2b.legalEntityId`. To add `b2b.legalEntityId` to a group that has custom instance restrictions, send an empty list in the same request.
+            You cannot set custom instance restrictions on the following groups:
+
+            * Groups whose `code` is `CUSTOMER`, `BO_USER`, `BO_MANAGER`, `BO_ADMIN`, or `SUPPORT_USER`.
+            * Groups that have `b2b.legalEntityId`. To add `b2b.legalEntityId` to a group that has custom instance restrictions, remove the restrictions by sending an empty list in the same request.
           items:
             $ref: '#/components/schemas/CustomInstanceRestriction'
         metadata:
@@ -2782,7 +2785,7 @@ components:
           $ref: '#/components/schemas/Restrictions'
         customInstanceRestrictions:
           type: array
-          description: Limits which custom instances the group members can view and manage. The field is missing if the group has no such restrictions, or if the request is authorized only with the `iam.group_read_own` scope.
+          description: Restrictions that limit which custom instances the group members can view and manage. The field is missing if the group has no such restrictions, or if the request is authorized only by the `iam.group_read_own` scope.
           items:
             $ref: '#/components/schemas/CustomInstanceRestriction'
         mixins:
@@ -2829,15 +2832,23 @@ components:
     CustomInstanceRestriction:
       type: object
       description: |
-        Limits the custom instances of one custom entity type for the members of a group.
+        Limits which custom instances of one custom entity type the members of a group can access.
 
-        * A restriction does not grant access. A user still needs a scope that allows reading or managing custom instances of the type.
-        * A restriction applies regardless of how the user got access, including through `schema.custominstance_read` and `schema.custominstance_manage`.
-        * If the user can access only their own custom instances of the type, for example through `custom.{lowerCaseType}_read_own`, a custom instance must be their own and match the restriction.
-        * If a user belongs to several groups that restrict the same type, the user can access the custom instances that match the restriction of any of these groups.
-        * A group that does not restrict the type does not lift the restriction of another group. The user is limited as soon as one of their groups restricts the type.
-        * Changing the restrictions of a group affects its members with their next request.
-        * The IAM Service does not check whether the custom entity type or the attribute exists. A restriction for a type that does not exist limits nothing. A condition on an attribute that does not exist never matches.
+        **How a restriction works with scopes**
+
+        * A restriction does not grant access. Users still need a scope that allows them to read or manage custom instances of the type.
+        * A restriction applies to all scopes, including `schema.custominstance_read` and `schema.custominstance_manage`.
+        * Some scopes give users access only to their own custom instances, for example `custom.{lowerCaseType}_read_own`. In this case, a custom instance must belong to the user and also match the restriction.
+
+        **How restrictions of several groups work together**
+
+        * If several groups of a user restrict the same type, the user can access the custom instances that match at least one of these restrictions.
+        * A group that does not restrict the type does not cancel the restriction of another group.
+
+        **What to check when you define a restriction**
+
+        * The IAM Service does not check whether the custom entity type and the attributes exist. A restriction for a type that does not exist has no effect. A condition on an attribute that does not exist never matches, so the custom instances are not accessible through this condition.
+        * If you change a restriction, the change applies to each group member from their next request.
       required:
         - type
         - anyOf
@@ -2852,7 +2863,7 @@ components:
           type: array
           minItems: 1
           maxItems: 10
-          description: Alternatives. A custom instance is accessible if at least one of them matches.
+          description: Alternative sets of conditions. A custom instance matches the restriction if it meets all conditions of at least one set.
           items:
             type: object
             required:
@@ -2862,7 +2873,7 @@ components:
                 type: array
                 minItems: 1
                 maxItems: 10
-                description: Conditions that all have to match.
+                description: Set of conditions. A custom instance must meet all of them.
                 items:
                   $ref: '#/components/schemas/CustomInstanceRestrictionCondition'
       example:
@@ -2882,9 +2893,11 @@ components:
     CustomInstanceRestrictionCondition:
       type: object
       description: |
-        Compares one text attribute of the custom instance. A condition has either `in` or `is`, not both.
+        Compares one text attribute of the custom instance with fixed values (`in`) or with a dynamic value (`is`). Set either `in` or `is`, not both.
 
-        The whole value is compared, regardless of upper and lower case. For a list, one matching element is enough. Numbers, localized texts, and missing attributes never match.
+        * The whole value must match. The comparison is case-insensitive.
+        * If the attribute is a list, one matching element is enough.
+        * Numbers, localized texts, and missing attributes never match.
       required:
         - field
       oneOf:
@@ -2897,12 +2910,12 @@ components:
           type: string
           maxLength: 256
           pattern: '^mixins(\.[A-Za-z0-9_-]+){2,}$'
-          description: Path of a text attribute in the mixins of the custom instance, in the form `mixins.{mixinKey}.{attributeKey}`. For a nested attribute, add further keys separated by dots. The keys can contain only the letters `A-Z` and `a-z`, digits, `_`, and `-`.
+          description: Path of a text attribute in the mixins of the custom instance, in the format `mixins.{mixinKey}.{attributeKey}`. For a nested attribute, add more keys separated by dots. A key can contain only the letters `A-Z` and `a-z`, digits, `_`, and `-`.
           example: mixins.poInvoice.companyCode
         in:
           type: array
           minItems: 1
-          description: Allowed values. One restriction can have at most 200 values in total. A value cannot be blank or contain control characters, such as line breaks.
+          description: Fixed values. The attribute must have one of them. One restriction can have at most 200 values in total, counted across all its conditions. A value cannot be blank or contain control characters, such as line breaks.
           items:
             type: string
             minLength: 1
@@ -2913,7 +2926,7 @@ components:
         is:
           type: string
           description: |
-            Dynamic value:
+            Dynamic value that the attribute must have. Possible values:
 
             * `CURRENT_USER` - the identifier of the user who sends the request.
             * `THIS_GROUP` - the identifier of the group that has the restriction.
@@ -2928,7 +2941,7 @@ components:
           description: User unique identifier.
         scopes:
           type: string
-          description: User scopes. If a group of the user has `customInstanceRestrictions`, the list also contains internal scopes for these restrictions. They do not grant access. Do not use them in your integration.
+          description: User scopes. If a group of the user has `customInstanceRestrictions`, the list also contains internal scopes for these restrictions. The internal scopes do not grant access. Do not use them in your integration.
         vendorId:
           type: string
           description: An identifier of a vendor to whom the user belongs. Calculated based on groups assignment
@@ -3482,7 +3495,7 @@ components:
                 details:
                   - 'Following languages are not supported: ''ru'''
     Bad_request_400_group:
-      description: The content language is not supported, or the request body is invalid, for example because of an invalid custom instance restriction.
+      description: The content language is not supported, or the request body is invalid. For example, a custom instance restriction is not defined correctly.
       content:
         application/json:
           schema:

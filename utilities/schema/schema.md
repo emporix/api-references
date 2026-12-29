@@ -936,7 +936,7 @@ Custom instance responses include the immutable `owner` object, which is used fo
 - `owner.userId`: creator identifier (for service flows, client identifier)
 - `owner.legalEntityId`: present for customer-owned instances
 
-A user group can also limit which custom instances of a type its members can access, regardless of these scopes. You define the limits in the `customInstanceRestrictions` field of the group. Lists and search results leave out the custom instances outside the limits, and a request for one of them returns `404`.
+In addition to scopes, a user group can limit which custom instances of a type its members can access. You define these restrictions in the `customInstanceRestrictions` field of the group. Lists and search results contain only the custom instances that match the restrictions. A request for any other custom instance returns `404`.
 
 {% hint style="info" %}
 The following pages contain more details:
