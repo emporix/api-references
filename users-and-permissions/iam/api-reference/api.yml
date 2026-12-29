@@ -2607,7 +2607,7 @@ components:
           type: array
           nullable: true
           description: |
-            Restrictions that limit which custom instances the group members can view and manage. Each custom entity type can appear only once in the list.
+            Restrictions that limit which custom instances the group members can view and manage. A restriction applies to a user only if every group that gives them the same access to the type restricts it. Each custom entity type can appear only once in the list.
 
             You cannot set custom instance restrictions on a group that has `b2b.legalEntityId`.
           items:
@@ -2682,7 +2682,7 @@ components:
           type: array
           nullable: true
           description: |
-            Restrictions that limit which custom instances the group members can view and manage. Each custom entity type can appear only once in the list.
+            Restrictions that limit which custom instances the group members can view and manage. A restriction applies to a user only if every group that gives them the same access to the type restricts it. Each custom entity type can appear only once in the list.
 
             * If the field is missing or `null`, the stored restrictions stay unchanged.
             * An empty list removes all restrictions.
@@ -2785,7 +2785,7 @@ components:
           $ref: '#/components/schemas/Restrictions'
         customInstanceRestrictions:
           type: array
-          description: Restrictions that limit which custom instances the group members can view and manage. The field is missing if the group has no such restrictions, or if the request is authorized only by the `iam.group_read_own` scope.
+          description: Restrictions that limit which custom instances the group members can view and manage. A restriction applies to a user only if every group that gives them the same access to the type restricts it. The field is missing if the group has no such restrictions, or if the request is authorized only by the `iam.group_read_own` scope.
           items:
             $ref: '#/components/schemas/CustomInstanceRestriction'
         mixins:
@@ -2832,18 +2832,21 @@ components:
     CustomInstanceRestriction:
       type: object
       description: |
-        Limits which custom instances of one custom entity type the members of a group can access.
+        Limits which custom instances of one custom entity type the members of a group can view and manage.
 
         **How a restriction works with scopes**
 
-        * A restriction does not grant access. Users still need a scope that allows them to read or manage custom instances of the type.
-        * A restriction applies to all scopes, including `schema.custominstance_read` and `schema.custominstance_manage`.
-        * Some scopes give users access only to their own custom instances, for example `custom.{lowerCaseType}_read_own`. In this case, a custom instance must belong to the user and also match the restriction.
+        * A restriction does not grant access. The same group must also give a scope that allows its members to read or manage custom instances of the type. Otherwise, the restriction has no effect.
+        * A restriction applies to all scopes that the group gives for the type, including `schema.custominstance_read` and `schema.custominstance_manage`.
+        * Some scopes give users access only to their own custom instances, for example `custom.{lowerCaseType}_read_own`. In this case, a custom instance must belong to the user and also match the restrictions that apply to the user.
 
         **How restrictions of several groups work together**
 
-        * If several groups of a user restrict the same type, the user can access the custom instances that match at least one of these restrictions.
-        * A group that does not restrict the type does not cancel the restriction of another group.
+        * The group with the highest access wins. If one group gives a user access to the custom instances of all owners without a restriction, the restrictions of the other groups do not limit this access.
+        * If every group that gives the access restricts the type, the user can access the custom instances that match at least one of these restrictions.
+        * Viewing and managing are checked separately. For example, one group allows a user to view and manage custom instances with a restriction, and another group allows the user only to view them without a restriction. The user can then view all custom instances of the type, but manage only the ones that match the restriction.
+        * A restriction that limits what a user can view also limits what the user can manage.
+        * A scope for own custom instances only does not cancel the restriction of a group that gives access to the custom instances of all owners.
 
         **What to check when you define a restriction**
 
@@ -2941,7 +2944,7 @@ components:
           description: User unique identifier.
         scopes:
           type: string
-          description: User scopes. If a group of the user has `customInstanceRestrictions`, the list also contains internal scopes for these restrictions. The internal scopes do not grant access. Do not use them in your integration.
+          description: User scopes. If `customInstanceRestrictions` of the user's groups apply to the user, the list also contains internal scopes for these restrictions. The internal scopes do not grant access. Do not use them in your integration.
         vendorId:
           type: string
           description: An identifier of a vendor to whom the user belongs. Calculated based on groups assignment

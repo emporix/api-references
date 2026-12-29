@@ -514,7 +514,7 @@ The following filter operators are available:
 Equality, list, and range filters and sorting are case-sensitive by default. If a user group uses an attribute in its `customInstanceRestrictions`, they become case-insensitive for this attribute after the search index is rebuilt. The first search that needs the attribute for a restriction starts the rebuild. This change affects all users, not only the members of the group. It stays in effect after the restriction is removed.
 
 {% hint style="info" %}
-The `customInstanceRestrictions` field of a user group limits which custom instances the group members can access. A search returns only these custom instances to them. To learn how to set the field, see [Upserting a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#put-iam-tenant-groups-groupid).
+The `customInstanceRestrictions` field of a user group limits which custom instances the group members can view and manage. A restriction limits the search results of a user only if every group that gives them the same read access to the type restricts it. To learn how to set the field, see [Upserting a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#put-iam-tenant-groups-groupid).
 {% endhint %}
 
 Queries and filters on fields inside a list of objects follow same-item matching rules. For more information, see [How to index a list of objects](#how-to-index-a-list-of-objects).
@@ -724,7 +724,7 @@ The job list supports `pageNumber`, `pageSize`, `sort`, `q`, and `fields`. Set `
 
 Creating an index, changing its field definition, or sending the index `PUT` request again for an index in the `building` or `failed` status returns `202 Accepted` and starts a job. Updating only `name` or `description` on a `ready` index with unchanged fields returns `204 No Content` and does not start a job. A job already in progress for the index returns `409 Conflict`.
 
-The service can also start an `update_index` job automatically. This happens when a member of a user group searches the index, and the `customInstanceRestrictions` of the group use an attribute that the index does not support for restrictions yet. The job does not change the `fields` of the index.
+The service can also start an `update_index` job automatically. This happens when `customInstanceRestrictions` limit the search results of a user, and these restrictions use an attribute that the index does not support for restrictions yet. The job does not change the `fields` of the index.
 
 Use [Upserting a search index](https://developer.emporix.io/api-documentation/api-guides/utilities/search-service/api-reference/search-indexes#put-search-tenant-search-type-indexes-id) to replace an index definition. `metadata.version` is optional. When you send it, it acts as an optimistic lock. A stale value returns `409 Conflict`.
 
