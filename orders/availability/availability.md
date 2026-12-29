@@ -62,8 +62,8 @@ classDiagram
         available : Boolean
         productId : String
         popularity : Integer
-        createdAt : String (ISO 8601)
-        modifiedAt : String (ISO 8601)
+        metadata.createdAt : String, ISO 8601
+        metadata.modifiedAt : String, ISO 8601
         distributionChannel : DistributionChannel
     }
 
