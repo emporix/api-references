@@ -932,8 +932,8 @@ flowchart TD
     subgraph LISTS ["`**Match price lists**`"]
         FIND_LISTS("Find matching price lists")
         FIND_LISTS --> BEST("Find the best price for the product")
-        BEST --> FOUND_LIST{"Found a price?"}
-        FOUND_LIST -->|Yes| ADD_LIST[/"Add the price to the response"/]
+        BEST --> FOUND_LIST("Found a price?")
+        FOUND_LIST -->|Yes| ADD_LIST("Add the price to the response")
     end
 
     FOUND_LIST -->|No| FIND_PRICES
@@ -941,15 +941,15 @@ flowchart TD
     subgraph CATALOG ["`**Match catalog price**`"]
         FIND_PRICES("Find matching catalog prices")
         FIND_PRICES --> LOWEST("Find the lowest price for the product")
-        LOWEST --> FOUND_CATALOG{"Found a price?"}
-        FOUND_CATALOG -->|Yes| ADD_CATALOG[/"Add the price to the response"/]
-        FOUND_CATALOG -->|No| FALLBACK{"Is fallback enabled?"}
+        LOWEST --> FOUND_CATALOG("Found a price?")
+        FOUND_CATALOG -->|Yes| ADD_CATALOG("Add the price to the response")
+        FOUND_CATALOG -->|No| FALLBACK("Is fallback enabled?")
         FALLBACK -->|Yes| SET_MAIN("Set siteCode to main")
         SET_MAIN -->|Repeat for this product| FIND_PRICES
-        FALLBACK -->|No| NO_PRICE[/"Do not add any price for the product"/]
+        FALLBACK -->|No| NO_PRICE("Do not add any price for the product")
     end
 
-    ADD_LIST --> COLLECT[/"Collect price for each requested product"/]
+    ADD_LIST --> COLLECT("Collect price for each requested product")
     ADD_CATALOG --> COLLECT
     COLLECT --> RESPONSE(["Return response"])
 
@@ -1000,7 +1000,7 @@ config:
 flowchart TD
     SITE("<b>SiteSettingPopulator</b><br/>Fetch the site tax setting")
     SITE --> BASE("<b>BaseFieldPopulator</b><br/>Prepare the price object")
-    BASE --> TYPE{"Tier type?"}
+    BASE --> TYPE("Tier type?")
     TYPE -->|BASIC| TIER_BASE("<b>TierBasePopulator</b><br/>Use the price value")
     TYPE -->|VOLUME| TIER_VOLUME("<b>TierVolumePopulator</b><br/>Use the matching tier's value")
     TYPE -->|TIERED| TIER_TIERED("<b>TierTieredPopulator</b><br/>Calculate the average price")
@@ -1015,7 +1015,7 @@ flowchart TD
 
     classDef step fill:#F2F6FA,stroke:#4C5359,color:#4C5359
     classDef decision fill:#FFC128,stroke:#4C5359,color:#4C5359
-    classDef calculation fill:#3B73BB,stroke:#4C5359,color:#FFFFFF
+    classDef calculation fill:#F2FAFE,stroke:#3B73BB,stroke-width:2px,color:#4C5359
     classDef rejected fill:#FFFFFF,stroke:#E86C07,stroke-width:2px,color:#4C5359
     class SITE,BASE step
     class TYPE decision
