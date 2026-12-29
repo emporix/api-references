@@ -96,37 +96,34 @@ classDiagram
         preferredCurrency : String
         preferredSite : String
         accounts : Account[]
-        addresses.id : String
-        addresses.contactName : String
-        addresses.street : String
-        addresses.streetNumber : String
-        addresses.streetAppendix : String
-        addresses.zipCode : String
-        addresses.city : String
-        addresses.country : String
-        addresses.isDefault : Boolean
-        addresses.tags : String[]
-        addresses.metadata : Metadata
-        addresses.mixins : Object
+        addresses[].id : String
+        addresses[].contactName : String
+        addresses[].street : String
+        addresses[].streetNumber : String
+        addresses[].streetAppendix : String
+        addresses[].zipCode : String
+        addresses[].city : String
+        addresses[].country : String
+        addresses[].isDefault : Boolean
+        addresses[].tags : String[]
+        addresses[].metadata : Metadata
+        addresses[].mixins : Object
         metadata : Metadata
         mixins : Object
     }
     class Account {
-        _id : String
-        password : String
-        customerNumber : String
-        customer : Copy of Customer entity
-        tempAccountExpirationTime : Date
-        documentFormatVersion : Number
-        metadata : Metadata
+        id : String
+        providerId : String
+        siteCode : String
     }
 
-    CustomerGroup --> LegalEntity : customerGroups
-    LegalEntity --> ContactAssignment : legalEntity
-    LegalEntity <-- Location : entitiesAddresses
-    LegalEntity <-- Country : countryOfRegistration
+    CustomerGroup <-- LegalEntity : customerGroups
+    LegalEntity <-- ContactAssignment : legalEntity
+    LegalEntity --> ContactAssignment : approvalGroup
+    LegalEntity --> Location : entitiesAddresses
+    LegalEntity --> Country : countryOfRegistration
     ContactAssignment --> Customer : customer
-    Customer "1" --> "0..n" Account : has accounts
+    Customer "1" --> "0..n" Account : accounts
 
     style LegalEntity fill:#F2F6FA, stroke:#4C5359
     style ContactAssignment fill:#F2F6FA, stroke:#4C5359
