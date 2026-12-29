@@ -46,17 +46,17 @@ config:
 ---
 classDiagram
     class Site {
-        _code : String
+        code : String
         ...
     }
 
     class Product {
-        _id : String
+        id : String
         ...
     }
 
     class Availability {
-        _id : String
+        id : String
         site : String
         stockLevel : Double
         available : Boolean
