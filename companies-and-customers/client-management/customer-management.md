@@ -39,15 +39,24 @@ config:
     arrowheadColor: "#9CBBE3"
 ---
 classDiagram
-    direction LR
+    direction TB
     class CustomerGroup["CustomerGroup (IAM Service)"] {
         id : String
+    }
+    class ContactAssignment {
+        id : String
+        customer : Customer
+        legalEntity : LegalEntity
+        type : PRIMARY / BILLING / LOGISTICS / CONTACT
+        primary : Boolean
+        metadata : Metadata
+        mixins : Object
     }
     class LegalEntity {
         id : String
         name : String
         type : COMPANY / SUBSIDIARY
-        parentId : String
+        parentId : String, id of the parent LegalEntity
         accountLimit : AccountLimit
         customerGroups : CustomerGroup[]
         entitiesAddresses : Location[]
@@ -60,26 +69,6 @@ classDiagram
         legalInfo.registrationId : String
         metadata : Metadata
         mixins : Object
-    }
-    class ContactAssignment {
-        id : String
-        customer : Customer
-        legalEntity : LegalEntity
-        type : PRIMARY / BILLING / LOGISTICS / CONTACT
-        primary : Boolean
-        metadata : Metadata
-        mixins : Object
-    }
-    class Location {
-        id : String
-        name : String
-        type : HEADQUARTER / WAREHOUSE / OFFICE
-        contactDetails : ContactDetails
-        metadata : Metadata
-        mixins : Object
-    }
-    class Country["Country (Country Service)"] {
-        code : String
     }
     class Customer {
         id : String
@@ -96,20 +85,20 @@ classDiagram
         preferredCurrency : String
         preferredSite : String
         accounts : Account[]
-        addresses[].id : String
-        addresses[].contactName : String
-        addresses[].street : String
-        addresses[].streetNumber : String
-        addresses[].streetAppendix : String
-        addresses[].zipCode : String
-        addresses[].city : String
-        addresses[].country : String
-        addresses[].isDefault : Boolean
-        addresses[].tags : String[]
-        addresses[].metadata : Metadata
-        addresses[].mixins : Object
+        addresses : Address[]
         metadata : Metadata
         mixins : Object
+    }
+    class Location {
+        id : String
+        name : String
+        type : HEADQUARTER / WAREHOUSE / OFFICE
+        contactDetails : ContactDetails
+        metadata : Metadata
+        mixins : Object
+    }
+    class Country["Country (Country Service)"] {
+        code : String
     }
     class Account {
         id : String
@@ -118,18 +107,17 @@ classDiagram
     }
 
     CustomerGroup <-- LegalEntity : customerGroups
-    LegalEntity --> LegalEntity : parentId
-    LegalEntity <-- ContactAssignment : legalEntity
-    LegalEntity --> ContactAssignment : approvalGroup
+    ContactAssignment --> LegalEntity : legalEntity
+    ContactAssignment <-- LegalEntity : approvalGroup
+    ContactAssignment --> Customer : customer
     LegalEntity --> Location : entitiesAddresses
     LegalEntity --> Country : countryOfRegistration
-    ContactAssignment --> Customer : customer
     Customer "1" --> "0..n" Account : accounts
 
-    style LegalEntity fill:#F2F6FA, stroke:#4C5359
     style ContactAssignment fill:#F2F6FA, stroke:#4C5359
-    style Location fill:#F2F6FA, stroke:#4C5359
+    style LegalEntity fill:#F2F6FA, stroke:#4C5359
     style Customer fill:#F2F6FA, stroke:#4C5359
+    style Location fill:#F2F6FA, stroke:#4C5359
     style Account fill:#F2F6FA, stroke:#4C5359
     style CustomerGroup fill:#DDE6EE, stroke:#4C5359
     style Country fill:#DDE6EE, stroke:#4C5359
