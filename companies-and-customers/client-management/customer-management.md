@@ -39,31 +39,32 @@ config:
     arrowheadColor: "#9CBBE3"
 ---
 classDiagram
+    direction LR
+    class CustomerGroup["CustomerGroup (IAM Service)"] {
+        id : String
+    }
     class LegalEntity {
         id : String
         name : String
         type : COMPANY / SUBSIDIARY
         parentId : String
         accountLimit : AccountLimit
-        legalInfo : LegalInfo
         customerGroups : CustomerGroup[]
         entitiesAddresses : Location[]
         approvalGroup : ContactAssignment[]
+        legalInfo.legalName : String
+        legalInfo.registrationDate : String
+        legalInfo.taxRegistrationNumber : String
+        legalInfo.registrationAgency : String
+        legalInfo.countryOfRegistration : String
+        legalInfo.registrationId : String
         metadata : Metadata
         mixins : Object
     }
-    class LegalInfo {
-        legalName : String
-        registrationDate : String
-        taxRegistrationNumber : String
-        registrationAgency : String
-        countryOfRegistration : String
-        registrationId : String
-    }
     class ContactAssignment {
         id : String
-        legalEntity : LegalEntity
         customer : Customer
+        legalEntity : LegalEntity
         type : PRIMARY / BILLING / LOGISTICS / CONTACT
         primary : Boolean
         metadata : Metadata
@@ -76,6 +77,9 @@ classDiagram
         contactDetails : ContactDetails
         metadata : Metadata
         mixins : Object
+    }
+    class Country["Country (Country Service)"] {
+        code : String
     }
     class Customer {
         id : String
@@ -92,52 +96,43 @@ classDiagram
         preferredCurrency : String
         preferredSite : String
         accounts : Account[]
-        addresses : Address[]
+        addresses.id : String
+        addresses.contactName : String
+        addresses.street : String
+        addresses.streetNumber : String
+        addresses.streetAppendix : String
+        addresses.zipCode : String
+        addresses.city : String
+        addresses.country : String
+        addresses.isDefault : Boolean
+        addresses.tags : String[]
+        addresses.metadata : Metadata
+        addresses.mixins : Object
         metadata : Metadata
         mixins : Object
     }
     class Account {
-        id : String
-        providerId : String
-        siteCode : String
-    }
-    class Address {
-        id : String
-        contactName : String
-        street : String
-        streetNumber : String
-        streetAppendix : String
-        zipCode : String
-        city : String
-        country : String
-        isDefault : Boolean
-        tags : String[]
+        _id : String
+        password : String
+        customerNumber : String
+        customer : Copy of Customer entity
+        tempAccountExpirationTime : Date
+        documentFormatVersion : Number
         metadata : Metadata
-        mixins : Object
-    }
-    class CustomerGroup["CustomerGroup (IAM Service)"] {
-        id : String
-    }
-    class Country["Country (Country Service)"] {
-        code : String
     }
 
-    ContactAssignment --> LegalEntity : legalEntity
+    CustomerGroup --> LegalEntity : customerGroups
+    LegalEntity --> ContactAssignment : legalEntity
+    LegalEntity <-- Location : entitiesAddresses
+    LegalEntity <-- Country : countryOfRegistration
     ContactAssignment --> Customer : customer
-    LegalEntity --> CustomerGroup : customerGroups
-    LegalEntity --> Location : entitiesAddresses
-    LegalEntity --> LegalInfo : legalInfo
-    LegalInfo --> Country : countryOfRegistration
-    Customer "1" --> "0..n" Account : accounts
-    Customer --> Address : addresses
+    Customer "1" --> "0..n" Account : has accounts
 
     style LegalEntity fill:#F2F6FA, stroke:#4C5359
-    style LegalInfo fill:#F2F6FA, stroke:#4C5359
     style ContactAssignment fill:#F2F6FA, stroke:#4C5359
     style Location fill:#F2F6FA, stroke:#4C5359
     style Customer fill:#F2F6FA, stroke:#4C5359
     style Account fill:#F2F6FA, stroke:#4C5359
-    style Address fill:#F2F6FA, stroke:#4C5359
     style CustomerGroup fill:#DDE6EE, stroke:#4C5359
     style Country fill:#DDE6EE, stroke:#4C5359
 ```
