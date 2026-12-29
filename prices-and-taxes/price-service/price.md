@@ -842,15 +842,15 @@ config:
     edgeLabelTextColor: "#4C5359"
 ---
 flowchart TD
-    START(["Start"]) --> REQUEST["Match price request"]
-    REQUEST -.- REQUEST_NOTE["Contains a list of items and quantities"]
-    REQUEST --> SESSION["Get session context"]
-    SESSION -.- SESSION_NOTE["Returns data based on sessionId:<br/>customerId, siteCode, currency,<br/>cartId, targetLocation, context"]
+    START(["Start"]) --> REQUEST("Match price request")
+    REQUEST -.- REQUEST_NOTE("Contains a list of items and quantities")
+    REQUEST --> SESSION("Get session context")
+    SESSION -.- SESSION_NOTE("Returns data based on sessionId:<br/>customerId, siteCode, currency,<br/>cartId, targetLocation, context")
     SESSION --> FIND_LISTS
 
     subgraph LISTS ["`**Match price lists**`"]
-        FIND_LISTS["Find all price lists that match:<br/>- siteCode<br/>- currency<br/>- country and region (if provided)<br/>- customer group<br/>- effective date"]
-        FIND_LISTS --> BEST["For each product:<br/>Find the best price for the product"]
+        FIND_LISTS("Find all price lists that match:<br/>- siteCode<br/>- currency<br/>- country and region (if provided)<br/>- customer group<br/>- effective date")
+        FIND_LISTS --> BEST("For each product:<br/>Find the best price for the product")
         BEST --> FOUND_LIST{"Found a price?"}
         FOUND_LIST -->|Yes| ADD_LIST[/"Add the price to the response"/]
     end
@@ -858,12 +858,12 @@ flowchart TD
     FOUND_LIST -->|No| FIND_PRICES
 
     subgraph CATALOG ["`**Match catalog price**`"]
-        FIND_PRICES["For each product without a price list price,<br/>find all prices that match:<br/>- siteCode<br/>- productId<br/>- principal (a customer)<br/>- effective date"]
-        FIND_PRICES --> LOWEST["Find the lowest price for the product"]
+        FIND_PRICES("For each product without a price list price,<br/>find all prices that match:<br/>- siteCode<br/>- productId<br/>- principal (a customer)<br/>- effective date")
+        FIND_PRICES --> LOWEST("Find the lowest price for the product")
         LOWEST --> FOUND_CATALOG{"Found a price?"}
         FOUND_CATALOG -->|Yes| ADD_CATALOG[/"Add the price to the response"/]
         FOUND_CATALOG -->|No| FALLBACK{"Is fallback enabled?"}
-        FALLBACK -->|Yes| SET_MAIN["Set siteCode to main"]
+        FALLBACK -->|Yes| SET_MAIN("Set siteCode to main")
         SET_MAIN -->|Repeat for this product| FIND_PRICES
         FALLBACK -->|No| NO_PRICE[/"Do not add any price for the product"/]
     end
@@ -876,15 +876,15 @@ flowchart TD
     LOWEST -.- SITE
 
     subgraph CALCULATOR ["`**Price calculator**`"]
-        SITE["<b>SiteSettingPopulator</b><br/>Fetches the includesTax property from site settings"]
-        SITE --> BASE["<b>BaseFieldPopulator</b><br/>Prepares the price object for further processing and returning:<br/>- itemId, metadata, priceId, tierValues, salePrice, currency, location, mixins (from price)<br/>- quantity (from request)<br/>- includesTax (from price model)"]
-        BASE --> TIER_BASE["<b>TierBasePopulator</b><br/>Only if priceModel.tierType is BASIC.<br/>Assigns priceValue from the price to originalValue"]
-        TIER_BASE --> TIER_VOLUME["<b>TierVolumePopulator</b><br/>Only if priceModel.tierType is VOLUME.<br/>Finds the appropriate tier and assigns its priceValue to originalValue"]
-        TIER_VOLUME --> TIER_TIERED["<b>TierTieredPopulator</b><br/>Only if priceModel.tierType is TIERED.<br/>Calculates an average price based on the tiers and assigns it to originalValue"]
-        TIER_TIERED --> EFFECTIVE["<b>EffectiveValuePopoulator</b><br/>If price.salePrice is defined, calculates the discounted price<br/>(based on discount rate or discount amount) and assigns it to effectiveValue.<br/>Otherwise, copies originalValue to effectiveValue"]
-        EFFECTIVE --> CURRENCY["<b>CurrencyPopoulator</b><br/>If request.currency is the same as price.currency, does nothing.<br/>Otherwise, recalculates originalValue and effectiveValue based on the exchangeRate<br/>from the currency service. If the exchangeRate is not defined, rejects the price"]
-        CURRENCY --> TAX["<b>TaxPopulator</b><br/>Fetches the product with its tax configuration (Country to TaxClass)<br/>and calculates taxes for originalValue and effectiveValue.<br/>Tax calculation request:<br/>- sourceTax class from price.location.countryCode<br/>- targetTax from request.targetLocation<br/>- includesTax from priceModel.includesTax<br/>The tax service returns the net and gross values.<br/>If the target includesTax is true (siteSettings.includesTax, or priceModel.includesTax if not defined),<br/>uses the gross value for originalValue and effectiveValue. Otherwise, uses the net value.<br/>If a tax class or tax rate is not defined, or any tax calculation error occurs, rejects the price"]
-        TAX --> TOTAL["<b>TotalValuePopulator</b><br/>Gets request.quantity and priceModel.measurementUnit<br/>and converts the unit if needed (for example, kilograms to grams).<br/>totalValue = effectiveValue * requestQuantity / priceQuantity<br/>Example: effectiveValue 1.99, requestQuantity 1.2 kg, priceQuantity 100 g<br/>1.99 * 1200 / 100 = 23.88"]
+        SITE("<b>SiteSettingPopulator</b><br/>Fetches the includesTax property from site settings")
+        SITE --> BASE("<b>BaseFieldPopulator</b><br/>Prepares the price object for further processing and returning:<br/>- itemId, metadata, priceId, tierValues, salePrice, currency, location, mixins (from price)<br/>- quantity (from request)<br/>- includesTax (from price model)")
+        BASE --> TIER_BASE("<b>TierBasePopulator</b><br/>Only if priceModel.tierType is BASIC.<br/>Assigns priceValue from the price to originalValue")
+        TIER_BASE --> TIER_VOLUME("<b>TierVolumePopulator</b><br/>Only if priceModel.tierType is VOLUME.<br/>Finds the appropriate tier and assigns its priceValue to originalValue")
+        TIER_VOLUME --> TIER_TIERED("<b>TierTieredPopulator</b><br/>Only if priceModel.tierType is TIERED.<br/>Calculates an average price based on the tiers and assigns it to originalValue")
+        TIER_TIERED --> EFFECTIVE("<b>EffectiveValuePopoulator</b><br/>If price.salePrice is defined, calculates the discounted price<br/>(based on discount rate or discount amount) and assigns it to effectiveValue.<br/>Otherwise, copies originalValue to effectiveValue")
+        EFFECTIVE --> CURRENCY("<b>CurrencyPopoulator</b><br/>If request.currency is the same as price.currency, does nothing.<br/>Otherwise, recalculates originalValue and effectiveValue based on the exchangeRate<br/>from the currency service. If the exchangeRate is not defined, rejects the price")
+        CURRENCY --> TAX("<b>TaxPopulator</b><br/>Fetches the product with its tax configuration (Country to TaxClass)<br/>and calculates taxes for originalValue and effectiveValue.<br/>Tax calculation request:<br/>- sourceTax class from price.location.countryCode<br/>- targetTax from request.targetLocation<br/>- includesTax from priceModel.includesTax<br/>The tax service returns the net and gross values.<br/>If the target includesTax is true (siteSettings.includesTax, or priceModel.includesTax if not defined),<br/>uses the gross value for originalValue and effectiveValue. Otherwise, uses the net value.<br/>If a tax class or tax rate is not defined, or any tax calculation error occurs, rejects the price")
+        TAX --> TOTAL("<b>TotalValuePopulator</b><br/>Gets request.quantity and priceModel.measurementUnit<br/>and converts the unit if needed (for example, kilograms to grams).<br/>totalValue = effectiveValue * requestQuantity / priceQuantity<br/>Example: effectiveValue 1.99, requestQuantity 1.2 kg, priceQuantity 100 g<br/>1.99 * 1200 / 100 = 23.88")
     end
 
     classDef terminal fill:#A1BDDC,stroke:#4C5359,color:#4C5359
@@ -925,13 +925,13 @@ config:
     edgeLabelTextColor: "#4C5359"
 ---
 flowchart TD
-    START(["Start"]) --> REQUEST["Match price request"]
-    REQUEST --> SESSION["Get session context"]
+    START(["Start"]) --> REQUEST("Match price request")
+    REQUEST --> SESSION("Get session context")
     SESSION --> FIND_LISTS
 
     subgraph LISTS ["`**Match price lists**`"]
-        FIND_LISTS["Find matching price lists"]
-        FIND_LISTS --> BEST["Find the best price for the product"]
+        FIND_LISTS("Find matching price lists")
+        FIND_LISTS --> BEST("Find the best price for the product")
         BEST --> FOUND_LIST{"Found a price?"}
         FOUND_LIST -->|Yes| ADD_LIST[/"Add the price to the response"/]
     end
@@ -939,12 +939,12 @@ flowchart TD
     FOUND_LIST -->|No| FIND_PRICES
 
     subgraph CATALOG ["`**Match catalog price**`"]
-        FIND_PRICES["Find matching catalog prices"]
-        FIND_PRICES --> LOWEST["Find the lowest price for the product"]
+        FIND_PRICES("Find matching catalog prices")
+        FIND_PRICES --> LOWEST("Find the lowest price for the product")
         LOWEST --> FOUND_CATALOG{"Found a price?"}
         FOUND_CATALOG -->|Yes| ADD_CATALOG[/"Add the price to the response"/]
         FOUND_CATALOG -->|No| FALLBACK{"Is fallback enabled?"}
-        FALLBACK -->|Yes| SET_MAIN["Set siteCode to main"]
+        FALLBACK -->|Yes| SET_MAIN("Set siteCode to main")
         SET_MAIN -->|Repeat for this product| FIND_PRICES
         FALLBACK -->|No| NO_PRICE[/"Do not add any price for the product"/]
     end
@@ -953,7 +953,7 @@ flowchart TD
     ADD_CATALOG --> COLLECT
     COLLECT --> RESPONSE(["Return response"])
 
-    CALCULATOR[["Price calculator"]]
+    CALCULATOR("Price calculator")
     BEST -.- CALCULATOR
     LOWEST -.- CALCULATOR
 
@@ -998,18 +998,18 @@ config:
     edgeLabelTextColor: "#4C5359"
 ---
 flowchart TD
-    SITE["<b>SiteSettingPopulator</b><br/>Fetch the site tax setting"]
-    SITE --> BASE["<b>BaseFieldPopulator</b><br/>Prepare the price object"]
+    SITE("<b>SiteSettingPopulator</b><br/>Fetch the site tax setting")
+    SITE --> BASE("<b>BaseFieldPopulator</b><br/>Prepare the price object")
     BASE --> TYPE{"Tier type?"}
-    TYPE -->|BASIC| TIER_BASE["<b>TierBasePopulator</b><br/>Use the price value"]
-    TYPE -->|VOLUME| TIER_VOLUME["<b>TierVolumePopulator</b><br/>Use the matching tier's value"]
-    TYPE -->|TIERED| TIER_TIERED["<b>TierTieredPopulator</b><br/>Calculate the average price"]
-    TIER_BASE --> EFFECTIVE["<b>EffectiveValuePopoulator</b><br/>Apply the discount"]
+    TYPE -->|BASIC| TIER_BASE("<b>TierBasePopulator</b><br/>Use the price value")
+    TYPE -->|VOLUME| TIER_VOLUME("<b>TierVolumePopulator</b><br/>Use the matching tier's value")
+    TYPE -->|TIERED| TIER_TIERED("<b>TierTieredPopulator</b><br/>Calculate the average price")
+    TIER_BASE --> EFFECTIVE("<b>EffectiveValuePopoulator</b><br/>Apply the discount")
     TIER_VOLUME --> EFFECTIVE
     TIER_TIERED --> EFFECTIVE
-    EFFECTIVE --> CURRENCY["<b>CurrencyPopoulator</b><br/>Convert the currency"]
-    CURRENCY --> TAX["<b>TaxPopulator</b><br/>Calculate taxes"]
-    TAX --> TOTAL["<b>TotalValuePopulator</b><br/>Calculate the total value"]
+    EFFECTIVE --> CURRENCY("<b>CurrencyPopoulator</b><br/>Convert the currency")
+    CURRENCY --> TAX("<b>TaxPopulator</b><br/>Calculate taxes")
+    TAX --> TOTAL("<b>TotalValuePopulator</b><br/>Calculate the total value")
     CURRENCY -->|No exchange rate| REJECT(["Reject the price"])
     TAX -->|Tax error| REJECT
 
