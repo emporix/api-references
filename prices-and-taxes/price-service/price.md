@@ -848,7 +848,7 @@ flowchart TD
     SESSION -.- SESSION_NOTE["Returns data based on sessionId:<br/>customerId, siteCode, currency,<br/>cartId, targetLocation, context"]
     SESSION --> FIND_LISTS
 
-    subgraph LISTS ["Match price lists"]
+    subgraph LISTS ["`**Match price lists**`"]
         FIND_LISTS["Find all price lists that match:<br/>- siteCode<br/>- currency<br/>- country and region (if provided)<br/>- customer group<br/>- effective date"]
         FIND_LISTS --> BEST["For each product:<br/>Find the best price for the product"]
         BEST --> FOUND_LIST{"Found a price?"}
@@ -857,7 +857,7 @@ flowchart TD
 
     FOUND_LIST -->|No| FIND_PRICES
 
-    subgraph CATALOG ["Match catalog price"]
+    subgraph CATALOG ["`**Match catalog price**`"]
         FIND_PRICES["For each product without a price list price,<br/>find all prices that match:<br/>- siteCode<br/>- productId<br/>- principal (a customer)<br/>- effective date"]
         FIND_PRICES --> LOWEST["Find the lowest price for the product"]
         LOWEST --> FOUND_CATALOG{"Found a price?"}
@@ -875,7 +875,7 @@ flowchart TD
     BEST -.- SITE
     LOWEST -.- SITE
 
-    subgraph CALCULATOR ["Price calculator"]
+    subgraph CALCULATOR ["`**Price calculator**`"]
         SITE["<b>SiteSettingPopulator</b><br/>Fetches the includesTax property from site settings"]
         SITE --> BASE["<b>BaseFieldPopulator</b><br/>Prepares the price object for further processing and returning:<br/>- itemId, metadata, priceId, tierValues, salePrice, currency, location, mixins (from price)<br/>- quantity (from request)<br/>- includesTax (from price model)"]
         BASE --> TIER_BASE["<b>TierBasePopulator</b><br/>Only if priceModel.tierType is BASIC.<br/>Assigns priceValue from the price to originalValue"]
@@ -921,7 +921,7 @@ flowchart TD
     REQUEST --> SESSION["Get session context"]
     SESSION --> FIND_LISTS
 
-    subgraph LISTS ["Match price lists"]
+    subgraph LISTS ["`**Match price lists**`"]
         FIND_LISTS["Find matching price lists"]
         FIND_LISTS --> BEST["Find the best price for the product"]
         BEST --> FOUND_LIST{"Found a price?"}
@@ -930,7 +930,7 @@ flowchart TD
 
     FOUND_LIST -->|No| FIND_PRICES
 
-    subgraph CATALOG ["Match catalog price"]
+    subgraph CATALOG ["`**Match catalog price**`"]
         FIND_PRICES["Find matching catalog prices"]
         FIND_PRICES --> LOWEST["Find the lowest price for the product"]
         LOWEST --> FOUND_CATALOG{"Found a price?"}
