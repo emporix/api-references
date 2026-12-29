@@ -848,7 +848,7 @@ flowchart TD
     SESSION -.- SESSION_NOTE("Returns data based on sessionId:<br/>customerId, siteCode, currency,<br/>cartId, targetLocation, context")
     SESSION --> FIND_LISTS
 
-    subgraph LISTS ["`**Match price lists**`"]
+    subgraph LISTS ["`**MATCH PRICE LISTS**`"]
         FIND_LISTS("Find all price lists that match:<br/>- siteCode<br/>- currency<br/>- country and region (if provided)<br/>- customer group<br/>- effective date")
         FIND_LISTS --> BEST("For each product:<br/>Find the best price for the product")
         BEST --> FOUND_LIST{"Found a price?"}
@@ -857,7 +857,7 @@ flowchart TD
 
     FOUND_LIST -->|No| FIND_PRICES
 
-    subgraph CATALOG ["`**Match catalog price**`"]
+    subgraph CATALOG ["`**MATCH CATALOG PRICE**`"]
         FIND_PRICES("For each product without a price list price,<br/>find all prices that match:<br/>- siteCode<br/>- productId<br/>- principal (a customer)<br/>- effective date")
         FIND_PRICES --> LOWEST("Find the lowest price for the product")
         LOWEST --> FOUND_CATALOG{"Found a price?"}
@@ -875,7 +875,7 @@ flowchart TD
     BEST -.- SITE
     LOWEST -.- SITE
 
-    subgraph CALCULATOR ["`**Price calculator**`"]
+    subgraph CALCULATOR ["`**PRICE CALCULATOR**`"]
         SITE("<b>SiteSettingPopulator</b><br/>Fetches the includesTax property from site settings")
         SITE --> BASE("<b>BaseFieldPopulator</b><br/>Prepares the price object for further processing and returning:<br/>- itemId, metadata, priceId, tierValues, salePrice, currency, location, mixins (from price)<br/>- quantity (from request)<br/>- includesTax (from price model)")
         BASE --> TIER_BASE("<b>TierBasePopulator</b><br/>Only if priceModel.tierType is BASIC.<br/>Assigns priceValue from the price to originalValue")
@@ -926,12 +926,12 @@ config:
 ---
 flowchart TD
     START(["Start"]) --> REQUEST("Match price request")
-    REQUEST_NOTE("Contains a list of items and quantities") -.- REQUEST
     REQUEST --> SESSION("Get session context")
-    SESSION_NOTE("Returns data based on sessionId:<br/>customerId, siteCode, currency,<br/>cartId, targetLocation, context") -.- SESSION
     SESSION --> FIND_LISTS
+    REQUEST -.- REQUEST_NOTE("Contains a list of items and quantities")
+    SESSION -.- SESSION_NOTE("Returns data based on sessionId:<br/>customerId, siteCode, currency,<br/>cartId, targetLocation, context")
 
-    subgraph LISTS ["`**Match price lists**`"]
+    subgraph LISTS ["`**MATCH PRICE LISTS**`"]
         FIND_LISTS("Find matching price lists")
         FIND_LISTS --> BEST("Find the best price for the product")
         BEST --> FOUND_LIST("Found a price?")
@@ -940,7 +940,7 @@ flowchart TD
 
     FOUND_LIST -->|No| FIND_PRICES
 
-    subgraph CATALOG ["`**Match catalog price**`"]
+    subgraph CATALOG ["`**MATCH CATALOG PRICE**`"]
         FIND_PRICES("Find matching catalog prices")
         FIND_PRICES --> LOWEST("Find the lowest price for the product")
         LOWEST --> FOUND_CATALOG("Found a price?")
@@ -955,7 +955,7 @@ flowchart TD
     ADD_CATALOG --> COLLECT
     COLLECT --> RESPONSE(["Return response"])
 
-    CALCULATOR("Price calculator")
+    CALCULATOR("`**PRICE CALCULATOR**`")
     BEST -.- CALCULATOR
     LOWEST -.- CALCULATOR
 
@@ -1000,29 +1000,34 @@ config:
     edgeLabelTextColor: "#4C5359"
 ---
 flowchart TD
-    SITE("<b>SiteSettingPopulator</b><br/>Fetch the site tax setting")
-    SITE --> BASE("<b>BaseFieldPopulator</b><br/>Prepare the price object")
-    BASE --> TYPE("Tier type?")
-    TYPE -->|BASIC| TIER_BASE("<b>TierBasePopulator</b><br/>Use the price value")
-    TYPE -->|VOLUME| TIER_VOLUME("<b>TierVolumePopulator</b><br/>Use the matching tier's value")
-    TYPE -->|TIERED| TIER_TIERED("<b>TierTieredPopulator</b><br/>Calculate the average price")
-    TIER_BASE --> EFFECTIVE("<b>EffectiveValuePopulator</b><br/>Apply the discount")
-    TIER_VOLUME --> EFFECTIVE
-    TIER_TIERED --> EFFECTIVE
-    EFFECTIVE --> CURRENCY("<b>CurrencyPopulator</b><br/>Convert the currency")
-    CURRENCY --> TAX("<b>TaxPopulator</b><br/>Calculate taxes")
-    TAX --> TOTAL("<b>TotalValuePopulator</b><br/>Calculate the total value")
-    CURRENCY -->|No exchange rate| REJECT(["Reject the price"])
-    TAX -->|Tax error| REJECT
+    subgraph CALCULATOR ["`**PRICE CALCULATOR**`"]
+        direction TB
+        SITE("<b>SiteSettingPopulator</b><br/>Fetch the site tax setting")
+        SITE --> BASE("<b>BaseFieldPopulator</b><br/>Prepare the price object")
+        BASE --> TYPE("Tier type?")
+        TYPE -->|BASIC| TIER_BASE("<b>TierBasePopulator</b><br/>Use the price value")
+        TYPE -->|VOLUME| TIER_VOLUME("<b>TierVolumePopulator</b><br/>Use the matching tier's value")
+        TYPE -->|TIERED| TIER_TIERED("<b>TierTieredPopulator</b><br/>Calculate the average price")
+        TIER_BASE --> EFFECTIVE("<b>EffectiveValuePopulator</b><br/>Apply the discount")
+        TIER_VOLUME --> EFFECTIVE
+        TIER_TIERED --> EFFECTIVE
+        EFFECTIVE --> CURRENCY("<b>CurrencyPopulator</b><br/>Convert the currency")
+        CURRENCY --> TAX("<b>TaxPopulator</b><br/>Calculate taxes")
+        TAX --> TOTAL("<b>TotalValuePopulator</b><br/>Calculate the total value")
+        CURRENCY -->|No exchange rate| REJECT(["Reject the price"])
+        TAX -->|Tax error| REJECT
+    end
 
     classDef step fill:#F2F6FA,stroke:#4C5359,color:#4C5359
     classDef decision fill:#FFC128,stroke:#4C5359,color:#4C5359
-    classDef calculation fill:#F2FAFE,stroke:#3B73BB,stroke-width:2px,color:#4C5359
+    classDef calculation fill:#FFFFFF,stroke:#3B73BB,stroke-width:2px,color:#4C5359
     classDef rejected fill:#FFFFFF,stroke:#E86C07,stroke-width:2px,color:#4C5359
+    classDef group fill:#F2FAFE,stroke:#3B73BB,color:#4C5359
     class SITE,BASE step
     class TYPE decision
     class TIER_BASE,TIER_VOLUME,TIER_TIERED,EFFECTIVE,CURRENCY,TAX,TOTAL calculation
     class REJECT rejected
+    class CALCULATOR group
 ```
 
 The following table describes the steps in detail:
