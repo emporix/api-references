@@ -123,7 +123,9 @@ Other icons:
 
     * Label:
 
-    https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview\_api1.png
+    `<p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>`
+
+    Do not embed the label with the Markdown image syntax. For details, see [Preview labeling](api-references.md#preview-labeling).
 
 ## Steps
 
