@@ -23,6 +23,7 @@ To create a new site, you need to send a request to the [Creating a site](https:
 curl -L \
   --request POST \
   --url 'https://api.emporix.io/site/{tenant}/sites' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
     "code": "example",
@@ -65,9 +66,9 @@ To update the `shipToCountries` list, you need to send a request to the [Partial
 curl -L \
   --request PATCH \
   --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
-    "defaultLanguage": "en",
     "shipToCountries": [
       "AT",
       "CH",
@@ -277,6 +278,7 @@ Once your schema is ready, send a request to the [Creating a site mixin](https:/
 curl -L \
   --request POST \
   --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
   "customerSettings": {
@@ -308,6 +310,7 @@ You can also add or modify mixins when partially updating a site by sending a re
 curl -L \
   --request PATCH \
   --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
     "metadata": {
