@@ -2836,18 +2836,29 @@ components:
 
         **How a restriction works with scopes**
 
-        * A restriction does not grant access. The same group must also give a scope that allows its members to read or manage custom instances of the type. Otherwise, the restriction has no effect.
+        * A restriction only limits access and does not grant it. The same group must also have an access control that contains a scope for reading or managing the custom instances, for example `custom.po_invoice_read` for one type or `schema.custominstance_read` for all types. Otherwise, the restriction has no effect.
         * A restriction applies to all scopes that the group gives for the type, including `schema.custominstance_read` and `schema.custominstance_manage`.
         * Some scopes give users access only to their own custom instances, for example `custom.{lowerCaseType}_read_own`. In this case, a custom instance must belong to the user and also match the restrictions that apply to the user.
 
         **How restrictions of several groups work together**
 
-        * The group with the highest access wins. If one group gives a user access to the custom instances of all owners without a restriction, the restrictions of the other groups do not limit this access.
-        * If every group that gives the access restricts the type, the user can access the custom instances that match at least one of these restrictions.
+        The widest access applies. For each custom entity type, and separately for viewing and managing, access is ordered from the widest to the narrowest. The following order applies to viewing:
+
+        1. `schema.custominstance_read` or `custom.{lowerCaseType}_read` without a restriction: all custom instances of the type.
+        2. `schema.custominstance_read` or `custom.{lowerCaseType}_read` with a restriction: the custom instances that match the restriction.
+        3. `custom.{lowerCaseType}_read_own` without a restriction: all custom instances that the user owns.
+        4. `custom.{lowerCaseType}_read_own` with a restriction: the custom instances that the user owns and that match the restriction.
+
+        For managing, the same order applies to the `schema.custominstance_manage`, `custom.{lowerCaseType}_manage`, and `custom.{lowerCaseType}_manage_own` scopes. If several groups give the same level of access with restrictions, the user can access the custom instances that match at least one of them.
+
+        The following rules result from this order:
+
+        * If one group gives a user access to the custom instances of all owners without a restriction, the restrictions of the other groups do not limit this access. Groups that do not give access to the type have no effect.
         * Viewing and managing are checked separately. For example, one group allows a user to view and manage custom instances with a restriction, and another group allows the user only to view them without a restriction. The user can then view all custom instances of the type, but manage only the ones that match the restriction.
         * A restriction that limits what a user can view also limits what the user can manage.
-        * Some groups give access only to own custom instances. If another group gives the user the same access to the custom instances of all owners, such a group does not cancel the restriction of the other group. This restriction then also limits access to the user's own custom instances. If all groups give the access only to own custom instances, the same rules apply among these groups.
+        * A group that gives access only to own custom instances never cancels the restriction of a group that gives access to the custom instances of all owners. For example, group A has the `custom.po_invoice_read` scope and a restriction to the company code `0101`. Group B has the `custom.po_invoice_read_own` scope and no restriction. A member of both groups can view only the invoices with the company code `0101`. They cannot view their own invoices with other company codes.
         * Predefined groups cannot have custom instance restrictions, but they can give access to custom instances. By default, the group with the `BO_USER` code (**CE User** in the Management Dashboard) lets its members view all custom instances. The groups with the `BO_MANAGER` (**CE Manager**), `BO_ADMIN` (**CE Administrators**), and `SUPPORT_USER` (**Support User**) codes let their members view and manage all custom instances. The restrictions of other groups do not limit this access.
+        * For examples and the steps to check a specific user, see [Check which restrictions apply to a user](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/schema#check-which-restrictions-apply-to-a-user).
 
         **What to check when you define a restriction**
 

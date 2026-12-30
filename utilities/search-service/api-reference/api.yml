@@ -61,8 +61,8 @@ paths:
 
         User groups can also limit which documents of a `Custom Schema Type` are returned. These restrictions are defined in the `customInstanceRestrictions` field of the group in the IAM Service. The following rules apply:
 
-        * A restriction applies to a user only if every group that gives them the same read access to the type restricts it. If several restrictions apply, the search returns the documents that match at least one of them.
-        * Some groups give access only to own custom instances. If another group gives the user the same access to the custom instances of all owners, such a group does not cancel the restriction of the other group.
+        * A restriction applies to a user only if every group that gives them the same read access to the type restricts it. If one of these groups has no restriction on the type, the restrictions of the other groups do not limit this access. Groups that do not give access to the type have no effect. If several restrictions apply, the search returns the documents that match at least one of them.
+        * A group that gives access only to own custom instances never cancels the restriction of a group that gives access to the custom instances of all owners. For example, group A has the `custom.po_invoice_read` scope and a restriction to the company code `0101`. Group B has the `custom.po_invoice_read_own` scope and no restriction. A member of both groups can view only the invoices with the company code `0101`. They cannot view their own invoices with other company codes.
         * If the user can read only their own custom instances, a document must belong to the user and also match the restrictions.
         * Restrictions that limit only managing do not affect the search.
 

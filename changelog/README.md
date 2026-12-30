@@ -37,11 +37,11 @@ To do so, set the new `customInstanceRestrictions` field on the group. For each 
 
 The following rules apply:
 
-* A restriction only limits access. The same group must also give a scope that allows its members to read or manage the custom instances. Otherwise, the restriction has no effect.
+* A restriction only limits access and does not grant it. The same group must also have an access control that contains a scope for reading or managing the custom instances, for example `custom.po_invoice_read` for one type or `schema.custominstance_read` for all types. Otherwise, the restriction has no effect.
 * A restriction applies to all scopes that the group gives for the type, including `schema.custominstance_read` and `schema.custominstance_manage`.
-* The group with the highest access wins. A restriction applies to a user only if every group that gives them the same access to the type restricts it. If several restrictions apply, the user can access the custom instances that match at least one of them.
+* If a user belongs to several groups, the widest access applies. Access to all custom instances of a type is the widest, followed by access limited by a restriction, and then by access only to own custom instances. A restriction applies to a user only if every group that gives them the same access to the type restricts it. If one of these groups has no restriction on the type, the restrictions of the other groups do not limit this access. Groups that do not give access to the type have no effect. If several restrictions apply, the user can access the custom instances that match at least one of them.
 * Viewing and managing are checked separately. For example, a user can view all custom instances of a type but manage only some of them. A restriction that limits what a user can view also limits what the user can manage.
-* Some groups give access only to own custom instances. If another group gives the user the same access to the custom instances of all owners, such a group does not cancel the restriction of the other group.
+* A group that gives access only to own custom instances never cancels the restriction of a group that gives access to the custom instances of all owners. For example, group A has the `custom.po_invoice_read` scope and a restriction to the company code `0101`. Group B has the `custom.po_invoice_read_own` scope and no restriction. A member of both groups can view only the invoices with the company code `0101`. They cannot view their own invoices with other company codes.
 * The restrictions do not limit requests with a service access token, the audit logs, or media assets.
 * Nothing changes for users whose groups have no restrictions.
 
