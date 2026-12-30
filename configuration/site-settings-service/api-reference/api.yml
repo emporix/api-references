@@ -149,6 +149,12 @@ paths:
                     timezone: Europe/London
                   shipToCountries:
                     - GB
+                  payment:
+                    - id: 46a76ccc-4a20-471e-9219-e92bba8067e9
+                      name: invoice
+                      serviceType: INVOICE
+                      serviceUrl: ''
+                      active: true
                   mixins: {}
                   metadata: {}
         description: ''
@@ -214,7 +220,9 @@ paths:
         * `shipping`
         * `tax`
 
-        **Note**: To update an inactive service configuration, you need to use the `expand` query parameter.
+        By default, the request updates only the active service configurations:
+        * Active configurations that are missing from the request body are removed from the site.
+        * Inactive configurations stay unchanged, and inactive configurations sent in the request body are ignored. To update them, use the `expand` query parameter with the `all` value, for example `expand=payment:all`. In this case, all configurations that are missing from the request body are removed.
       security:
         - OAuth2:
             - site.site_manage
@@ -241,6 +249,12 @@ paths:
                     timezone: Europe/London
                   shipToCountries:
                     - GB
+                  payment:
+                    - id: 46a76ccc-4a20-471e-9219-e92bba8067e9
+                      name: invoice
+                      serviceType: INVOICE
+                      serviceUrl: ''
+                      active: true
                   mixins: {}
                   metadata: {}
         description: ''
@@ -293,6 +307,8 @@ paths:
           description: Internal Server Error
       description: |-
         Partially updates a specified site configuration.
+
+        **Note**: The `payment`, `shipping`, and `tax` lists are replaced as a whole. To add a payment method to the site, send the complete `payment` list, including the entries that you want to keep.
       requestBody:
         content:
           application/json:
@@ -305,6 +321,19 @@ paths:
                   languages:
                     - en
                     - fr-ca
+              Enable payment methods:
+                value:
+                  payment:
+                    - id: 92d77b2b-9385-43ad-a859-55176fbcbd36
+                      name: credit_card
+                      serviceType: SPREEDLY
+                      serviceUrl: ''
+                      active: true
+                    - id: 46a76ccc-4a20-471e-9219-e92bba8067e9
+                      name: invoice
+                      serviceType: INVOICE
+                      serviceUrl: ''
+                      active: true
               Adding and modifying mixin:
                 value:
                   metadata:
@@ -461,24 +490,9 @@ paths:
                         '3': 3_hours_timeframe
                         '4': 4-more_hours_timeframe
                         '10': 4-more_hours_timeframe
-                      paymentSettings:
-                        paymentByInvoice: true
-                        paymentByDebit: false
-                        paymentByCash: true
-                        paymentByCredit: false
                       pickup: false
                       pickupTimeToMethodSettings:
                         '1': pickup
-                      paymentSettingsB2B:
-                        paymentByInvoice: true
-                        paymentByDebit: true
-                        paymentByCash: false
-                        paymentByCredit: false
-                      paymentSettingsB2C:
-                        paymentByInvoice: true
-                        paymentByDebit: true
-                        paymentByCash: false
-                        paymentByCredit: false
                       metadata:
                         schema: 'https://res.cloudinary.com/saas-ag/raw/upload/emporix-docs/orderProcessSettingsSiteMixIn.v7'
                     generalShopSettings:
@@ -979,7 +993,19 @@ components:
             $ref: '#/components/schemas/ServiceConfigurationDto'
         payment:
           type: array
-          description: Payment service configurations.
+          description: |-
+            Payment methods offered on the site. Each entry refers to a payment mode configured in the Payment Gateway Service. A site can have several active payment methods.
+
+            Set the values of each entry as follows:
+            * `id` - The `id` of the payment mode.
+            * `name` - The `code` of the payment mode, for example `invoice`.
+            * `serviceType` - The `provider` of the payment mode, for example `INVOICE`.
+            * `serviceUrl` - An empty string.
+            * `active` - Flag indicating whether the payment method is offered on the site.
+
+            To get the payment modes, use the [Retrieving a list of payment modes](https://developer.emporix.io/api-documentation/api-guides/checkout/payment-gateway/api-reference/payment-mode#get-payment-gateway-tenant-paymentmodes-config) endpoint.
+
+            **Note**: Checkout Service does not validate the chosen payment mode against this list. The storefront has to display only the payment methods that are active on the site.
           items:
             $ref: '#/components/schemas/ServiceConfigurationDto'
         tax:
@@ -1008,31 +1034,52 @@ components:
     ServiceConfigurationDto:
       title: Service Configuration
       type: object
+      required:
+        - id
+        - serviceType
+        - serviceUrl
       properties:
         id:
           type: string
-          description: Service configuration's unique identifier.
+          description: |-
+            Service configuration's unique identifier. It must be unique within the list.
+
+            For payment methods, it is the identifier of the payment mode in the Payment Gateway Service.
         name:
           type: string
-          description: Service configuration's name.
+          description: |-
+            Service configuration's name.
+
+            For payment methods, it is the code of the payment mode, for example `credit_card`.
         serviceType:
           type: string
+          description: |-
+            Type of the service.
+
+            For payment methods, it is the provider of the payment mode, for example `INVOICE` or `SPREEDLY`.
         serviceUrl:
           type: string
+          description: |-
+            URL of the service. The value must be a valid URL or an empty string.
+
+            For payment methods, use an empty string.
         active:
           type: boolean
           default: true
-          description: Flag indicating whether the service is active.
+          description: Flag indicating whether the service is active on the site.
         configuration:
           $ref: '#/components/schemas/ServiceSettingsDto'
     ServiceSettingsDto:
       title: Service Settings
       type: object
+      description: Additional settings of the service.
       properties:
         public:
           type: object
+          description: Settings visible to everyone who can retrieve the site.
         restricted:
           type: object
+          description: Settings visible only with the `site.site_manage` scope.
     ResourceLocation:
       title: ResourceLocation
       type: object
@@ -1196,9 +1243,9 @@ components:
         * `mixin`
 
         Each of the settings (except `mixin`) can be set to one of the following values:
-        * `all`
-        * `active`
-        * `none`
+        * `all` - Includes active and inactive configurations. When you retrieve a single site, inactive configurations are included only with the `site.site_manage` scope.
+        * `active` - Includes only active configurations.
+        * `none` - Uses the default behavior of the endpoint, the same as when the setting is omitted. For a single site, active configurations are included. For a list of sites, no configurations are included.
 
         For retrieving `mixin`, use the following value: `*`
     expandWithMixins:
@@ -1208,7 +1255,7 @@ components:
         | Setting | Possible values |
         | --- | --- |
         | `payment` <br> `shipping` <br> `tax` | `all` <br> `active` <br> `none` |
-        | `mixins` | `{mixinName}` <br> `*` |
+        | `mixin` | `{mixinName}` <br> `*` |
       in: query
       required: false
       schema:
@@ -1318,6 +1365,12 @@ components:
                   timezone: Europe/London
                 shipToCountries:
                   - GB
+                payment:
+                  - id: 46a76ccc-4a20-471e-9219-e92bba8067e9
+                    name: invoice
+                    serviceType: INVOICE
+                    serviceUrl: ''
+                    active: true
                 metadata:
                   mixins: {}
                   version: 0

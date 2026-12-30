@@ -53,7 +53,7 @@ curl -L \
 
 Countries that a site ships products to are stored as [ISO 3166-1 alpha-2 codes](https://www.iso.org/obp/ui/#iso:pub:PUB500001:en) in the `shipToCountries` list.
 
-To update the `shipToCountries` list, you need to send a request to the [Partially updating a site](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/mixins#patch-site-tenant-sites-sitecode-mixins-mixinname) endpoint.
+To update the `shipToCountries` list, you need to send a request to the [Partially updating a site](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/site-settings#patch-site-tenant-sites-sitecode) endpoint.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -78,160 +78,97 @@ curl -L \
 
 ## How to enable payment methods
 
-Payment methods are configured per site. Emporix Commerce Engine supports the following payment methods:
+A payment method is a payment mode that you configure in the Payment Gateway Service. Payment modes belong to the tenant. To offer a payment mode on a particular site, add it to the `payment` list in the settings of that site.
 
-* Cash
-* Credit card
-* Direct debit
-* Invoice
+{% hint style="info" %}
+You can also enable payment methods in the Management Dashboard. Go to **Settings** > **Site Settings**, open the site, and select the modes in **Payment Methods**. See the [Sites](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/management-dashboard/settings/sites) guide.
+{% endhint %}
 
-Information on whether specific payment methods are enabled or disabled is stored in the form of boolean flags in the `orderProcessSettings` mixin. To enable a payment method, you need to set its flag to `true`.
-
-First, check if the `orderProcessSettings` mixin has already been configured by sending a request to the [Retrieving a site mixin](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/mixins#get-site-tenant-sites-sitecode-mixins-mixinname) endpoint.
-
-{% include "../../.gitbook/includes/example-hint-text.md" %}
-
-{% content-ref url="../site-settings-service/api-reference/" %}
-[api-reference](../site-settings-service/api-reference/)
-{% endcontent-ref %}
-
-```bash
-curl -L \
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' \
-  --header 'Accept: */*'
-```
-
-If your site's `orderProcessSettings` have never been configured before or have been deleted, you will receive a `404` error in the response body.
-
-In this case, to enable specific payment methods, you need to send a request to the [Creating a site mixin](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/mixins#post-site-tenant-sites-sitecode-mixins) endpoint and set desired flags to `true`.
-
-{% include "../../.gitbook/includes/example-hint-text.md" %}
-
-{% content-ref url="../site-settings-service/api-reference/" %}
-[api-reference](../site-settings-service/api-reference/)
-{% endcontent-ref %}
-
-```bash
-curl -L \
-  --request POST \
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "testMixin": {
-    "active": true,
-    "metadata": {
-      "schema": "https://res.cloudinary.com/saas-ag/raw/upload/emporix-docs/695388d813fd4242de135807_testMixin_v1.json"
-    }
-  },
-  "orderProcessSettings": {
-    "paymentSettings": {
-      "paymentByInvoice": true,
-      "paymentByDebit": true,
-      "paymentByCash": true,
-      "paymentByCredit": false
-    },
-    "metadata": {}
-    }
-  }'
-```
-
-If your site's `orderProcessSettings` have already been configured, you will receive them in the response body.
-
-In this case, to enable specific payment methods, you need to send a request to the [Partially updating a site mixin](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/mixins#patch-site-tenant-sites-sitecode-mixins-mixinname) endpoint and set desired flags to `true`.
-
-{% include "../../.gitbook/includes/example-hint-text.md" %}
-
-{% content-ref url="../site-settings-service/api-reference/" %}
-[api-reference](../site-settings-service/api-reference/)
-{% endcontent-ref %}
-
-```bash
-curl -L \
-  --request PATCH \
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "active": true,
-  "paymentSettings": {
-    "paymentByInvoice": true,
-    "paymentByDebit": true,
-    "paymentByCash": true,
-    "paymentByCredit": false
-  }
-}'
-```
-
-## How to set up direct debit payments
+{% hint style="warning" %}
+The `paymentSettings`, `paymentSettingsB2B`, and `paymentSettingsB2C` flags in the `orderProcessSettings` mixin, such as `paymentByInvoice`, do not enable or disable payment methods. If your site still has these flags, use the `payment` list instead.
+{% endhint %}
 
 ### Before you start
 
-Make sure you have already finished the [How to enable payment methods](site-settings.md#how-to-enable-payment-methods) tutorial.
+Make sure that your access token has the following scopes:
 
-### Configure your business bank account information
+* `payment-gateway.paymentmodes_read` to retrieve payment modes
+* `payment-gateway.paymentmodes_manage` to create payment modes
+* `site.site_manage` to update the site
 
-Your business bank account information is stored in the `merchantInfo` mixin.
+### Get the payment mode
 
-First, check if the `merchantInfo` mixin has already been configured by sending a request to the [Retrieving a site mixin](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/mixins#get-site-tenant-sites-sitecode-mixins) endpoint.
+Check which payment modes your tenant already has by sending a request to the [Retrieving a list of payment modes](https://developer.emporix.io/api-documentation/api-guides/checkout/payment-gateway/api-reference/payment-mode#get-payment-gateway-tenant-paymentmodes-config) endpoint.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
-{% content-ref url="../site-settings-service/api-reference/" %}
-[api-reference](../site-settings-service/api-reference/)
+{% content-ref url="../../checkout/payment-gateway/api-reference/" %}
+[api-reference](../../checkout/payment-gateway/api-reference/)
 {% endcontent-ref %}
 
 ```bash
 curl -L \
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' \
-  --header 'Accept: */*'
+  --url 'https://api.emporix.io/payment-gateway/{tenant}/paymentmodes/config' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Accept: application/json'
 ```
 
-If your site's `merchantInfo` has never been configured before or has been deleted, you will receive a `404` error in the response body. In this case, to set up your business's bank account information, you need to send a request to the [Creating a site mixin](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/mixins#post-site-tenant-sites-sitecode-mixins) endpoint.
-
-{% include "../../.gitbook/includes/example-hint-text.md" %}
-
-{% content-ref url="../site-settings-service/api-reference/" %}
-[api-reference](../site-settings-service/api-reference/)
-{% endcontent-ref %}
+If the payment mode doesn't exist yet, create it by sending a request to the [Creating a single payment mode entity](https://developer.emporix.io/api-documentation/api-guides/checkout/payment-gateway/api-reference/payment-mode#post-payment-gateway-tenant-paymentmodes-config) endpoint. The following example creates an invoice payment mode, which doesn't need any provider credentials.
 
 ```bash
 curl -L \
   --request POST \
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' \
+  --url 'https://api.emporix.io/payment-gateway/{tenant}/paymentmodes/config' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
-    "testMixin": {
+    "code": "invoice",
     "active": true,
-    "metadata": {
-      "schema": "https://res.cloudinary.com/saas-ag/raw/upload/emporix-docs/695388d813fd4242de135807_testMixin_v1.json"
-    }
-  },
-  "merchantInfo": {
-    "merchantName": " ",
-    "merchantId": " ",
-    "merchantFinanceInfo": {
-      "merchantSalesTaxId": " ",
-      "merchantIban": " ",
-      "merchantBic": " ",
-      "sepaCreditorId": " "
-    },
-    "metadata": {
-      "schema": "https://res.cloudinary.com/saas-ag/raw/upload/emporix-docs/merchantAddressMixin.v10"
-    }
-  }
-}'
+    "provider": "INVOICE",
+    "configuration": {}
+  }'
 ```
 
-If your site's `merchantInfo` has already been configured, you will receive it in the response body.
+Copy the `id`, `code`, and `provider` of the payment mode. You need them to add the mode to the site.
 
-{% hint style="warning" %}
-Check if all of the following fields are filled out with correct information:
-
-* `merchantName`
-* `merchantId`
-* `merchantFinanceInfo`
+{% hint style="info" %}
+To configure payment modes that use an external payment provider, see the [Payment Systems](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/payments) guides.
 {% endhint %}
 
-If you need to update your `merchantInfo`, you need to send a request to the [Partially updating a site](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/mixins#patch-site-tenant-sites-sitecode-mixins-mixinname) mixin endpoint.
+### Check the current payment methods of the site
+
+Retrieve the site with the `expand=payment:all` query parameter by sending a request to the [Retrieving a site](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/site-settings#get-site-tenant-sites-sitecode) endpoint. Without the parameter, the response contains only the active entries of the `payment` list.
+
+{% include "../../.gitbook/includes/example-hint-text.md" %}
+
+{% content-ref url="../site-settings-service/api-reference/" %}
+[api-reference](../site-settings-service/api-reference/)
+{% endcontent-ref %}
+
+```bash
+curl -L \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}?expand=payment:all' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  --header 'Accept: application/json'
+```
+
+### Add the payment mode to the site
+
+Update the `payment` list by sending a request to the [Partially updating a site](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/site-settings#patch-site-tenant-sites-sitecode) endpoint.
+
+{% hint style="warning" %}
+The list that you send replaces the whole `payment` list of the site. Include all the entries that you want to keep, exactly as you retrieved them in the previous step, together with the new one.
+{% endhint %}
+
+Fill in each entry with the values of the payment mode:
+
+| Site `payment` entry | Value |
+| --- | --- |
+| `id` | The `id` of the payment mode. Required. |
+| `name` | The `code` of the payment mode, for example `invoice`. |
+| `serviceType` | The `provider` of the payment mode, for example `INVOICE`. Required. |
+| `serviceUrl` | An empty string. Required. |
+| `active` | `true` to offer the payment method on the site, `false` to keep it on the list without offering it. The default value is `true`. |
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -242,92 +179,43 @@ If you need to update your `merchantInfo`, you need to send a request to the [Pa
 ```bash
 curl -L \
   --request PATCH \
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins/{mixinName}' \
+  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}' \
+  --header 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   --header 'Content-Type: application/json' \
   --data '{
-    "active": true,
-  "merchantName": " ",
-  "merchantId": " ",
-  "merchantFinanceInfo": {
-    "merchantSalesTaxId": " ",
-    "merchantIban": " ",
-    "merchantBic": " ",
-    "sepaCreditorId": " "
-  }
-}'
+    "payment": [
+      {
+        "id": "92d77b2b-9385-43ad-a859-55176fbcbd36",
+        "name": "credit_card",
+        "serviceType": "SPREEDLY",
+        "serviceUrl": "",
+        "active": true
+      },
+      {
+        "id": "46a76ccc-4a20-471e-9219-e92bba8067e9",
+        "name": "invoice",
+        "serviceType": "INVOICE",
+        "serviceUrl": "",
+        "active": true
+      }
+    ]
+  }'
 ```
 
-### Configure settings for direct debit payments
+To stop offering a payment method on the site, set `active` to `false` in its entry or remove the entry from the list.
 
-Settings for direct debit payments are stored in the `debitSettings` mixin. To configure them, you need to send a request to the [Creating a site mixin](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/mixins#post-site-tenant-sites-sitecode-mixins) endpoint with a set of standard values in the request body.
+### Display the payment methods on the storefront
 
-{% include "../../.gitbook/includes/example-hint-text.md" %}
+In your storefront, show only the payment modes that are returned by both of these requests:
 
-{% content-ref url="../site-settings-service/api-reference/" %}
-[api-reference](../site-settings-service/api-reference/)
-{% endcontent-ref %}
+* [Retrieving all the payment modes](https://developer.emporix.io/api-documentation/api-guides/checkout/payment-gateway/api-reference/payment-mode-frontend#get-payment-gateway-tenant-paymentmodes-frontend) returns the active payment modes of the tenant.
+* [Retrieving a site](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/site-settings#get-site-tenant-sites-sitecode) returns the active `payment` entries of the site.
 
-```bash
-curl -L \
-  --request POST \
-  --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "testMixin": {
-    "active": true,
-    "metadata": {
-      "schema": "https://res.cloudinary.com/saas-ag/raw/upload/emporix-docs/695388d813fd4242de135807_testMixin_v1.json"
-    }
-  },
-  "debitSettings": {
-    "orderInformation": {
-      "paymentMethod": "paymentByDebit",
-      "status": "80",
-      "postExportOrderStatus": "90"
-    },
-    "transactionType": {
-      "serviceLevel": "SEPA",
-      "sequenceType": "FRST",
-      "debitArt": "COR1"
-    },
-    "debitInformation": {
-      "paymentMethod": "DD",
-      "batchBooking": true,
-      "chargeBearer": "SLEV",
-      "usage": "{merchantName}",
-      "pmtInfId": "PMT-IDO-"
-    },
-    "metadata": {
-      "schema": "https://res.cloudinary.com/saas-ag/raw/upload/emporix-docs/debitSettingsSiteMixIn.v3"
-    }
-  }
-}'
-```
+Match the two lists by `id`.
 
-### Specify your business's SEPA Creditor ID
-
-Your business's SEPA Creditor ID is stored in your tenant's `sepaCreditor` configuration. To set up a `sepaCreditor` configuration, you need to send a request to the [Creating configurations](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#post-configuration-tenant-configurations) endpoint.
-
-{% include "../../.gitbook/includes/example-hint-text.md" %}
-
-{% content-ref url="../configuration-service/api-reference/" %}
-[api-reference](../configuration-service/api-reference/)
-{% endcontent-ref %}
-
-```bash
-curl -L \
-  --request POST \
-  --url 'https://api.emporix.io/configuration/{tenant}/configurations' \
-  --header 'Content-Type: application/json' \
-  --data '[
-    {
-      "key": "sepaCreditor",
-      "secured": false,
-      "value": "",
-      "version": 1
-    }
-  ]'
-```
+{% hint style="warning" %}
+Checkout Service doesn't check the `payment` list of the site. If your storefront doesn't filter the payment modes, customers can pay with any active payment mode of the tenant.
+{% endhint %}
 
 ## How to add custom attributes to a site
 
@@ -377,7 +265,7 @@ Next, upload your schema to a hosting service and save its URL.
 
 ### Apply custom attributes to a site
 
-Once your schema is ready, send a request to the [Creating a site mixin](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/mixins#post-site-tenant-sites-sitecode-mixins) endpoint with the site's custom attributes in the request body.
+Once your schema is ready, send a request to the [Creating a site mixin](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/mixins#post-site-tenant-sites-sitecode-mixins) endpoint with the site's custom attributes in the request body. The request body can contain only one mixin. To add more mixins, send a separate request for each of them.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -391,12 +279,6 @@ curl -L \
   --url 'https://api.emporix.io/site/{tenant}/sites/{siteCode}/mixins' \
   --header 'Content-Type: application/json' \
   --data '{
-    "testMixin": {
-    "active": true,
-    "metadata": {
-      "schema": "https://res.cloudinary.com/saas-ag/raw/upload/emporix-docs/695388d813fd4242de135807_testMixin_v1.json"
-    }
-  },
   "customerSettings": {
     "regExSettings": {
       "mail": "^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+$",
