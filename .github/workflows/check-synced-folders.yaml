@@ -11,16 +11,16 @@
 # The job runs on every PR, not only on PRs that touch these folders, so it can
 # be a required status check ("Synced folders").
 #
-# Runs on pull_request_target, so GitHub always uses the workflow from the
-# default branch and a PR cannot change its own check. This is safe only because
-# the job never checks out or runs code from the PR; keep it that way.
+# Runs on pull_request, not pull_request_target: GitHub blocks the latter in
+# public repositories by default. A PR that edits this file can therefore change
+# its own check, so review changes to this file with care.
 #
 # Keep the folder list in sync with scripts/subtree-paths.sh in docs-standards.
 
 name: Check synced folders
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
