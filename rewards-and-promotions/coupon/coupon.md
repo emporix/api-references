@@ -572,6 +572,8 @@ curl -i -X PUT \
 
 To manually generate a referral coupon for a specific customer, you need to send a request to the [Creating a referral coupon code for a specific customer](https://developer.emporix.io/api-documentation/api-guides/rewards-and-promotions/coupon/api-reference/referral-coupon-management#post-coupon-tenant-referral-coupons-customernumber) endpoint.
 
+Use an OAuth2 access token with the `coupon.coupon_manage` scope. A logged-in customer can also generate their own referral coupon with the customer access token. In this case, no scope is needed. Anonymous tokens, tokens with only the `coupon.coupon_read` scope, and customer access tokens used for another customer's coupon return `403`.
+
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
 {% content-ref url="api-reference/" %}
@@ -587,6 +589,8 @@ curl -i -X POST \
 ## How to retrieve a specific customer's referral coupon
 
 To retrieve referral coupon information for a specific customer, you need to send a request to the [Retrieving customer's referral coupon code](https://developer.emporix.io/api-documentation/api-guides/rewards-and-promotions/coupon/api-reference/referral-coupon-management#get-coupon-tenant-referral-coupons-customernumber) endpoint.
+
+Use an OAuth2 access token with the `coupon.coupon_manage` or `coupon.coupon_read` scope. A logged-in customer can also retrieve their own referral coupon with the customer access token. In this case, no scope is needed. Anonymous tokens and customer access tokens used for another customer's coupon return `403`.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
