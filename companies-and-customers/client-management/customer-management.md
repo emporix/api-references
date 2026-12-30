@@ -25,9 +25,103 @@ layout:
 
 ## Customer Management
 
-Take a look at the relationships between objects in the Customer Management Service and other resources in the Emporix Commerce Engine. Click the diagram to enlarge it.
+Take a look at the relationships between objects in the Customer Management Service and other resources in the Emporix Commerce Engine.
 
-<figure><img src="../../.gitbook/assets/customer-service.svg" alt=""><figcaption></figcaption></figure>
+```mermaid
+---
+config:
+  layout: fixed
+  theme: base
+  look: classic
+  themeVariables:
+    background: transparent
+    lineColor: "#9CBBE3"
+    arrowheadColor: "#9CBBE3"
+---
+classDiagram
+    direction TB
+    class CustomerGroup["CustomerGroup (IAM Service)"] {
+        id : String
+    }
+    class ContactAssignment {
+        id : String
+        customer : Customer
+        legalEntity : LegalEntity
+        type : PRIMARY / BILLING / LOGISTICS / CONTACT
+        primary : Boolean
+        metadata : Metadata
+        mixins : Object
+    }
+    class LegalEntity {
+        id : String
+        name : String
+        type : COMPANY / SUBSIDIARY
+        parentId : String, id of the parent LegalEntity
+        accountLimit : AccountLimit
+        customerGroups : CustomerGroup[]
+        entitiesAddresses : Location[]
+        approvalGroup : ContactAssignment[]
+        legalInfo.legalName : String
+        legalInfo.registrationDate : String
+        legalInfo.taxRegistrationNumber : String
+        legalInfo.registrationAgency : String
+        legalInfo.countryOfRegistration : String
+        legalInfo.registrationId : String
+        metadata : Metadata
+        mixins : Object
+    }
+    class Customer {
+        id : String
+        customerNumber : String
+        active : Boolean
+        onHold : Boolean
+        title : String
+        firstName : String
+        lastName : String
+        contactEmail : String
+        contactPhone : String
+        company : String
+        preferredLanguage : String
+        preferredCurrency : String
+        preferredSite : String
+        accounts : Account[]
+        addresses : Address[]
+        metadata : Metadata
+        mixins : Object
+    }
+    class Location {
+        id : String
+        name : String
+        type : HEADQUARTER / WAREHOUSE / OFFICE
+        contactDetails : ContactDetails
+        metadata : Metadata
+        mixins : Object
+    }
+    class Country["Country (Country Service)"] {
+        code : String
+    }
+    class Account {
+        id : String
+        providerId : String
+        siteCode : String
+    }
+
+    CustomerGroup <-- LegalEntity : customerGroups
+    ContactAssignment --> LegalEntity : legalEntity
+    ContactAssignment <-- LegalEntity : approvalGroup
+    ContactAssignment --> Customer : customer
+    LegalEntity --> Location : entitiesAddresses
+    LegalEntity --> Country : countryOfRegistration
+    Customer "1" --> "0..n" Account : accounts
+
+    style ContactAssignment fill:#F2F6FA, stroke:#4C5359
+    style LegalEntity fill:#F2F6FA, stroke:#4C5359
+    style Customer fill:#F2F6FA, stroke:#4C5359
+    style Location fill:#F2F6FA, stroke:#4C5359
+    style Account fill:#F2F6FA, stroke:#4C5359
+    style CustomerGroup fill:#DDE6EE, stroke:#4C5359
+    style Country fill:#DDE6EE, stroke:#4C5359
+```
 
 ## How to set up business customer information
 

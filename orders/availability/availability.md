@@ -46,24 +46,24 @@ config:
 ---
 classDiagram
     class Site {
-        _code : String
+        code : String
         ...
     }
 
     class Product {
-        _id : String
+        id : String
         ...
     }
 
     class Availability {
-        _id : String
+        id : String
         site : String
         stockLevel : Double
         available : Boolean
         productId : String
         popularity : Integer
-        createdAt : String (ISO 8601)
-        modifiedAt : String (ISO 8601)
+        metadata.createdAt : String, ISO 8601
+        metadata.modifiedAt : String, ISO 8601
         distributionChannel : DistributionChannel
     }
 
