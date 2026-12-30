@@ -48,6 +48,33 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-12-30" tags="major-change" %}
+
+## Customer Service - new status codes for login and password requests
+
+##### Overview
+
+Login, password reset, and password change requests now return different status codes in some cases:
+
+* A valid password reset request always returns `204`. The email is sent only to active customers, so `204` does not confirm that an email was sent.
+* Login and password change requests return `401` for a locked account and for an account without a password, the same as for a wrong password.
+
+If your storefront handles the previous `400`, `403`, or `404` responses in these cases, update it.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Sending a request to reset a customer password](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/credentials#post-customer-tenant-password-reset) | Returns `204` for an email address without an account, instead of `404`, and for an inactive customer, instead of `403`. No email is sent in these cases. |
+| [Logging in a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-login) | Returns `401` for a locked account, instead of `403`, and for an account without a password, instead of `400`. A customer who is inactive or on hold and sends the correct password still receives `403`. |
+| [Changing a customer password](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/credentials#post-customer-tenant-password-change) | Returns `401` for a locked account, instead of `403`, and for an account without a password, instead of `400`. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-30" tags="new-feature" %}
 
 ## IAM, Schema, and Search Services - custom instance restrictions for user groups
