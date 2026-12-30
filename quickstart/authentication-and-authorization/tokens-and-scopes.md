@@ -380,7 +380,11 @@ Custom-instance endpoints accept one of the following scope sets:
 
 - Use `schema.custominstance_*` when the client must handle many custom entity types.
 - Use `custom.{lowerCaseType}_*` when you need least-privilege, type-specific access.
-- Use `*_own` scopes when users should only access instances they created.
+- Use `*_own` scopes when users must access only the instances that they own. By default, the owner is the user who created the instance.
+
+{% hint style="info" %}
+Scopes give access either to all custom instances of a type or only to the user's own ones. To limit users to custom instances with certain values, set `customInstanceRestrictions` on their user groups. Requests with a service access token are not limited by this field. To learn how to set the field, see [Upserting a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#put-iam-tenant-groups-groupid).
+{% endhint %}
 
 The following flow describes how to enable a service-to-service integration to act on custom instances using a service access token. To grant the same scopes to employee users via login-based tokens, see [How to manage custom scopes](../../users-and-permissions/iam/iam.md#how-to-manage-custom-scopes) in the IAM tutorial.
 

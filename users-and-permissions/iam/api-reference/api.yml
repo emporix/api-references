@@ -625,7 +625,7 @@ paths:
           $ref: '#/components/responses/Conflict_409'
       security:
         - OAuth2:
-            - iam.group_read
+            - iam.group_manage
     parameters:
       - $ref: '#/components/parameters/tenant'
   '/iam/{tenant}/groups/{groupId}':
@@ -2846,7 +2846,8 @@ components:
         * If every group that gives the access restricts the type, the user can access the custom instances that match at least one of these restrictions.
         * Viewing and managing are checked separately. For example, one group allows a user to view and manage custom instances with a restriction, and another group allows the user only to view them without a restriction. The user can then view all custom instances of the type, but manage only the ones that match the restriction.
         * A restriction that limits what a user can view also limits what the user can manage.
-        * A scope for own custom instances only does not cancel the restriction of a group that gives access to the custom instances of all owners.
+        * Some groups give access only to own custom instances. If another group gives the user the same access to the custom instances of all owners, such a group does not cancel the restriction of the other group. This restriction then also limits access to the user's own custom instances. If all groups give the access only to own custom instances, the same rules apply among these groups.
+        * Predefined groups cannot have custom instance restrictions, but they can give access to custom instances. By default, the group with the `BO_USER` code (**CE User** in the Management Dashboard) lets its members view all custom instances. The groups with the `BO_MANAGER` (**CE Manager**), `BO_ADMIN` (**CE Administrators**), and `SUPPORT_USER` (**Support User**) codes let their members view and manage all custom instances. The restrictions of other groups do not limit this access.
 
         **What to check when you define a restriction**
 
