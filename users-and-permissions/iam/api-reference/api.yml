@@ -2913,41 +2913,70 @@ components:
         * The whole value must match. The comparison is case-insensitive.
         * If the attribute is a list, one matching element is enough.
         * Numbers, localized texts, and missing attributes never match.
-      required:
-        - field
       oneOf:
-        - required:
-            - in
-        - required:
-            - is
-      properties:
-        field:
-          type: string
-          maxLength: 256
-          pattern: '^mixins(\.[A-Za-z0-9_-]+){2,}$'
-          description: Path of a text attribute in the mixins of the custom instance, in the format `mixins.{mixinKey}.{attributeKey}`. For a nested attribute, add more keys separated by dots. A key can contain only the letters `A-Z` and `a-z`, digits, `_`, and `-`.
-          example: mixins.poInvoice.companyCode
-        in:
-          type: array
-          minItems: 1
-          description: Fixed values. The attribute must have one of them. One restriction can have at most 200 values in total, counted across all its conditions. A value cannot be blank or contain control characters, such as line breaks.
-          items:
-            type: string
-            minLength: 1
-            maxLength: 128
-          example:
-            - '0101'
-            - '0102'
-        is:
-          type: string
+        - title: Fixed values condition
+          type: object
           description: |
-            Dynamic value that the attribute must have. Possible values:
+            Compares one text attribute of the custom instance with fixed values. Cannot be combined with `is`.
 
-            * `CURRENT_USER` - the identifier of the user who sends the request.
-            * `THIS_GROUP` - the identifier of the group that has the restriction.
-          enum:
-            - CURRENT_USER
-            - THIS_GROUP
+            * The whole value must match. The comparison is case-insensitive.
+            * If the attribute is a list, one matching element is enough.
+            * Numbers, localized texts, and missing attributes never match.
+          required:
+            - field
+            - in
+          properties:
+            field:
+              $ref: '#/components/schemas/CustomInstanceRestrictionField'
+            in:
+              type: array
+              minItems: 1
+              description: Fixed values. The attribute must have one of them. One restriction can have at most 200 values in total, counted across all its conditions. A value cannot be blank or contain control characters, such as line breaks.
+              items:
+                type: string
+                minLength: 1
+                maxLength: 128
+              example:
+                - '0101'
+                - '0102'
+          example:
+            field: mixins.poInvoice.companyCode
+            in:
+              - '0101'
+              - '0102'
+        - title: Dynamic value condition
+          type: object
+          description: |
+            Compares one text attribute of the custom instance with a dynamic value. Cannot be combined with `in`.
+
+            * The whole value must match. The comparison is case-insensitive.
+            * If the attribute is a list, one matching element is enough.
+            * Numbers, localized texts, and missing attributes never match.
+          required:
+            - field
+            - is
+          properties:
+            field:
+              $ref: '#/components/schemas/CustomInstanceRestrictionField'
+            is:
+              type: string
+              description: |
+                Dynamic value that the attribute must have. Possible values:
+
+                * `CURRENT_USER` - the identifier of the user who sends the request.
+                * `THIS_GROUP` - the identifier of the group that has the restriction.
+              enum:
+                - CURRENT_USER
+                - THIS_GROUP
+          example:
+            field: mixins.poInvoice.approverId
+            is: CURRENT_USER
+    CustomInstanceRestrictionField:
+      type: string
+      maxLength: 256
+      pattern: '^mixins(\.[A-Za-z0-9_-]+){2,}$'
+      description: Path of a text attribute in the mixins of the custom instance, in the format `mixins.{mixinKey}.{attributeKey}`. For a nested attribute, add more keys separated by dots. A key can contain only the letters `A-Z` and `a-z`, digits, `_`, and `-`.
+      example: mixins.poInvoice.companyCode
     UserScopesResponse:
       type: object
       properties:
