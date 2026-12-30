@@ -1,0 +1,63 @@
+# Stops pull requests from editing folders that are synced from
+# emporix/docs-standards. A direct edit here makes the copies drift apart, and
+# the next sync can then stop on a merge conflict in every docs repository.
+#
+# Make the change in docs-standards instead: after the merge, its "Propagate
+# subtrees" workflow pushes the change here.
+#
+# To edit a synced folder on purpose (for example to resolve a sync conflict),
+# add the synced-folder-edit label to the PR. The edit is then a warning.
+#
+# The job runs on every PR, not only on PRs that touch these folders, so it can
+# be a required status check ("Synced folders").
+#
+# Keep the folder list in sync with scripts/subtree-paths.sh in docs-standards.
+
+name: Check synced folders
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: synced-folders-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Synced folders
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          # The merge commit of the PR; its first parent is the base branch.
+          fetch-depth: 2
+
+      - name: Look for edits in synced folders
+        env:
+          ALLOW_EDITS: ${{ contains(github.event.pull_request.labels.*.name, 'synced-folder-edit') }}
+        run: |
+          set -euo pipefail
+          changed="$(git diff --name-only --no-renames HEAD^1 HEAD -- \
+            .style-guide .cursor/docs-review .github/skills)"
+
+          if [ -z "$changed" ]; then
+            echo "No changes in synced folders."
+            exit 0
+          fi
+
+          echo "Changed files in folders synced from docs-standards:"
+          printf '%s\n' "$changed" | sed 's/^/  /'
+
+          if [ "$ALLOW_EDITS" = "true" ]; then
+            echo "::warning::This PR edits folders synced from docs-standards. Allowed by the synced-folder-edit label."
+            exit 0
+          fi
+
+          echo "::error::This PR edits folders synced from docs-standards. Make the change in emporix/docs-standards instead; it is synced here after the merge. If the edit is intentional, add the synced-folder-edit label."
+          exit 1
