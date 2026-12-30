@@ -23,4 +23,5 @@
 * [Release Notes](templates/release-notes.md)
 * [Changelog](templates/changelog.md)
 * [API Reference](templates/api-reference.md)
+* [Partner Component Documentation](templates/partner-component-docs/HOW-TO-USE.md)
 
