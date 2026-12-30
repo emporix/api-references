@@ -25,25 +25,31 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="minor-change" %}
+{% update date="RELEASE_DATE" tags="major-change" %}
 
-## Customer Service - uniform password reset and login responses
+## Customer Service - new status codes for login and password requests
 
 ##### Overview
 
-The password reset and login responses no longer show whether an email address has a customer account. A valid password reset request now returns `204` whether or not the email address has an account, and a locked account returns `401` instead of `403`. If your storefront reads the `404` or `403` response of these requests, update it to show a neutral message.
+Login, password reset, and password change requests now return different status codes in some cases:
+
+* A valid password reset request always returns `204`. The email is sent only to active customers, so `204` does not confirm that an email was sent.
+* Login and password change requests return `401` for a locked account and for an account without a password, the same as for a wrong password.
+
+If your storefront handles the previous `400`, `403`, or `404` responses in these cases, update it. After a password reset request, show the same message to every customer, for example: "If an account exists for this email address, you receive a reset link." After a `401` login response, show a general message and offer a password reset.
 
 ##### Updated endpoints
 
 | Endpoint | Description |
 | --- | --- |
-| [Sending a request to reset a customer password](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/credentials#post-customer-tenant-password-reset) | Also returns `204` for an unknown email address and an inactive customer, without sending an email. The `404` response is no longer returned. |
-| [Logging in a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-login) | Returns `401` for a locked account and for an account without a password. A customer who is inactive or on hold and sends the correct password still receives `403`. |
-| [Changing a customer password](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/credentials#post-customer-tenant-password-change) | Returns `401` for a locked account. |
+| [Sending a request to reset a customer password](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/credentials#post-customer-tenant-password-reset) | Returns `204` for an email address without an account, instead of `404`, and for an inactive customer, instead of `403`. No email is sent in these cases. |
+| [Logging in a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/authentication-and-authorization#post-customer-tenant-login) | Returns `401` for a locked account, instead of `403`, and for an account without a password, instead of `400`. A customer who is inactive or on hold and sends the correct password still receives `403`. |
+| [Changing a customer password](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/api-reference/credentials#post-customer-tenant-password-change) | Returns `401` for a locked account, instead of `403`, and for an account without a password, instead of `400`. |
 
 ##### Known problems
 
 There are no known problems.
+
 {% endupdate %}
 
 {% update date="2026-12-28" tags="improvement" %}
