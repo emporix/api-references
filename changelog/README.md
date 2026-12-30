@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="major-change" %}
+{% update date="2026-12-30" tags="major-change" %}
 
 ## Customer Service - new status codes for login and password requests
 
