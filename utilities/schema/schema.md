@@ -936,6 +936,45 @@ Custom instance responses include the immutable `owner` object, which is used fo
 - `owner.userId`: creator identifier (for service flows, client identifier)
 - `owner.legalEntityId`: present for customer-owned instances
 
+In addition to scopes, a user group can limit which custom instances of a type its members can view and manage. You define these restrictions in the `customInstanceRestrictions` field of the group.
+
+The widest access applies. For each custom entity type, and separately for viewing and managing, access is ordered from the widest to the narrowest. The following order applies to viewing:
+
+1. `schema.custominstance_read` or `custom.{lowerCaseType}_read` without a restriction: all custom instances of the type.
+2. `schema.custominstance_read` or `custom.{lowerCaseType}_read` with a restriction: the custom instances that match the restriction.
+3. `custom.{lowerCaseType}_read_own` without a restriction: all custom instances that the user owns.
+4. `custom.{lowerCaseType}_read_own` with a restriction: the custom instances that the user owns and that match the restriction.
+
+For managing, the same order applies to the `schema.custominstance_manage`, `custom.{lowerCaseType}_manage`, and `custom.{lowerCaseType}_manage_own` scopes. If several groups give the same level of access with restrictions, the user can access the custom instances that match at least one of them.
+
+The following rules result from this order:
+
+* A restriction applies to a user only if every group that gives them the same access to the type restricts it. If one of these groups has no restriction on the type, the restrictions of the other groups do not limit this access. Groups that do not give access to the type have no effect.
+* A group that gives access only to own custom instances never cancels the restriction of a group that gives access to the custom instances of all owners. For example, group A has the `custom.po_invoice_read` scope and a restriction to the company code `0101`. Group B has the `custom.po_invoice_read_own` scope and no restriction. A member of both groups can view only the invoices with the company code `0101`. They cannot view their own invoices with other company codes.
+* Viewing and managing are checked separately. A restriction that limits what a user can view also limits what the user can manage.
+
+Lists and search results contain only the custom instances that the restrictions allow the user to view. Retrieving any other custom instance returns `404`. Creating, updating, or deleting a custom instance that the restrictions do not allow the user to manage returns `403` if the user can view it, and `404` if they cannot. If the restrictions cannot be checked at the moment, the request returns `503`. Requests with a service access token are not limited by these restrictions.
+
+### Check which restrictions apply to a user
+
+The following table shows how a second group changes the access of a user. The first group has the `custom.po_invoice_read` and `custom.po_invoice_manage` scopes and a restriction to the company code `0101`. The second group has no restriction.
+
+| Scopes of the second group | Invoices the user can view | Invoices the user can manage |
+| --- | --- | --- |
+| `custom.po_invoice_read` and `custom.po_invoice_manage` | All | All |
+| `schema.custominstance_read` | All | Only `0101` |
+| `custom.po_invoice_read_own` and `custom.po_invoice_manage_own` | Only `0101` | Only `0101` |
+| No scopes for invoices, for example only `media.asset_read` | Only `0101` | Only `0101` |
+
+To check which restrictions apply to a specific user:
+
+1. Retrieve the groups of the user with their `customInstanceRestrictions` by sending a request to the [Retrieving all groups to which a user is assigned](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/users#get-iam-tenant-users-userid-groups) endpoint.
+2. Retrieve the access controls of each group by sending a request to the [Retrieving all access controls assigned to a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#get-iam-tenant-groups-groupid-access-controls) endpoint. The `scopes` field shows which access the group gives to the type.
+3. Compare the groups that give access to the type, separately for viewing and managing. If at least one group gives access to the custom instances of all owners, ignore the groups that give access only to own custom instances. If one of the remaining groups has no restriction on the type, no restrictions limit this access.
+
 {% hint style="info" %}
- For the end-to-end IAM and Schema flow, see [Custom scopes for custom entities](../../quickstart/authentication-and-authorization/tokens-and-scopes.md#scopes-for-custom-entities) in the Tokens and Scopes guide.
+The following pages contain more details:
+
+* To learn about the end-to-end IAM and Schema flow, see [Custom scopes for custom entities](../../quickstart/authentication-and-authorization/tokens-and-scopes.md#scopes-for-custom-entities) in the Tokens and Scopes guide.
+* To learn how to set `customInstanceRestrictions`, see [Upserting a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#put-iam-tenant-groups-groupid).
 {% endhint %}
