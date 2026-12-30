@@ -221,7 +221,7 @@ paths:
         * `tax`
 
         By default, the request updates only the active service configurations:
-        * Active configurations that are missing from the request body are removed from the site.
+        * Active configurations that are missing from the request body are removed from the site. If you omit the whole `payment`, `shipping`, or `tax` field, all active configurations of that service are removed.
         * Inactive configurations stay unchanged, and inactive configurations sent in the request body are ignored. To update them, use the `expand` query parameter with the `all` value, for example `expand=payment:all`. In this case, all configurations that are missing from the request body are removed.
       security:
         - OAuth2:
