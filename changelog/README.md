@@ -36,7 +36,7 @@ Login, password reset, and password change requests now return different status 
 * A valid password reset request always returns `204`. The email is sent only to active customers, so `204` does not confirm that an email was sent.
 * Login and password change requests return `401` for a locked account and for an account without a password, the same as for a wrong password.
 
-If your storefront handles the previous `400`, `403`, or `404` responses in these cases, update it. After a password reset request, show the same message to every customer, for example: "If an account exists for this email address, you receive a reset link." After a `401` login response, show a general message and offer a password reset.
+If your storefront handles the previous `400`, `403`, or `404` responses in these cases, update it.
 
 ##### Updated endpoints
 
