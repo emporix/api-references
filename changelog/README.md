@@ -59,6 +59,28 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="2026-12-30" tags="new-feature" %}
+
+## Indexing Service - object positions in localized lists in BatteryIncluded
+
+##### Overview
+
+In BatteryIncluded product documents, the objects of a mixin list with localized fields are split into a non-localized part and one part per language. Each part now contains `_idx`, the position of the object in the product's list, starting at 0. A storefront can use `_idx` to combine the parts of an object, for example the `key` of a product specification with its localized label. Site-aware mixins under `_product_siteAware` get `_idx` in the same way.
+
+Match the parts by `_idx` and not by their order, because an object without any localized value for a language is left out of that language. A localized value of `null` in such an object now always counts as a missing value.
+
+The name `_idx` is reserved. If the objects in such a list have their own `_idx` field, the index contains the position instead, and the product data is not changed.
+
+Existing documents get the field with their next product update. To add it to all products at once, run a product reindex.
+
+For the rules and an example, see [Combining localized lists](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/mixins#combining-localized-lists).
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-28" tags="improvement" %}
 
 ## Customer Service - support for `jwks_uri` in token exchange

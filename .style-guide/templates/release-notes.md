@@ -12,6 +12,16 @@ icon: rocket-launch
 The date placeholder `RELEASE_DATE` is transformed into an actual date of release upon the PR merge to `master`.
 {% endhint %}
 
+{% hint style="info" %}
+You don't need to resolve release-notes conflicts by hand. GitHub Actions keep your entry whole and on top:
+
+* While your PR is open, if merging it would conflict with or mix into other release notes, the action merges `master` into your branch with your entry on top. Pull your branch before you push again.
+* When your PR is merged, the action rebuilds the release notes from `master` with your entry on top, then sets the date.
+* The **Release notes structure** check fails if entries are mixed together, a tag is left open, a conflict marker is left in the file, or a new entry is missing a section or a known tag.
+
+To correct an entry that is already published, add the `release-notes-edit` label to the PR. Without the label, the check fails and the published version is kept.
+{% endhint %}
+
 * Add relevant tag or tags for the type of introduced changes (aligned with the API changelog):
   * new feature: `new-feature`
   * improvement: `improvement`
@@ -24,6 +34,8 @@ The date placeholder `RELEASE_DATE` is transformed into an actual date of releas
   * Agentic Commerce Intelligence: `aci`
   * B2B Commerce Frontend: `b2b-frontend`
   * Partner Library: `partner-library`
+  * Import Tool: `import-tool`
+  * Document Intake: `doc-intake`
   * Other: `other`
 
 Examples:
