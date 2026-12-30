@@ -11,16 +11,20 @@
 # The job runs on every PR, not only on PRs that touch these folders, so it can
 # be a required status check ("Synced folders").
 #
+# Runs on pull_request_target, so GitHub always uses the workflow from the
+# default branch and a PR cannot change its own check. This is safe only because
+# the job never checks out or runs code from the PR; keep it that way.
+#
 # Keep the folder list in sync with scripts/subtree-paths.sh in docs-standards.
 
 name: Check synced folders
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
-  contents: read
+  pull-requests: read
 
 concurrency:
   group: synced-folders-check-${{ github.event.pull_request.number }}
@@ -32,19 +36,26 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-        with:
-          # The merge commit of the PR; its first parent is the base branch.
-          fetch-depth: 2
-
       - name: Look for edits in synced folders
         env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
           ALLOW_EDITS: ${{ contains(github.event.pull_request.labels.*.name, 'synced-folder-edit') }}
         run: |
           set -euo pipefail
-          changed="$(git diff --name-only --no-renames HEAD^1 HEAD -- \
-            .style-guide .cursor/docs-review .github/skills)"
+
+          # The API lists at most 3000 files, so a larger PR cannot be checked.
+          if [ "$CHANGED_FILES" -gt 3000 ] && [ "$ALLOW_EDITS" != "true" ]; then
+            echo "::error::This PR changes more than 3000 files, so it cannot be checked. Split it, or add the synced-folder-edit label."
+            exit 1
+          fi
+
+          # previous_filename covers files moved out of a synced folder.
+          changed="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '
+            .[] | (.filename, .previous_filename // empty)
+            | select(test("^(\\.style-guide|\\.cursor/docs-review|\\.github/skills)(/|$)"))
+            | @json')"
 
           if [ -z "$changed" ]; then
             echo "No changes in synced folders."
