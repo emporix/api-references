@@ -1915,11 +1915,6 @@ components:
           example: custom-entities
       required:
         - index
-      anyOf:
-        - required:
-            - queries
-        - required:
-            - filters
     SavedSearchCall:
       type: object
       description: |-
@@ -1974,11 +1969,6 @@ components:
           $ref: '#/components/schemas/QueryMetadataRequest'
       required:
         - index
-      anyOf:
-        - required:
-            - queries
-        - required:
-            - filters
     QueryMetadataRequest:
       type: object
       description: Optimistic lock for a saved search update. Required when the saved search already exists.
