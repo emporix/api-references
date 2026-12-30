@@ -29,9 +29,69 @@ layout:
 This tutorial presents how to create a basic product. To learn more about types of products available in the Emporix Commerce Engine, check out the [Products guide](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/core-commerce/product-user-guide).
 {% endhint %}
 
-Take a look at the relationships between prices and other resources in the Emporix Commerce Engine:
+Take a look at the relationships between products and other resources in the Emporix Commerce Engine:
 
-<figure><img src="../../.gitbook/assets/product_diagram.svg" alt="" width="700"><figcaption></figcaption></figure>
+```mermaid
+---
+config:
+  layout: fixed
+  theme: base
+  look: classic
+  themeVariables:
+    background: transparent
+    lineColor: "#9CBBE3"
+    arrowheadColor: "#9CBBE3"
+    edgeLabelBackground: "#FFC128"
+    edgeLabelTextColor: "#4C5359"
+---
+classDiagram
+    class Country {
+        code : String
+        name : LocalizedMap
+        regions : String[]
+        active : Boolean
+    }
+
+    class TaxConfiguration {
+        location : Location
+        taxClasses : TaxClass[]
+    }
+
+    class Location {
+        countryCode : String
+    }
+
+    class TaxClass {
+        code : String
+        name : LocalizedMap
+        description : LocalizedMap
+        order : Integer
+        rate : Double
+    }
+
+    class Product {
+        id : String
+        code : String
+        name : LocalizedMap
+        description : LocalizedMap
+        published : Boolean
+        mixins : Map~String, Object~
+        metadata : Map~String, Object~
+        taxClasses : Map~String, String~
+    }
+
+    Country --> Location : countryCode
+    TaxConfiguration *-- Location : location
+    TaxConfiguration *-- TaxClass : taxClasses
+    Location --> Product : taxClasses key
+    TaxClass --> Product : taxClasses value
+
+    style Country fill:#F2F6FA, stroke:#4C5359
+    style TaxConfiguration fill:#F2F6FA, stroke:#4C5359
+    style Location fill:#F2F6FA, stroke:#4C5359
+    style TaxClass fill:#F2F6FA, stroke:#4C5359
+    style Product fill:#F2F6FA, stroke:#4C5359
+```
 
 {% hint style="warning" %}
 Countries and regions are predefined in the Emporix API [Country Service](../../configuration/country-service/). You can check which countries and regions are available by sending requests to the following endpoints:

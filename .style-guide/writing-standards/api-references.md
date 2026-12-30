@@ -299,7 +299,7 @@ Add the preview badge and danger hint at the start of the endpoint `description`
 
 ```yaml
 description: |-
-  ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+  <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
   {% hint style="danger" %}
   This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -307,6 +307,8 @@ description: |-
 
   Retrieves agent conversations based on the provided query.
 ```
+
+Always embed the badge as the HTML block shown above. Do **not** use the Markdown image syntax (`![Preview](...)`) - the badge is not displayed properly in the rendered API reference.
 
 Preview badge image URL:
 
