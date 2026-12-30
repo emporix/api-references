@@ -52,6 +52,40 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="RELEASE_DATE" tags="new-feature" %}
+
+## IAM, Schema, and Search Services - custom instance restrictions for user groups
+
+##### Overview
+
+You can now limit which custom instances the members of a user group can view and manage. For example, you can limit a group to the invoices of selected companies.
+
+To do so, set the new `customInstanceRestrictions` field on the group. For each custom entity type, define the attribute values that a custom instance must have. A value can be fixed, or it can refer to the current user or the group.
+
+A restriction only limits access and does not grant it. The same group must also have an access control that contains a scope for reading or managing the custom instances. If a user belongs to several groups, the widest access applies, separately for viewing and managing. For the full rules and examples, see [Custom entity authorization and ownership](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/utilities/schema/schema#custom-entity-authorization-and-ownership).
+
+The restrictions do not limit requests with a service access token, the audit logs, or media assets. If the restrictions cannot be checked at the moment, the Schema Service and the Search Service return `503`. In this case, send the request again later.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Creating a new group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#post-iam-tenant-groups) | Accepts `customInstanceRestrictions`. Rejects an invalid restriction with `400`. |
+| [Upserting a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#put-iam-tenant-groups-groupid) | Accepts `customInstanceRestrictions`. Rejects an invalid restriction with `400`. If the request sets `customInstanceRestrictions` and another request changes the group at the same time, returns `409`, even without `metadata.version`. |
+| • [Retrieving a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#get-iam-tenant-groups-groupid)<br>• [Retrieving all groups](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#get-iam-tenant-groups)<br>• [Retrieving all groups to which a user is assigned](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/users#get-iam-tenant-users-userid-groups)<br>• [Retrieving user group info](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/users#get-iam-tenant-users-userid-groups-groupid) | Returns `customInstanceRestrictions`. |
+| • [Retrieving scopes of a specific user](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/users#get-iam-tenant-users-userid-scopes)<br>• [Retrieving scopes of a requested user](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/users#get-iam-tenant-users-me-scopes) | If restrictions apply to the user, `scopes` also contains internal scopes for these restrictions. The internal scopes do not grant access. Do not use them in your integration. |
+| • [Retrieving all custom instances](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#get-schema-tenant-custom-entities-type-instances)<br>• [Searching for custom instances](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances-search) | Returns only the custom instances that the restrictions allow the user to view. |
+| [Retrieving a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#get-schema-tenant-custom-entities-type-instances-id) | Returns `404` for a custom instance that the restrictions do not allow the user to view. |
+| • [Creating a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances)<br>• [Upserting a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#put-schema-tenant-custom-entities-type-instances-id)<br>• [Patching a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#patch-schema-tenant-custom-entities-type-instances-id)<br>• [Deleting a custom instance](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#delete-schema-tenant-custom-entities-type-instances-id) | Returns `403` if the restrictions allow the user to view the custom instance but not to manage it. Returns `404` if they allow neither. |
+| • [Creating custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#post-schema-tenant-custom-entities-type-instances-bulk)<br>• [Upserting custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#put-schema-tenant-custom-entities-type-instances-bulk)<br>• [Patching custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#patch-schema-tenant-custom-entities-type-instances-bulk)<br>• [Deleting custom instances in bulk](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-instance#delete-schema-tenant-custom-entities-type-instances-bulk) | Returns `207` with a separate code for each item. The code is `403` if the restrictions allow the user to view the custom instance but not to manage it, and `404` if they allow neither. The other items are still processed. With `validateReferences=true`, an item can also have the code `503` if the restrictions cannot be checked. Send these items again later. |
+| [Searching documents](https://developer.emporix.io/api-documentation/api-guides/utilities/search-service/api-reference/search#post-search-tenant-search-type) | For a custom entity type, returns only the documents that the restrictions allow the user to view. If a restriction uses an attribute, filters and sorting on this attribute become case-insensitive for all users. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-30" tags="new-feature" %}
 
 ## Indexing Service - object positions in localized lists in BatteryIncluded
