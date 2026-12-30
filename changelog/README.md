@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="new-feature" %}
+{% update date="2026-12-30" tags="new-feature" %}
 
 ## Indexing Service - object positions in localized lists in BatteryIncluded
 
