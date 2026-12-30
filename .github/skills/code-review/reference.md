@@ -119,7 +119,7 @@ When either file changes, verify **each new** `{% update %}…{% endupdate %}` b
 - Existing entries are not modified
 - `SUMMARY.md` is not updated
 - `tags` includes the correct change-type tag(s)
-- Inner sections use `#####` headings (not `###`)
+- Inner sections use `#####` headings (not `####` or `###`)
 - Wording describes customer impact, not internal implementation (microservices, Kafka, Redis, feature flags, ETL, internal class names)
 
 Repo-specific requirements (product area tags, title format, placeholder text, Documentation and links grouping) belong in `.github/copilot-docs-review/local-review-checks.md` and `.github/instructions/*.instructions.md`.
