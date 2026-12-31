@@ -25,7 +25,7 @@ layout:
 
 {% updates format="full" %}
 
-{% update date="RELEASE_DATE" tags="improvement" %}
+{% update date="2026-12-31" tags="improvement" %}
 
 ## Cloud Functions - API address of the environment
 
