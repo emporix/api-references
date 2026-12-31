@@ -48,6 +48,30 @@ There are no known problems.
 
 {% endupdate %}
 
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Cloud Functions - API address of the environment
+
+##### Overview
+
+Every cloud function hosted by Emporix now receives the `EMPORIX_BASE_URL` environment variable when it is deployed. The value is the Emporix API address of the environment that hosts the function: `https://api.emporix.io` on production and `https://api-preprod.emporix.io` on preprod. You no longer have to set the address yourself.
+
+If a function has its own `EMPORIX_BASE_URL`, that value is used instead. An empty value, or a value with only spaces, counts as not set. The automatic value is not shown in the function's list of environment variables.
+
+Functions that are already running receive the variable with their next deployment.
+
+{% hint style="warning" %}
+If the code of a function on preprod uses the production address only when `EMPORIX_BASE_URL` is not set, the function calls the preprod API after its next deployment. To keep calling production, add your own `EMPORIX_BASE_URL` with the production address before you deploy.
+{% endhint %}
+
+For the rules and an example, see [Emporix API address](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/extensibility-cases/extension-hosting#emporix-api-address).
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-30" tags="major-change" %}
 
 ## Customer Service - new status codes for login and password requests
@@ -81,11 +105,11 @@ There are no known problems.
 
 ##### Overview
 
-You can now limit which custom instances the members of a user group can view and manage. For example, you can limit a group to the invoices of selected companies.
+You can now limit which custom instances the members of a user group can view and manage. For example, you can limit a group to the documents of selected companies.
 
 To do so, set the new `customInstanceRestrictions` field on the group. For each custom entity type, define the attribute values that a custom instance must have. A value can be fixed, or it can refer to the current user or the group.
 
-A restriction only limits access and does not grant it. The same group must also have an access control that contains a scope for reading or managing the custom instances. If a user belongs to several groups, the widest access applies, separately for viewing and managing. For the full rules and examples, see [Custom entity authorization and ownership](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/utilities/schema/schema#custom-entity-authorization-and-ownership).
+A restriction only limits access and does not grant it. The same group must also have an access control that contains a scope for reading or managing the custom instances. If a user belongs to several groups, the widest access applies, separately for viewing and managing. For the full rules and examples, see [How to control access to custom instances](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/utilities/schema/schema#how-to-control-access-to-custom-instances).
 
 The restrictions do not limit requests with a service access token, the audit logs, or media assets. If the restrictions cannot be checked at the moment, the Schema Service and the Search Service return `503`. In this case, send the request again later.
 
@@ -999,7 +1023,7 @@ There are no known problems.
 
 ##### Overview
 
-A file-based stream can now import XML files as well as CSV files. The format comes from the stream's File connection. An XML stream cuts each file into records by the element in `sourceDataset.recordsPath`, either a dotted path below the root element (for example `CD` or `channel.item`) or an absolute path that starts with `/` (for example `/Invoice` for one record per document). When a stream is created in the Import Tool, the records path detected from the connection's sample file is stored on the stream. `sourceDataset.repeatingElements` lists elements that are always read as a list, named with `[]`, even in a record that contains only one of them.
+A file-based stream can now import XML files as well as CSV files. The format comes from the stream's File connection. An XML stream cuts each file into records by the element in `sourceDataset.recordsPath`, either a dotted path below the root element (for example `CD` or `channel.item`) or an absolute path that starts with `/` (for example `/Document` for one record per document). When a stream is created in the Import Tool, the records path detected from the connection's sample file is stored on the stream. `sourceDataset.repeatingElements` lists elements that are always read as a list, named with `[]`, even in a record that contains only one of them.
 
 Each record's fields follow the XML convention of the HTTP source: attributes and child elements become fields, an element's text next to attributes is named `_text`, and repeated elements are named `name[]`. A records path that matches nothing in a file where another element repeats, or a file that is not well-formed, fails the stream with the error code `CONFIGURATION`. A record without a key value fails with `NO_KEY`, and a record with more elements and attributes than `maxColumns` allows fails alone with `REJECTED_BY_SOURCE`.
 
