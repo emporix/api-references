@@ -1051,7 +1051,7 @@ To add, change, or remove the restrictions of an existing group, see [Upserting 
 
 ### Assign a user to the group
 
-The scopes and the restriction apply only to the members of the group.
+The scopes and the restriction apply only to the members of the group. Requests with a service access token are not limited by restrictions.
 
 To find the identifier of an employee, send a request to the [Retrieving a list of users](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/management-dashboard-users#get-iam-tenant-users) endpoint. The request requires the `iam.user_read` scope. Copy the `id` of the employee from the response.
 
@@ -1076,6 +1076,10 @@ curl -i -X POST \
   }'
 ```
 
+{% hint style="warning" %}
+The restriction has no effect for users who also belong to a predefined group that gives access to all custom instances. By default, these groups are **CE Administrators**, **CE Manager**, **CE User**, and **Support User**. To test the restriction, use an employee who does not belong to any of them.
+{% endhint %}
+
 ### Combine restrictions of several groups
 
 If a user belongs to several groups, the widest access applies. It is determined for each custom entity type, and separately for viewing and managing. A group can give the following access for viewing:
@@ -1093,26 +1097,7 @@ The following rules apply:
 * A group that gives access only to own custom instances never cancels the restriction of a group that gives access to the custom instances of all owners. For example, group A has the `custom.po_invoice_read` scope and a restriction to the company code `0101`. Group B has the `custom.po_invoice_read_own` scope and no restriction. A member of both groups can view only the invoices with the company code `0101`. They cannot view their own invoices with other company codes.
 * Viewing and managing are checked separately. A restriction that limits what a user can view also limits what the user can manage.
 
-### Handle responses for restricted custom instances
-
-Lists and search results contain only the custom instances that the restrictions allow the user to view. Other requests return the following status codes:
-
-* `404` – the user cannot view the custom instance that the request retrieves, creates, updates, or deletes.
-* `403` – the user can view the custom instance but cannot create, update, or delete it.
-* `503` – the restrictions cannot be checked at the moment. Send the request again later.
-
-Requests with a service access token are not limited by these restrictions.
-
 ### Check which restrictions apply to a user
-
-The following table shows how a second group changes the access of a user. The first group has the `custom.po_invoice_read` and `custom.po_invoice_manage` scopes and a restriction to the company code `0101`. The second group has no restriction.
-
-| Scopes of the second group | Invoices the user can view | Invoices the user can manage |
-| --- | --- | --- |
-| `custom.po_invoice_read` and `custom.po_invoice_manage` | All | All |
-| `schema.custominstance_read` | All | Only `0101` |
-| `custom.po_invoice_read_own` and `custom.po_invoice_manage_own` | Only `0101` | Only `0101` |
-| No scopes for invoices, for example only `media.asset_read` | Only `0101` | Only `0101` |
 
 To check which restrictions apply to a specific user, for example the employee that you assigned to the group:
 
