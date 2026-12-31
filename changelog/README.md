@@ -58,7 +58,7 @@ There are no known problems.
 
 ##### Overview
 
-You can now limit which custom instances the members of a user group can view and manage. For example, you can limit a group to the invoices of selected companies.
+You can now limit which custom instances the members of a user group can view and manage. For example, you can limit a group to the documents of selected companies.
 
 To do so, set the new `customInstanceRestrictions` field on the group. For each custom entity type, define the attribute values that a custom instance must have. A value can be fixed, or it can refer to the current user or the group.
 
@@ -976,7 +976,7 @@ There are no known problems.
 
 ##### Overview
 
-A file-based stream can now import XML files as well as CSV files. The format comes from the stream's File connection. An XML stream cuts each file into records by the element in `sourceDataset.recordsPath`, either a dotted path below the root element (for example `CD` or `channel.item`) or an absolute path that starts with `/` (for example `/Invoice` for one record per document). When a stream is created in the Import Tool, the records path detected from the connection's sample file is stored on the stream. `sourceDataset.repeatingElements` lists elements that are always read as a list, named with `[]`, even in a record that contains only one of them.
+A file-based stream can now import XML files as well as CSV files. The format comes from the stream's File connection. An XML stream cuts each file into records by the element in `sourceDataset.recordsPath`, either a dotted path below the root element (for example `CD` or `channel.item`) or an absolute path that starts with `/` (for example `/Document` for one record per document). When a stream is created in the Import Tool, the records path detected from the connection's sample file is stored on the stream. `sourceDataset.repeatingElements` lists elements that are always read as a list, named with `[]`, even in a record that contains only one of them.
 
 Each record's fields follow the XML convention of the HTTP source: attributes and child elements become fields, an element's text next to attributes is named `_text`, and repeated elements are named `name[]`. A records path that matches nothing in a file where another element repeats, or a file that is not well-formed, fails the stream with the error code `CONFIGURATION`. A record without a key value fails with `NO_KEY`, and a record with more elements and attributes than `maxColumns` allows fails alone with `REJECTED_BY_SOURCE`.
 
