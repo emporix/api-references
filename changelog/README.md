@@ -25,6 +25,29 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="major-change" %}
+
+## Coupon Service - access control for referral coupons
+
+##### Overview
+
+The endpoints for retrieving and creating the referral coupon of a customer now check who calls them. A logged-in customer can retrieve and create only their own referral coupon, with the customer access token. No scope is needed. Other callers need a token with the required scope. Calls that do not meet these rules return `403`, even when the customer does not exist. This way, the response does not reveal whether a customer exists.
+
+If your backend integration calls these endpoints, use a token with the `coupon.coupon_manage` scope. To only retrieve a referral coupon, the `coupon.coupon_read` scope is enough. If your storefront calls these endpoints, use the customer access token of the logged-in customer and that customer's number as `customerNumber`. Anonymous tokens no longer work. Redeeming a referral coupon is not affected.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Retrieving customer's referral coupon](https://developer.emporix.io/api-documentation/api-guides/rewards-and-promotions/coupon/api-reference/referral-coupon-management#get-coupon-tenant-referral-coupons-customernumber) | Requires the `coupon.coupon_manage` or `coupon.coupon_read` scope, or the access token of the customer who owns the referral coupon. Returns `403` for anonymous tokens and for the numbers of other customers. |
+| [Creating a referral coupon code for a given customer](https://developer.emporix.io/api-documentation/api-guides/rewards-and-promotions/coupon/api-reference/referral-coupon-management#post-coupon-tenant-referral-coupons-customernumber) | Requires the `coupon.coupon_manage` scope, or the access token of the customer who owns the referral coupon. Returns `403` for anonymous tokens, for tokens with only the `coupon.coupon_read` scope, and for the numbers of other customers. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-31" tags="improvement" %}
 
 ## Cloud Functions - API address of the environment

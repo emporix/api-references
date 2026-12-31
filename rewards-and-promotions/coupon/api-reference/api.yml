@@ -456,6 +456,8 @@ paths:
           $ref: '#/components/responses/trait_queryable_400'
         '401':
           $ref: '#/components/responses/trait_unauthorized_401'
+        '403':
+          $ref: '#/components/responses/trait_referral_coupon_forbidden_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -463,10 +465,14 @@ paths:
       description: |
         Retrieves the referral coupon of a given customer in the database.
 
+        A logged-in customer can retrieve their own referral coupon with the customer access token. No scope is needed. Other callers need the `coupon.coupon_manage` or `coupon.coupon_read` scope. The endpoint returns `403` for anonymous tokens and for customers who request the referral coupon of another customer. The access check runs before the customer is looked up, so the `403` response does not reveal whether the customer exists.
+
         When the existing customer shares the referral code with a potential customer, the referred customer can benefit from the discount in a form of a fixed monetary amount.
       operationId: GET-coupon-retrieve-referral-coupon
       security:
-        - OAuth2: []
+        - OAuth2:
+            - coupon.coupon_manage
+            - coupon.coupon_read
     post:
       summary: Creating a referral coupon code for a given customer
       tags:
@@ -485,6 +491,8 @@ paths:
           $ref: '#/components/responses/trait_queryable_400'
         '401':
           $ref: '#/components/responses/trait_unauthorized_401'
+        '403':
+          $ref: '#/components/responses/trait_referral_coupon_forbidden_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -494,10 +502,13 @@ paths:
 
         **Note**: There can only be one referral coupon generated per customer.
 
+        A logged-in customer can create their own referral coupon with the customer access token. No scope is needed. Other callers need the `coupon.coupon_manage` scope. The endpoint returns `403` for anonymous tokens, for tokens with only the `coupon.coupon_read` scope, and for customers who request the referral coupon of another customer. The access check runs before the customer is looked up, so the `403` response does not reveal whether the customer exists.
+
         When the existing customer shares the referral code with a potential customer, the referred customer can benefit from the discount in a form of a fixed monetary amount.
       operationId: POST-coupon-create-referral-coupon-code
       security:
-        - OAuth2: []
+        - OAuth2:
+            - coupon.coupon_manage
 components:
   schemas:
     coupons:
@@ -1047,6 +1058,46 @@ components:
                 type: insufficient_permissions
                 status: 403
                 message: Insufficient permissions to retrieve the coupon with Id MW2023_7
+    trait_referral_coupon_forbidden_403:
+      description: Access forbidden. The caller is not allowed to access the referral coupon of this customer.
+      content:
+        application/json:
+          schema:
+            title: error
+            description: Schema for API specified errors.
+            type: object
+            properties:
+              status:
+                minimum: 100
+                maximum: 599
+                description: 'Original HTTP error code, should be consistent with the response HTTP code.'
+                type: integer
+              type:
+                description: Classification of the error type.
+                type: string
+              message:
+                description: Descriptive error message for debugging.
+                type: string
+              details:
+                description: Additional details about the cause of the error.
+                type: array
+                items:
+                  type: object
+                  properties:
+                    message:
+                      description: Descriptive message of the cause.
+                      type: string
+            required:
+              - status
+              - type
+          examples:
+            Access not allowed:
+              value:
+                status: 403
+                type: Forbidden
+                message: User not authorized.
+                details:
+                  - message: Access to the referral coupon of this customer is not allowed
     trait_notFound_404:
       description: |
         The requested resource does not exist.
