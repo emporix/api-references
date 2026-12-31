@@ -62,7 +62,7 @@ You can now limit which custom instances the members of a user group can view an
 
 To do so, set the new `customInstanceRestrictions` field on the group. For each custom entity type, define the attribute values that a custom instance must have. A value can be fixed, or it can refer to the current user or the group.
 
-A restriction only limits access and does not grant it. The same group must also have an access control that contains a scope for reading or managing the custom instances. If a user belongs to several groups, the widest access applies, separately for viewing and managing. For the full rules and examples, see [Custom entity authorization and ownership](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/utilities/schema/schema#custom-entity-authorization-and-ownership).
+A restriction only limits access and does not grant it. The same group must also have an access control that contains a scope for reading or managing the custom instances. If a user belongs to several groups, the widest access applies, separately for viewing and managing. For the full rules and examples, see [How to control access to custom instances](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/utilities/schema/schema#how-to-control-access-to-custom-instances).
 
 The restrictions do not limit requests with a service access token, the audit logs, or media assets. If the restrictions cannot be checked at the moment, the Schema Service and the Search Service return `503`. In this case, send the request again later.
 

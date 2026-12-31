@@ -2842,23 +2842,23 @@ components:
 
         **How restrictions of several groups work together**
 
-        The widest access applies. For each custom entity type, and separately for viewing and managing, access is ordered from the widest to the narrowest. The following order applies to viewing:
+        If a user belongs to several groups, the widest access applies. It is determined for each custom entity type, and separately for viewing and managing. A group can give the following access for viewing:
 
-        1. `schema.custominstance_read` or `custom.{lowerCaseType}_read` without a restriction: all custom instances of the type.
-        2. `schema.custominstance_read` or `custom.{lowerCaseType}_read` with a restriction: the custom instances that match the restriction.
-        3. `custom.{lowerCaseType}_read_own` without a restriction: all custom instances that the user owns.
-        4. `custom.{lowerCaseType}_read_own` with a restriction: the custom instances that the user owns and that match the restriction.
+        * `schema.custominstance_read` or `custom.{lowerCaseType}_read` without a restriction: all custom instances of the type.
+        * `schema.custominstance_read` or `custom.{lowerCaseType}_read` with a restriction: the custom instances that match the restriction.
+        * `custom.{lowerCaseType}_read_own` without a restriction: all custom instances that the user owns.
+        * `custom.{lowerCaseType}_read_own` with a restriction: the custom instances that the user owns and that match the restriction.
 
-        For managing, the same order applies to the `schema.custominstance_manage`, `custom.{lowerCaseType}_manage`, and `custom.{lowerCaseType}_manage_own` scopes. If several groups give the same level of access with restrictions, the user can access the custom instances that match at least one of them.
+        The same applies to managing with the `schema.custominstance_manage`, `custom.{lowerCaseType}_manage`, and `custom.{lowerCaseType}_manage_own` scopes. If several groups give the same level of access with restrictions, the user can access the custom instances that match at least one of them.
 
-        The following rules result from this order:
+        The following rules apply:
 
         * If one group gives a user access to the custom instances of all owners without a restriction, the restrictions of the other groups do not limit this access. Groups that do not give access to the type have no effect.
         * Viewing and managing are checked separately. For example, one group allows a user to view and manage custom instances with a restriction, and another group allows the user only to view them without a restriction. The user can then view all custom instances of the type, but manage only the ones that match the restriction.
         * A restriction that limits what a user can view also limits what the user can manage.
         * A group that gives access only to own custom instances never cancels the restriction of a group that gives access to the custom instances of all owners. For example, group A has the `custom.po_invoice_read` scope and a restriction to the company code `0101`. Group B has the `custom.po_invoice_read_own` scope and no restriction. A member of both groups can view only the invoices with the company code `0101`. They cannot view their own invoices with other company codes.
         * Predefined groups cannot have custom instance restrictions, but they can give access to custom instances. By default, the group with the `BO_USER` code (**CE User** in the Management Dashboard) lets its members view all custom instances. The groups with the `BO_MANAGER` (**CE Manager**), `BO_ADMIN` (**CE Administrators**), and `SUPPORT_USER` (**Support User**) codes let their members view and manage all custom instances. The restrictions of other groups do not limit this access.
-        * For examples and the steps to check a specific user, see [Check which restrictions apply to a user](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/schema#check-which-restrictions-apply-to-a-user).
+        * To check a specific user, see [Check which restrictions apply to a user](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/schema#check-which-restrictions-apply-to-a-user).
 
         **What to check when you define a restriction**
 
@@ -2913,41 +2913,70 @@ components:
         * The whole value must match. The comparison is case-insensitive.
         * If the attribute is a list, one matching element is enough.
         * Numbers, localized texts, and missing attributes never match.
-      required:
-        - field
       oneOf:
-        - required:
-            - in
-        - required:
-            - is
-      properties:
-        field:
-          type: string
-          maxLength: 256
-          pattern: '^mixins(\.[A-Za-z0-9_-]+){2,}$'
-          description: Path of a text attribute in the mixins of the custom instance, in the format `mixins.{mixinKey}.{attributeKey}`. For a nested attribute, add more keys separated by dots. A key can contain only the letters `A-Z` and `a-z`, digits, `_`, and `-`.
-          example: mixins.poInvoice.companyCode
-        in:
-          type: array
-          minItems: 1
-          description: Fixed values. The attribute must have one of them. One restriction can have at most 200 values in total, counted across all its conditions. A value cannot be blank or contain control characters, such as line breaks.
-          items:
-            type: string
-            minLength: 1
-            maxLength: 128
-          example:
-            - '0101'
-            - '0102'
-        is:
-          type: string
+        - title: Fixed values condition
+          type: object
           description: |
-            Dynamic value that the attribute must have. Possible values:
+            Compares one text attribute of the custom instance with fixed values. Cannot be combined with `is`.
 
-            * `CURRENT_USER` - the identifier of the user who sends the request.
-            * `THIS_GROUP` - the identifier of the group that has the restriction.
-          enum:
-            - CURRENT_USER
-            - THIS_GROUP
+            * The whole value must match. The comparison is case-insensitive.
+            * If the attribute is a list, one matching element is enough.
+            * Numbers, localized texts, and missing attributes never match.
+          required:
+            - field
+            - in
+          properties:
+            field:
+              $ref: '#/components/schemas/CustomInstanceRestrictionField'
+            in:
+              type: array
+              minItems: 1
+              description: Fixed values. The attribute must have one of them. One restriction can have at most 200 values in total, counted across all its conditions. A value cannot be blank or contain control characters, such as line breaks.
+              items:
+                type: string
+                minLength: 1
+                maxLength: 128
+              example:
+                - '0101'
+                - '0102'
+          example:
+            field: mixins.poInvoice.companyCode
+            in:
+              - '0101'
+              - '0102'
+        - title: Dynamic value condition
+          type: object
+          description: |
+            Compares one text attribute of the custom instance with a dynamic value. Cannot be combined with `in`.
+
+            * The whole value must match. The comparison is case-insensitive.
+            * If the attribute is a list, one matching element is enough.
+            * Numbers, localized texts, and missing attributes never match.
+          required:
+            - field
+            - is
+          properties:
+            field:
+              $ref: '#/components/schemas/CustomInstanceRestrictionField'
+            is:
+              type: string
+              description: |
+                Dynamic value that the attribute must have. Possible values:
+
+                * `CURRENT_USER` - the identifier of the user who sends the request.
+                * `THIS_GROUP` - the identifier of the group that has the restriction.
+              enum:
+                - CURRENT_USER
+                - THIS_GROUP
+          example:
+            field: mixins.poInvoice.approverId
+            is: CURRENT_USER
+    CustomInstanceRestrictionField:
+      type: string
+      maxLength: 256
+      pattern: '^mixins(\.[A-Za-z0-9_-]+){2,}$'
+      description: Path of a text attribute in the mixins of the custom instance, in the format `mixins.{mixinKey}.{attributeKey}`. For a nested attribute, add more keys separated by dots. A key can contain only the letters `A-Z` and `a-z`, digits, `_`, and `-`.
+      example: mixins.poInvoice.companyCode
     UserScopesResponse:
       type: object
       properties:
