@@ -1077,7 +1077,7 @@ curl -i -X POST \
 ```
 
 {% hint style="warning" %}
-The restriction has no effect for users who also belong to a predefined group that gives access to all custom instances. By default, these groups are **CE Administrators**, **CE Manager**, **CE User**, and **Support User**. To test the restriction, use an employee who does not belong to any of them.
+Predefined groups can give wider access than the restriction allows. By default, members of **CE Administrators**, **CE Manager**, and **Support User** can view and manage all custom instances, so the restriction has no effect for them. Members of **CE User** can view all custom instances, so the restriction limits only what they can manage. To test the restriction, use an employee who does not belong to any of these groups.
 {% endhint %}
 
 ### Combine restrictions of several groups
