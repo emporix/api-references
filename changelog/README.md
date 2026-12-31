@@ -25,6 +25,30 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="improvement" %}
+
+## Cloud Functions - API address of the environment
+
+##### Overview
+
+Every cloud function hosted by Emporix now receives the `EMPORIX_BASE_URL` environment variable when it is deployed. The value is the Emporix API address of the environment that hosts the function: `https://api.emporix.io` on production and `https://api-preprod.emporix.io` on preprod. You no longer have to set the address yourself.
+
+If a function has its own `EMPORIX_BASE_URL`, that value is used instead. An empty value, or a value with only spaces, counts as not set. The automatic value is not shown in the function's list of environment variables.
+
+Functions that are already running receive the variable with their next deployment.
+
+{% hint style="warning" %}
+If the code of a function on preprod uses the production address only when `EMPORIX_BASE_URL` is not set, the function calls the preprod API after its next deployment. To keep calling production, add your own `EMPORIX_BASE_URL` with the production address before you deploy.
+{% endhint %}
+
+For the rules and an example, see [Emporix API address](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/extensibility-and-integrations/extensibility-cases/extension-hosting#emporix-api-address).
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-30" tags="major-change" %}
 
 ## Customer Service - new status codes for login and password requests
