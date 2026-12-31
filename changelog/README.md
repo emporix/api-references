@@ -25,6 +25,30 @@ layout:
 
 {% updates format="full" %}
 
+{% update date="RELEASE_DATE" tags="new-feature, improvement" %}
+
+## Media Service - create-only scope for assets
+
+##### Overview
+
+The new `media.asset_create` scope allows creating assets, one at a time, in bulk, or through an upload session. It does not allow updating or deleting assets. Use it for integrations and users that only add files. The `media.asset_manage` scope still allows all these operations, so existing integrations work as before.
+
+Creating an asset no longer replaces a stored file. If you provide an `id` that already exists, the result is still `409`, and the existing asset and its file now stay unchanged. Previously, the stored file could be replaced despite the `409`.
+
+##### Updated endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| [Creating an asset](https://developer.emporix.io/api-documentation/api-guides/media/media/api-reference/assets#post-media-tenant-assets) | Accepts the `media.asset_create` scope. Keeps the existing file if the `id` already exists. |
+| [Creating assets in bulk](https://developer.emporix.io/api-documentation/api-guides/media/media/api-reference/assets#post-media-tenant-assets-bulk) | Accepts the `media.asset_create` scope. If the `id` of an item already exists, returns `409` for this item and keeps the existing file. |
+| [Starting an upload session](https://developer.emporix.io/api-documentation/api-guides/media/media/api-reference/assets#post-media-tenant-assets-upload-session) | Accepts the `media.asset_create` scope. Direct upload must still be enabled for the tenant. |
+
+##### Known problems
+
+There are no known problems.
+
+{% endupdate %}
+
 {% update date="2026-12-31" tags="improvement" %}
 
 ## Cloud Functions - API address of the environment

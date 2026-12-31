@@ -31,6 +31,15 @@ The [Creating an asset](https://developer.emporix.io/api-documentation/api-guide
 - `multipart/form-data` – Creates a `BLOB` asset. Upload the file binary; Emporix stores the asset (max 30 MB).
 {% endhint %}
 
+To create assets, use a service OAuth2 token with one of the following scopes:
+
+- `media.asset_create` – Allows creating assets only. Use this scope for integrations that never update or delete assets.
+- `media.asset_manage` – Allows creating, updating, and deleting assets.
+
+Neither of these scopes replaces `media.asset_read`, which you need to retrieve or download assets.
+
+You can provide your own `id` for a new asset, or omit it to have one generated. If an asset with your `id` already exists, the new asset is rejected with `409`, and the existing asset and its file do not change. To replace the file of an existing asset, use the [Updating an asset](https://developer.emporix.io/api-documentation/api-guides/media/media/api-reference/assets#put-media-tenant-assets-assetid) endpoint with the `media.asset_manage` scope.
+
 Classic multipart uploads remain available as a compatibility alternative. In this flow, file bytes pass through the Media API. Classic downloads also remain available, but they stream through the Media API and therefore stay slower than a direct download. The classic download also applies the configurable 30 MB default streaming limit described in [Classic download compatibility](#classic-download-compatibility).
 
 ## How to upload assets directly to storage
@@ -45,7 +54,7 @@ Direct upload is enabled separately for each tenant. Contact Emporix Support to 
 Direct uploads are not subject to the 30 MB classic multipart request limit because the file bytes go directly to storage.
 {% endhint %}
 
-Use a service OAuth2 token with the `media.asset_manage` scope to create upload sessions.
+Use a service OAuth2 token with the `media.asset_create` or `media.asset_manage` scope to create upload sessions. To check later whether the upload is complete, you also need the `media.asset_read` scope.
 
 An upload session creates an asset with the `PENDING` status and returns short-lived storage instructions. Follow one of these provider-specific flows:
 
@@ -465,7 +474,7 @@ After association, you can manage the asset in the Management Dashboard from the
 
 ### Associate a public asset by link
 
-To add a linked asset for a category, or other resource, send an `application/json` request to the [Creating an asset](https://developer.emporix.io/api-documentation/api-guides/media/media/api-reference/assets#post-media-tenant-assets) endpoint with the `media.asset_manage` scope.
+To add a linked asset for a category, or other resource, send an `application/json` request to the [Creating an asset](https://developer.emporix.io/api-documentation/api-guides/media/media/api-reference/assets#post-media-tenant-assets) endpoint with the `media.asset_create` or `media.asset_manage` scope.
 
 In this example, create a `PUBLIC` `LINK` asset and associate it with a category.
 
@@ -497,7 +506,7 @@ curl -L \
 
 ### Upload a public asset as a blob
 
-You can create a public asset for a category, or other resource, for example an image, by uploading the file and its metadata. Send a `multipart/form-data` request to the [Creating an asset](https://developer.emporix.io/api-documentation/api-guides/media/media/api-reference/assets#post-media-tenant-assets) endpoint with the `media.asset_manage` scope.
+You can create a public asset for a category, or other resource, for example an image, by uploading the file and its metadata. Send a `multipart/form-data` request to the [Creating an asset](https://developer.emporix.io/api-documentation/api-guides/media/media/api-reference/assets#post-media-tenant-assets) endpoint with the `media.asset_create` or `media.asset_manage` scope.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -518,7 +527,7 @@ curl -L \
 
 Private assets are intended for tenant-internal use and are not exposed on the storefront. Typical use cases include supplier contracts, technical specification sheets, or compliance documents that your employees need to access from the Management Dashboard or through the API.
 
-Create a private asset without `refIds`, or associate it with `AGENT` or a custom schema type in `refIds`. Private assets cannot be linked to predefined types such as `CATEGORY` or `PRODUCT`. After creation, retrieve the file through the [Downloading an asset](https://developer.emporix.io/api-documentation/api-guides/media/media/api-reference/assets#get-media-tenant-assets-assetid-download) endpoint with the `media.asset_read` scope.
+To create a private asset, use a service OAuth2 token with the `media.asset_create` or `media.asset_manage` scope. Create the asset without `refIds`, or associate it with `AGENT` or a custom schema type in `refIds`. Private assets cannot be linked to predefined types such as `CATEGORY` or `PRODUCT`. After creation, retrieve the file through the [Downloading an asset](https://developer.emporix.io/api-documentation/api-guides/media/media/api-reference/assets#get-media-tenant-assets-assetid-download) endpoint with the `media.asset_read` scope.
 
 ### Upload an unassociated private asset
 
@@ -588,15 +597,17 @@ curl -L \
 
 ## How to create, update, and delete assets in bulk
 
-You can create, partially update, or delete up to 200 assets in one call. For a valid request, the call returns `207` with one result for each item. Use a service OAuth2 token with the `media.asset_manage` scope. Vendor employees need `media.asset_manage_by_vendor` for assets that belong to the vendor.
+You can create, partially update, or delete up to 200 assets in one call. For a valid request, the call returns `207` with one result for each item. Use a service OAuth2 token with the `media.asset_manage` scope. To only create assets, the `media.asset_create` scope is enough. Vendor employees need `media.asset_manage_by_vendor` for assets that belong to the vendor.
 
 ### Create LINK assets in bulk
 
 Send an `application/json` array to the [Creating assets in bulk](https://developer.emporix.io/api-documentation/api-guides/media/media/api-reference/assets#post-media-tenant-assets-bulk) endpoint. To create `BLOB` assets instead, use `multipart/form-data` with one `file` part per item in the `body` array, in the same order.
 
 {% hint style="warning" %}
-The `media.asset_manage` scope is required.
+The `media.asset_create` or `media.asset_manage` scope is required.
 {% endhint %}
+
+If the `id` of an item already exists, only that item is rejected. The call still returns `207`, and the result of the item has the code `409`.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
