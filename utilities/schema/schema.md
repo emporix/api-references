@@ -920,16 +920,31 @@ Decide which custom instances the employees or customers of a user group can vie
 
 In this example, invoice approvers work with custom instances of the `PO_INVOICE` type. They can view and manage only the invoices of the companies `0101` and `0102`, and the invoices that they approve.
 
-### Prerequisites
+### Create a custom entity type
 
-The example uses the following configuration:
+Create the `PO_INVOICE` type by sending a request to the [Creating a custom schema type](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-schema-type#post-schema-tenant-custom-entities) endpoint. The request requires the `schema.schema_manage` scope. If the type already exists in your tenant, skip this step.
 
-* A custom entity type with the ID `PO_INVOICE`. To create it, use the [Creating a custom schema type](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-schema-type#post-schema-tenant-custom-entities) endpoint.
-* A `poInvoice` mixin on the custom instances of this type, with the `TEXT` attributes `companyCode` and `approverId`. The `approverId` attribute stores the user identifier of the approver.
+{% include "../../.gitbook/includes/example-hint-text.md" %}
+
+```bash
+curl -i -X POST \
+  'https://api.emporix.io/schema/{tenant}/custom-entities' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Language: en' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "id": "PO_INVOICE",
+    "name": {
+      "en": "Purchase order invoice"
+    }
+  }'
+```
+
+The platform automatically creates the scopes for the type. Their names contain the type in lowercase, for example `custom.po_invoice_read`. You cannot add these scopes to an access control before the type exists. Such a request is rejected with `400`, and the error message lists the scopes that do not exist.
+
+The restriction in this example also needs a `poInvoice` mixin on the custom instances of this type, with the `TEXT` attributes `companyCode` and `approverId`. The `approverId` attribute stores the user identifier of the approver.
 
 ### Choose the scopes
-
-When you create a custom entity type, the platform creates scopes for it automatically. Their names contain the type in lowercase, for example `custom.po_invoice_read` for `PO_INVOICE`.
 
 Choose the scopes according to the custom instances that the group needs:
 
@@ -1024,16 +1039,42 @@ curl -i -X POST \
   }'
 ```
 
-The response contains the `id` of the new group. The restriction limits the members of the group when you assign users to it.
+The response contains the `id` of the new group. You need it to assign users to the group.
 
 You cannot set restrictions on predefined groups or on groups with `b2b.legalEntityId`. Conditions match only text values, and the comparison is case-insensitive.
 
 The service does not check whether the type and the attributes exist. If the attribute name is wrong, the condition never matches, and the members cannot access the custom instances through it.
 
 {% hint style="info" %}
-* To learn how to assign users to the group, see [How to create a group of employees with a specific set of access controls](../../users-and-permissions/iam/iam.md#how-to-create-a-group-of-employees-with-a-specific-set-of-access-controls).
-* To add, change, or remove the restrictions of an existing group, see [Upserting a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#put-iam-tenant-groups-groupid).
+To add, change, or remove the restrictions of an existing group, see [Upserting a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#put-iam-tenant-groups-groupid).
 {% endhint %}
+
+### Assign a user to the group
+
+The scopes and the restriction apply only to the members of the group.
+
+To find the identifier of an employee, send a request to the [Retrieving a list of users](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/management-dashboard-users#get-iam-tenant-users) endpoint. The request requires the `iam.user_read` scope. Copy the `id` of the employee from the response.
+
+{% include "../../.gitbook/includes/example-hint-text.md" %}
+
+```bash
+curl -i -X GET \
+  'https://api.emporix.io/iam/{tenant}/users' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}'
+```
+
+Assign the employee to the group by sending a request to the [Adding a user to a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/group-assignments#post-iam-tenant-groups-groupid-users) endpoint. The request requires the `iam.assignment_manage` scope. Use the `id` of the new group as `groupId`, and the `id` of the employee as `userId`:
+
+```bash
+curl -i -X POST \
+  'https://api.emporix.io/iam/{tenant}/groups/{groupId}/users' \
+  -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "userId": "00u4ukqvzlEP31sCk417",
+    "userType": "EMPLOYEE"
+  }'
+```
 
 ### Combine restrictions of several groups
 
@@ -1073,7 +1114,7 @@ The following table shows how a second group changes the access of a user. The f
 | `custom.po_invoice_read_own` and `custom.po_invoice_manage_own` | Only `0101` | Only `0101` |
 | No scopes for invoices, for example only `media.asset_read` | Only `0101` | Only `0101` |
 
-To check which restrictions apply to a specific user:
+To check which restrictions apply to a specific user, for example the employee that you assigned to the group:
 
 1. Retrieve the groups of the user with their `customInstanceRestrictions` by sending a request to the [Retrieving all groups to which a user is assigned](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/users#get-iam-tenant-users-userid-groups) endpoint.
 2. Retrieve the access controls of each group by sending a request to the [Retrieving all access controls assigned to a group](https://developer.emporix.io/api-documentation/api-guides/users-and-permissions/iam/api-reference/groups#get-iam-tenant-groups-groupid-access-controls) endpoint. The `scopes` field shows which access the group gives to the type.
