@@ -25,10 +25,15 @@ paths:
         **Access and assignment rules:**
         - Assets assigned to predefined `refIds` types (such as `CATEGORY` or `PRODUCT`) require `PUBLIC` access.
         - `PRIVATE` access assets can be linked to `AGENT`, custom schema types, or remain unassigned.
+
+        If you provide an `id` that already exists, the request is rejected with `409`. The existing asset and its file do not change.
       security:
         - OAuth2:
             - media.asset_manage
+        - OAuth2:
             - media.asset_manage_by_vendor
+        - OAuth2:
+            - media.asset_create
       requestBody:
         content:
           multipart/form-data:
@@ -145,7 +150,7 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden_403'
         '409':
-          $ref: '#/components/responses/Conflict_409'
+          $ref: '#/components/responses/AssetIdConflict_409'
         '413':
           $ref: '#/components/responses/RequestTooLarge_413'
         '500':
@@ -191,12 +196,16 @@ paths:
         Creates up to 200 assets in one call. The response contains one result for each item.
         - To create assets of the `BLOB` type, use the `multipart/form-data` request body. The `body` part is a JSON array, and the request has one `file` part for each object in that array, in the same order.
         - To create assets of the `LINK` type, use the `application/json` request body.
+
+        If an item has an `id` that already exists, only that item is rejected with `409`. The existing asset and its file do not change.
       operationId: POST-media-create-assets-bulk
       security:
         - OAuth2:
             - media.asset_manage
         - OAuth2:
             - media.asset_manage_by_vendor
+        - OAuth2:
+            - media.asset_create
       requestBody:
         required: true
         content:
@@ -680,6 +689,8 @@ paths:
             - media.asset_manage
         - OAuth2:
             - media.asset_manage_by_vendor
+        - OAuth2:
+            - media.asset_create
       requestBody:
         required: true
         content:
@@ -773,7 +784,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
-          description: The caller lacks a required management scope, or direct upload is not enabled for the tenant.
+          description: The caller lacks a required scope, or direct upload is not enabled for the tenant.
           content:
             application/json:
               schema:
@@ -784,6 +795,15 @@ paths:
                     code: 403
                     status: Forbidden
                     message: direct upload is not enabled for this tenant
+        '409':
+          description: An asset with the provided `id` already exists. The upload session is not created, and the existing asset and its file do not change.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/errorMessage'
+              examples:
+                Asset ID already exists:
+                  $ref: '#/components/examples/AssetIdExists409_Example'
         '500':
           $ref: '#/components/responses/InternalServiceError_500'
       tags:
@@ -1578,6 +1598,17 @@ components:
           examples:
             conflict:
               $ref: '#/components/examples/Conflict409_Example'
+    AssetIdConflict_409:
+      description: An asset with the provided `id` already exists, or an upload session has reserved the `id`. The existing asset and its file do not change. Use a different `id`, or omit it to have one generated.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/errorMessage'
+          examples:
+            Asset ID already exists:
+              $ref: '#/components/examples/AssetIdExists409_Example'
+            Asset ID reserved by an upload session:
+              $ref: '#/components/examples/AssetIdReserved409_Example'
     RequestTooLarge_413:
       description: Media request is too large.
       content:
@@ -1704,6 +1735,7 @@ components:
           scopes:
             media.asset_read: Needed to read assets.
             media.asset_manage: Needed to manage assets.
+            media.asset_create: Needed to create assets. Does not allow updating or deleting assets.
             media.asset_read_by_vendor: Needed to read assets that belong to the vendor.
             media.asset_manage_by_vendor: Needed to manage assets that belong to the vendor.
   examples:
@@ -1738,6 +1770,18 @@ components:
         code: 409
         status: Conflict
         message: Conflict
+    AssetIdExists409_Example:
+      value:
+        code: 409
+        status: Conflict
+        message: Conflict - a resource with given code or id has already exist.
+        resourceId: 123e06ecf0452c2d6c0b81390
+    AssetIdReserved409_Example:
+      value:
+        code: 409
+        status: Conflict
+        message: Asset id is already reserved
+        resourceId: 123e06ecf0452c2d6c0b81390
     UploadNotComplete409_Example:
       value:
         code: 409
@@ -1761,5 +1805,6 @@ security:
   - OAuth2:
       - media.asset_read
       - media.asset_manage
+      - media.asset_create
       - media.asset_read_by_vendor - allows to read assets which belong to the vendor
       - media.asset_manage_by_vendor - allows to create an asset for products which belong to the vendor
