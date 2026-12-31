@@ -918,7 +918,7 @@ See the example payload for creating a product basing on the schema from the pre
 
 Decide which custom instances the employees or customers of a user group can view and manage. First choose the scopes, which give access to all custom instances of a type or only to the user's own ones. If this is not precise enough, add a restriction, which limits the group to custom instances with certain attribute values.
 
-In this example, invoice approvers work with custom instances of the `PO_INVOICE` type. They can view and manage only the invoices of the companies `0101` and `0102`, and the invoices that they approve.
+In this example, invoice approvers work with custom instances of the `PO_INVOICE` type. They can view and manage only the invoices of the companies `0101` and `0102`.
 
 ### Create a custom entity type
 
@@ -942,7 +942,7 @@ curl -i -X POST \
 
 The platform automatically creates the scopes for the type. Their names contain the type in lowercase, for example `custom.po_invoice_read`. You cannot add these scopes to an access control before the type exists. Such a request is rejected with `400`, and the error message lists the scopes that do not exist.
 
-The restriction in this example also needs a `poInvoice` mixin on the custom instances of this type, with the `TEXT` attributes `companyCode` and `approverId`. The `approverId` attribute stores the user identifier of the approver.
+The restriction in this example also needs a `poInvoice` mixin on the custom instances of this type, with the `TEXT` attribute `companyCode`. It is an example attribute that you define in your own schema.
 
 ### Choose the scopes
 
@@ -995,7 +995,7 @@ Define the restriction in the `customInstanceRestrictions` field. Add one entry 
 
 * `anyOf` contains alternative sets of conditions. A custom instance must match at least one set.
 * `allOf` contains the conditions of one set. A custom instance must match all of them.
-* Each condition compares the text attribute in `field` with fixed values in `in`, or with a dynamic value in `is`. The dynamic value is `CURRENT_USER` or `THIS_GROUP`.
+* Each condition compares the text attribute in `field` with fixed values in `in`, or with a dynamic value in `is`.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -1024,14 +1024,6 @@ curl -i -X POST \
                 "in": ["0101", "0102"]
               }
             ]
-          },
-          {
-            "allOf": [
-              {
-                "field": "mixins.poInvoice.approverId",
-                "is": "CURRENT_USER"
-              }
-            ]
           }
         ]
       }
@@ -1040,6 +1032,13 @@ curl -i -X POST \
 ```
 
 The response contains the `id` of the new group. You need it to assign users to the group.
+
+The example uses fixed values, which are the same for all members of the group. To give each member access to different custom instances without creating a separate group for each of them, use a dynamic value in `is`. The following dynamic values are available:
+
+* `CURRENT_USER` – the user ID of the group member who sends the request. The condition matches if the attribute in `field` has this user ID as its value.
+* `THIS_GROUP` – the ID of the group that has the restriction. The condition matches if the attribute in `field` has this group ID as its value.
+
+For example, if your schema has an attribute that stores the user ID of the person responsible for an invoice, a condition with this attribute and `"is": "CURRENT_USER"` limits each member to the invoices that they are responsible for.
 
 You cannot set restrictions on predefined groups or on groups with `b2b.legalEntityId`. Conditions match only text values, and the comparison is case-insensitive.
 
