@@ -918,11 +918,11 @@ See the example payload for creating a product basing on the schema from the pre
 
 Decide which custom instances the employees or customers of a user group can view and manage. First choose the scopes, which give access to all custom instances of a type or only to the user's own ones. If this is not precise enough, add a restriction, which limits the group to custom instances with certain attribute values.
 
-In this example, document approvers work with custom instances of the `DEMO_DOCUMENT` type. They can view and manage only the documents of the companies `0101` and `0102`.
+In this example, document approvers work with custom instances of the `DOCUMENT` type. They can view and manage only the documents of the companies `0101` and `0102`.
 
 ### Create a custom entity type
 
-Create the `DEMO_DOCUMENT` type by sending a request to the [Creating a custom schema type](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-schema-type#post-schema-tenant-custom-entities) endpoint. The request requires the `schema.schema_manage` scope. If the type already exists in your tenant, skip this step.
+Create the `DOCUMENT` type by sending a request to the [Creating a custom schema type](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/api-reference/custom-schema-type#post-schema-tenant-custom-entities) endpoint. The request requires the `schema.schema_manage` scope. If the type already exists in your tenant, skip this step.
 
 {% include "../../.gitbook/includes/example-hint-text.md" %}
 
@@ -933,16 +933,16 @@ curl -i -X POST \
   -H 'Content-Language: en' \
   -H 'Content-Type: application/json' \
   -d '{
-    "id": "DEMO_DOCUMENT",
+    "id": "DOCUMENT",
     "name": {
-      "en": "Demo document"
+      "en": "Document"
     }
   }'
 ```
 
-The platform automatically creates the scopes for the type. Their names contain the type in lowercase, for example `custom.demo_document_read`. You cannot add these scopes to an access control before the type exists. Such a request is rejected with `400`, and the error message lists the scopes that do not exist.
+The platform automatically creates the scopes for the type. Their names contain the type in lowercase, for example `custom.document_read`. You cannot add these scopes to an access control before the type exists. Such a request is rejected with `400`, and the error message lists the scopes that do not exist.
 
-The restriction in this example also needs a `demoDocument` mixin on the custom instances of this type, with the `TEXT` attribute `companyCode`. It is an example attribute that you define in your own schema.
+The restriction in this example also needs a `document` mixin on the custom instances of this type, with the `TEXT` attribute `companyCode`. It is an example attribute that you define in your own schema.
 
 ### Choose the scopes
 
@@ -968,7 +968,7 @@ A group gets scopes through access controls. Create an access control with the c
 
 ```bash
 curl -i -X PUT \
-  'https://api.emporix.io/iam/{tenant}/access-controls/demo-document-manage' \
+  'https://api.emporix.io/iam/{tenant}/access-controls/document-manage' \
   -H 'Authorization: Bearer {{OAUTH2_ACCESS_TOKEN}}' \
   -H 'Content-Language: en' \
   -H 'Content-Type: application/json' \
@@ -977,8 +977,8 @@ curl -i -X PUT \
       "en": "Document management"
     },
     "scopes": [
-      "custom.demo_document_read",
-      "custom.demo_document_manage"
+      "custom.document_read",
+      "custom.document_manage"
     ]
   }'
 ```
@@ -1011,16 +1011,16 @@ curl -i -X POST \
     },
     "userType": "EMPLOYEE",
     "accessControls": [
-      "demo-document-manage"
+      "document-manage"
     ],
     "customInstanceRestrictions": [
       {
-        "type": "DEMO_DOCUMENT",
+        "type": "DOCUMENT",
         "anyOf": [
           {
             "allOf": [
               {
-                "field": "mixins.demoDocument.companyCode",
+                "field": "mixins.document.companyCode",
                 "in": ["0101", "0102"]
               }
             ]
@@ -1093,7 +1093,7 @@ The same applies to managing with the `schema.custominstance_manage`, `custom.{l
 The following rules apply:
 
 * A restriction applies to a user only if every group that gives them the same access to the type restricts it. If one of these groups has no restriction on the type, the restrictions of the other groups do not limit this access. Groups that do not give access to the type have no effect.
-* A group that gives access only to own custom instances never cancels the restriction of a group that gives access to the custom instances of all owners. For example, group A has the `custom.demo_document_read` scope and a restriction to the company code `0101`. Group B has the `custom.demo_document_read_own` scope and no restriction. A member of both groups can view only the documents with the company code `0101`. They cannot view their own documents with other company codes.
+* A group that gives access only to own custom instances never cancels the restriction of a group that gives access to the custom instances of all owners. For example, group A has the `custom.document_read` scope and a restriction to the company code `0101`. Group B has the `custom.document_read_own` scope and no restriction. A member of both groups can view only the documents with the company code `0101`. They cannot view their own documents with other company codes.
 * Viewing and managing are checked separately. A restriction that limits what a user can view also limits what the user can manage.
 
 ### Check which restrictions apply to a user

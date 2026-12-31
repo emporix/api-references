@@ -3669,7 +3669,7 @@ tags:
       The following rules apply:
 
       * A restriction applies only if every group that gives the user the same access to the type restricts it. If one of these groups has no restriction on the type, the restrictions of the other groups do not limit this access. Groups that do not give access to the type have no effect.
-      * A group that gives access only to own custom instances never cancels the restriction of a group that gives access to the custom instances of all owners. For example, group A has the `custom.demo_document_read` scope and a restriction to the company code `0101`. Group B has the `custom.demo_document_read_own` scope and no restriction. A member of both groups can view only the documents with the company code `0101`. They cannot view their own documents with other company codes.
+      * A group that gives access only to own custom instances never cancels the restriction of a group that gives access to the custom instances of all owners. For example, group A has the `custom.document_read` scope and a restriction to the company code `0101`. Group B has the `custom.document_read_own` scope and no restriction. A member of both groups can view only the documents with the company code `0101`. They cannot view their own documents with other company codes.
       * Viewing and managing are checked separately. For example, a user can view all custom instances of a type but manage only some of them. A restriction that limits what a user can view also limits what the user can manage.
 
       The following sections describe the effect on users who have such restrictions.

@@ -2119,8 +2119,8 @@ components:
             type: string
           description: Maps a discriminator value to the target type that receives those records.
           example:
-            Demo Document: DEMO_DOCUMENT
-            Demo Contract: DEMO_CONTRACT
+            Document: DOCUMENT
+            Contract: CONTRACT
         deleteConfig:
           type: object
           description: |-
@@ -2321,7 +2321,7 @@ components:
             is also written at that version. Set by the mapping editor, not by a stream update: a stream
             update that carried this property would blank the pins.
           example:
-            DEMO_DOCUMENT: 49
+            DOCUMENT: 49
         abortOnSchemaVersionDrift:
           type: boolean
           description: >-
