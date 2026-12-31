@@ -2842,16 +2842,16 @@ components:
 
         **How restrictions of several groups work together**
 
-        The widest access applies. For each custom entity type, and separately for viewing and managing, access is ordered from the widest to the narrowest. The following order applies to viewing:
+        If a user belongs to several groups, the widest access applies. It is determined for each custom entity type, and separately for viewing and managing. A group can give the following access for viewing:
 
-        1. `schema.custominstance_read` or `custom.{lowerCaseType}_read` without a restriction: all custom instances of the type.
-        2. `schema.custominstance_read` or `custom.{lowerCaseType}_read` with a restriction: the custom instances that match the restriction.
-        3. `custom.{lowerCaseType}_read_own` without a restriction: all custom instances that the user owns.
-        4. `custom.{lowerCaseType}_read_own` with a restriction: the custom instances that the user owns and that match the restriction.
+        * `schema.custominstance_read` or `custom.{lowerCaseType}_read` without a restriction: all custom instances of the type.
+        * `schema.custominstance_read` or `custom.{lowerCaseType}_read` with a restriction: the custom instances that match the restriction.
+        * `custom.{lowerCaseType}_read_own` without a restriction: all custom instances that the user owns.
+        * `custom.{lowerCaseType}_read_own` with a restriction: the custom instances that the user owns and that match the restriction.
 
-        For managing, the same order applies to the `schema.custominstance_manage`, `custom.{lowerCaseType}_manage`, and `custom.{lowerCaseType}_manage_own` scopes. If several groups give the same level of access with restrictions, the user can access the custom instances that match at least one of them.
+        The same applies to managing with the `schema.custominstance_manage`, `custom.{lowerCaseType}_manage`, and `custom.{lowerCaseType}_manage_own` scopes. If several groups give the same level of access with restrictions, the user can access the custom instances that match at least one of them.
 
-        The following rules result from this order:
+        The following rules apply:
 
         * If one group gives a user access to the custom instances of all owners without a restriction, the restrictions of the other groups do not limit this access. Groups that do not give access to the type have no effect.
         * Viewing and managing are checked separately. For example, one group allows a user to view and manage custom instances with a restriction, and another group allows the user only to view them without a restriction. The user can then view all custom instances of the type, but manage only the ones that match the restriction.
