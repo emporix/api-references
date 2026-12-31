@@ -52,7 +52,6 @@ Example:
 | Space | Repository folder | Space ID |
 | ----- | ----------------- | -------- |
 | Commerce Engine user guides | `emporix-documentation-portal/content/user-guides` | `bTY7EwZtYYQYC6GOcdTj` |
-| Orchestration Engine user guides | `emporix-documentation-portal/content/oe-user-guides` | `8dAaH7DfB59pzZwLxmur` |
 | Agentic Commerce Intelligence guides | `emporix-documentation-portal/content/aci-guides` | `8GgoeZEZYjZrpjOU6w52` |
 | Value Stream Modeller guides | `emporix-documentation-portal/content/vsm-guides` | `rSc4haeKWrTrOPHzdrMO` |
 | B2B Commerce Frontend guides | `emporix-documentation-portal/content/frontend-guides` | `OgeoK7nW6gEh0q1ceUZP` |
